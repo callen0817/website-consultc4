@@ -35,7 +35,7 @@ const Index = () => {
     Autoplay({ delay: 4000, stopOnInteraction: false })
   );
 
-  const categories = ["All", "Reality Capture", "BIM Services", "Software Training"];
+  const categories = ["All", "Laser Scanners", "Reality Capture", "BIM Services", "Software Training"];
 
   const filteredServices = selectedCategory === "All" 
     ? services 
@@ -111,6 +111,40 @@ const Index = () => {
           />
         </div>
       </header>
+
+      {/* Hero Section */}
+      <section 
+        className="relative overflow-hidden bg-gradient-primary text-primary-foreground"
+        style={{
+          backgroundImage: `linear-gradient(135deg, rgba(220, 30, 20, 0.9), rgba(220, 25, 30, 0.85)), url(${heroBackground})`,
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+        }}
+      >
+        <div className="container mx-auto px-4 py-24 relative z-10">
+          <div className="max-w-3xl">
+            <Badge variant="secondary" className="mb-4">
+              Professional Architectural Services
+            </Badge>
+            <h2 className="text-5xl font-bold mb-6 leading-tight">
+              Transform Your Projects with Expert Solutions
+            </h2>
+            <p className="text-xl text-primary-foreground/90 mb-8 leading-relaxed">
+              From reality capture to BIM services and software training, we deliver precision and
+              excellence in every project. Browse our productized services and book instantly.
+            </p>
+            <Button 
+              size="lg" 
+              variant="secondary"
+              className="text-lg px-8"
+              onClick={() => document.getElementById('services')?.scrollIntoView({ behavior: 'smooth' })}
+            >
+              Explore Services
+            </Button>
+          </div>
+        </div>
+        <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-background to-transparent" />
+      </section>
 
       {/* Showcase Carousel */}
       <section className="bg-muted/30 py-8 border-b border-border">
@@ -216,40 +250,6 @@ const Index = () => {
             <CarouselNext className="right-2" />
           </Carousel>
         </div>
-      </section>
-
-      {/* Hero Section */}
-      <section 
-        className="relative overflow-hidden bg-gradient-primary text-primary-foreground"
-        style={{
-          backgroundImage: `linear-gradient(135deg, rgba(220, 30, 20, 0.9), rgba(220, 25, 30, 0.85)), url(${heroBackground})`,
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-        }}
-      >
-        <div className="container mx-auto px-4 py-24 relative z-10">
-          <div className="max-w-3xl">
-            <Badge variant="secondary" className="mb-4">
-              Professional Architectural Services
-            </Badge>
-            <h2 className="text-5xl font-bold mb-6 leading-tight">
-              Transform Your Projects with Expert Solutions
-            </h2>
-            <p className="text-xl text-primary-foreground/90 mb-8 leading-relaxed">
-              From reality capture to BIM services and software training, we deliver precision and
-              excellence in every project. Browse our productized services and book instantly.
-            </p>
-            <Button 
-              size="lg" 
-              variant="secondary"
-              className="text-lg px-8"
-              onClick={() => document.getElementById('services')?.scrollIntoView({ behavior: 'smooth' })}
-            >
-              Explore Services
-            </Button>
-          </div>
-        </div>
-        <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-background to-transparent" />
       </section>
 
       {/* Services Section */}

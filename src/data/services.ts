@@ -1,6 +1,113 @@
 import { Service } from "@/types/service";
 
 export const services: Service[] = [
+  // Laser Scanners
+  {
+    id: "scanar-360",
+    category: "Laser Scanners",
+    name: "scanAR 360",
+    shortDescription: "Next-generation 360° reality capture system - Coming Soon",
+    description: "Revolutionary 360-degree scanning technology combining LiDAR precision with photogrammetry detail. The scanAR 360 captures complete environments in a single setup, delivering unmatched speed and accuracy for reality capture professionals.",
+    startingPrice: 5000,
+    image: "scanar-360",
+    features: [
+      "360° field of view",
+      "Sub-millimeter accuracy",
+      "Integrated photogrammetry",
+      "Real-time registration",
+      "Cloud processing",
+      "Compact & portable"
+    ],
+    deliverables: [
+      "Full Sphere Point Cloud",
+      "HDR 360° Imagery",
+      "Registered Model",
+      "BIM-Ready Data",
+      "Virtual Tour Files",
+      "Complete Documentation"
+    ],
+    reviews: [
+      {
+        id: "r14",
+        author: "Alex Rivera",
+        rating: 5,
+        comment: "Beta tested the scanAR 360. It's a game-changer - capturing entire floors in minutes with incredible detail.",
+        date: "2024-03-15"
+      }
+    ],
+    formFields: [
+      {
+        id: "project-type",
+        label: "Project Type",
+        type: "select",
+        options: ["Commercial Building", "Industrial Facility", "Historic Site", "Infrastructure", "Other"],
+        required: true
+      },
+      {
+        id: "coverage-area",
+        label: "Total Coverage Area (sq ft)",
+        type: "text",
+        required: true
+      }
+    ]
+  },
+  {
+    id: "scanar",
+    category: "Laser Scanners",
+    name: "scanAR",
+    shortDescription: "Professional handheld LiDAR scanning system",
+    description: "Advanced handheld scanning solution combining mobility with professional accuracy. The scanAR system delivers rapid data capture with real-time visualization, perfect for tight spaces and complex environments where traditional scanners can't reach.",
+    startingPrice: 3500,
+    image: "scanar",
+    features: [
+      "Handheld mobility",
+      "±5mm accuracy",
+      "Real-time preview",
+      "SLAM technology",
+      "Long battery life",
+      "Ruggedized design"
+    ],
+    deliverables: [
+      "Registered Point Cloud",
+      "Colored Scan Data",
+      "Trajectory Path",
+      "2D Floor Plans",
+      "3D Mesh Export",
+      "Mobile App Data"
+    ],
+    reviews: [
+      {
+        id: "r15",
+        author: "Jordan Martinez",
+        rating: 5,
+        comment: "Perfect for our renovation projects. Gets into spaces our tripod scanner can't and delivers quality data.",
+        date: "2024-03-10"
+      },
+      {
+        id: "r16",
+        author: "Sam Patterson",
+        rating: 5,
+        comment: "The mobility is incredible. We're completing scans in half the time.",
+        date: "2024-02-25"
+      }
+    ],
+    formFields: [
+      {
+        id: "space-type",
+        label: "Space Type",
+        type: "select",
+        options: ["Interior Spaces", "Exterior", "Mixed Environment", "Industrial", "Other"],
+        required: true
+      },
+      {
+        id: "access-challenges",
+        label: "Access Challenges or Constraints",
+        type: "textarea",
+        required: false
+      }
+    ]
+  },
+
   // Reality Capture Services
   {
     id: "lidar-scanning",
