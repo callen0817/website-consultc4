@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import ServiceCard from "@/components/ServiceCard";
@@ -30,6 +30,10 @@ const Index = () => {
   const [showBookingModal, setShowBookingModal] = useState(false);
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
+  
+  const autoplayPlugin = useRef(
+    Autoplay({ delay: 4000, stopOnInteraction: false })
+  );
 
   const categories = ["All", "Reality Capture", "BIM Services", "Software Training"];
 
@@ -116,11 +120,7 @@ const Index = () => {
               align: "start",
               loop: true,
             }}
-            plugins={[
-              Autoplay({
-                delay: 4000,
-              }),
-            ]}
+            plugins={[autoplayPlugin.current]}
             className="w-full"
           >
             <CarouselContent>
