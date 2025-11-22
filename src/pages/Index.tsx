@@ -9,6 +9,20 @@ import { services } from "@/data/services";
 import { Service, CartItem } from "@/types/service";
 import { Building2, Menu } from "lucide-react";
 import heroBackground from "@/assets/hero-background.jpg";
+import logo from "@/assets/logo.png";
+import scanar360 from "@/assets/scanar-360.png";
+import scanarProduct from "@/assets/scanar-product.png";
+import showcaseBim from "@/assets/showcase-bim.jpg";
+import showcaseDrone from "@/assets/showcase-drone.jpg";
+import showcaseLidar from "@/assets/showcase-lidar.jpg";
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from "@/components/ui/carousel";
+import Autoplay from "embla-carousel-autoplay";
 
 const Index = () => {
   const [selectedService, setSelectedService] = useState<Service | null>(null);
@@ -79,9 +93,7 @@ const Index = () => {
       <header className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="container mx-auto px-4 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-lg bg-gradient-primary flex items-center justify-center">
-              <Building2 className="h-6 w-6 text-primary-foreground" />
-            </div>
+            <img src={logo} alt="C4 Consulting Logo" className="h-12 w-auto" />
             <div>
               <h1 className="text-xl font-bold text-foreground">C4 Consulting</h1>
               <p className="text-xs text-muted-foreground">Architectural Services</p>
@@ -95,6 +107,116 @@ const Index = () => {
           />
         </div>
       </header>
+
+      {/* Showcase Carousel */}
+      <section className="bg-muted/30 py-8 border-b border-border">
+        <div className="container mx-auto px-4">
+          <Carousel
+            opts={{
+              align: "start",
+              loop: true,
+            }}
+            plugins={[
+              Autoplay({
+                delay: 4000,
+              }),
+            ]}
+            className="w-full"
+          >
+            <CarouselContent>
+              <CarouselItem className="md:basis-1/2 lg:basis-1/3">
+                <div className="p-2">
+                  <div className="relative overflow-hidden rounded-lg bg-card border border-border aspect-video group">
+                    <img
+                      src={scanar360}
+                      alt="scanAR 360 - Coming Soon"
+                      className="w-full h-full object-contain transition-transform duration-300 group-hover:scale-105"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-background/20 to-transparent flex items-end p-4">
+                      <div>
+                        <Badge variant="secondary" className="mb-2">Coming Soon</Badge>
+                        <h3 className="text-lg font-bold text-foreground">scanAR 360</h3>
+                        <p className="text-sm text-muted-foreground">Next-gen reality capture technology</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </CarouselItem>
+              <CarouselItem className="md:basis-1/2 lg:basis-1/3">
+                <div className="p-2">
+                  <div className="relative overflow-hidden rounded-lg bg-card border border-border aspect-video group">
+                    <img
+                      src={scanarProduct}
+                      alt="scanAR Product"
+                      className="w-full h-full object-contain transition-transform duration-300 group-hover:scale-105"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-background/20 to-transparent flex items-end p-4">
+                      <div>
+                        <Badge variant="secondary" className="mb-2">New Technology</Badge>
+                        <h3 className="text-lg font-bold text-foreground">scanAR System</h3>
+                        <p className="text-sm text-muted-foreground">Advanced scanning capabilities</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </CarouselItem>
+              <CarouselItem className="md:basis-1/2 lg:basis-1/3">
+                <div className="p-2">
+                  <div className="relative overflow-hidden rounded-lg bg-card border border-border aspect-video group">
+                    <img
+                      src={showcaseDrone}
+                      alt="Drone Reality Capture"
+                      className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-background/20 to-transparent flex items-end p-4">
+                      <div>
+                        <h3 className="text-lg font-bold text-foreground">Drone Services</h3>
+                        <p className="text-sm text-muted-foreground">Aerial reality capture</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </CarouselItem>
+              <CarouselItem className="md:basis-1/2 lg:basis-1/3">
+                <div className="p-2">
+                  <div className="relative overflow-hidden rounded-lg bg-card border border-border aspect-video group">
+                    <img
+                      src={showcaseLidar}
+                      alt="LiDAR Scanning"
+                      className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-background/20 to-transparent flex items-end p-4">
+                      <div>
+                        <h3 className="text-lg font-bold text-foreground">LiDAR Scanning</h3>
+                        <p className="text-sm text-muted-foreground">Precise point cloud capture</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </CarouselItem>
+              <CarouselItem className="md:basis-1/2 lg:basis-1/3">
+                <div className="p-2">
+                  <div className="relative overflow-hidden rounded-lg bg-card border border-border aspect-video group">
+                    <img
+                      src={showcaseBim}
+                      alt="BIM Services"
+                      className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-background/20 to-transparent flex items-end p-4">
+                      <div>
+                        <h3 className="text-lg font-bold text-foreground">BIM Modeling</h3>
+                        <p className="text-sm text-muted-foreground">Professional 3D modeling services</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </CarouselItem>
+            </CarouselContent>
+            <CarouselPrevious className="left-2" />
+            <CarouselNext className="right-2" />
+          </Carousel>
+        </div>
+      </section>
 
       {/* Hero Section */}
       <section 
@@ -173,7 +295,7 @@ const Index = () => {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             <div>
               <div className="flex items-center gap-2 mb-4">
-                <Building2 className="h-6 w-6 text-accent" />
+                <img src={logo} alt="C4 Consulting Logo" className="h-8 w-auto" />
                 <span className="text-lg font-bold">C4 Consulting</span>
               </div>
               <p className="text-sm text-muted-foreground">
