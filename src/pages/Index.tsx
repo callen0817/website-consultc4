@@ -1,12 +1,224 @@
-// Update this page (the content is just a fallback if you fail to update the page)
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import ServiceCard from "@/components/ServiceCard";
+import ServiceModal from "@/components/ServiceModal";
+import BookingModal from "@/components/BookingModal";
+import Cart from "@/components/Cart";
+import { services } from "@/data/services";
+import { Service, CartItem } from "@/types/service";
+import { Building2, Menu } from "lucide-react";
+import heroBackground from "@/assets/hero-background.jpg";
 
 const Index = () => {
+  const [selectedService, setSelectedService] = useState<Service | null>(null);
+  const [showServiceModal, setShowServiceModal] = useState(false);
+  const [showBookingModal, setShowBookingModal] = useState(false);
+  const [cartItems, setCartItems] = useState<CartItem[]>([]);
+  const [selectedCategory, setSelectedCategory] = useState<string>("All");
+
+  const categories = ["All", "Reality Capture", "BIM Services", "Software Training"];
+
+  const filteredServices = selectedCategory === "All" 
+    ? services 
+    : services.filter(s => s.category === selectedCategory);
+
+  const handleServiceClick = (service: Service) => {
+    setSelectedService(service);
+    setShowServiceModal(true);
+  };
+
+  const handleAddToCart = (service: Service) => {
+    setShowServiceModal(false);
+    setSelectedService(service);
+    setShowBookingModal(true);
+  };
+
+  const handleBuyNow = (service: Service) => {
+    setShowServiceModal(false);
+    setSelectedService(service);
+    setShowBookingModal(true);
+  };
+
+  const handleBookingComplete = (cartItem: CartItem) => {
+    const existingItemIndex = cartItems.findIndex(
+      item => item.service.id === cartItem.service.id
+    );
+
+    if (existingItemIndex >= 0) {
+      const updatedItems = [...cartItems];
+      updatedItems[existingItemIndex] = {
+        ...updatedItems[existingItemIndex],
+        quantity: updatedItems[existingItemIndex].quantity + 1,
+      };
+      setCartItems(updatedItems);
+    } else {
+      setCartItems([...cartItems, cartItem]);
+    }
+  };
+
+  const handleRemoveFromCart = (serviceId: string) => {
+    setCartItems(cartItems.filter(item => item.service.id !== serviceId));
+  };
+
+  const handleUpdateQuantity = (serviceId: string, quantity: number) => {
+    setCartItems(
+      cartItems.map(item =>
+        item.service.id === serviceId ? { ...item, quantity } : item
+      )
+    );
+  };
+
+  const handleCheckout = () => {
+    alert("Checkout functionality would be implemented here with payment processing and scheduling system.");
+  };
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background">
-      <div className="text-center">
-        <h1 className="mb-4 text-4xl font-bold">Welcome to Your Blank App</h1>
-        <p className="text-xl text-muted-foreground">Start building your amazing project here!</p>
-      </div>
+    <div className="min-h-screen bg-background">
+      {/* Header */}
+      <header className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+        <div className="container mx-auto px-4 h-16 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="h-10 w-10 rounded-lg bg-gradient-primary flex items-center justify-center">
+              <Building2 className="h-6 w-6 text-primary-foreground" />
+            </div>
+            <div>
+              <h1 className="text-xl font-bold text-foreground">C4 Consulting</h1>
+              <p className="text-xs text-muted-foreground">Architectural Services</p>
+            </div>
+          </div>
+          <Cart
+            items={cartItems}
+            onRemoveItem={handleRemoveFromCart}
+            onUpdateQuantity={handleUpdateQuantity}
+            onCheckout={handleCheckout}
+          />
+        </div>
+      </header>
+
+      {/* Hero Section */}
+      <section 
+        className="relative overflow-hidden bg-gradient-primary text-primary-foreground"
+        style={{
+          backgroundImage: `linear-gradient(135deg, rgba(220, 30, 20, 0.9), rgba(220, 25, 30, 0.85)), url(${heroBackground})`,
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+        }}
+      >
+        <div className="container mx-auto px-4 py-24 relative z-10">
+          <div className="max-w-3xl">
+            <Badge variant="secondary" className="mb-4">
+              Professional Architectural Services
+            </Badge>
+            <h2 className="text-5xl font-bold mb-6 leading-tight">
+              Transform Your Projects with Expert Solutions
+            </h2>
+            <p className="text-xl text-primary-foreground/90 mb-8 leading-relaxed">
+              From reality capture to BIM services and software training, we deliver precision and
+              excellence in every project. Browse our productized services and book instantly.
+            </p>
+            <Button 
+              size="lg" 
+              variant="secondary"
+              className="text-lg px-8"
+              onClick={() => document.getElementById('services')?.scrollIntoView({ behavior: 'smooth' })}
+            >
+              Explore Services
+            </Button>
+          </div>
+        </div>
+        <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-background to-transparent" />
+      </section>
+
+      {/* Services Section */}
+      <section id="services" className="py-16">
+        <div className="container mx-auto px-4">
+          <div className="text-center mb-12">
+            <h2 className="text-4xl font-bold text-foreground mb-4">Our Services</h2>
+            <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+              Professional architectural consulting services with transparent pricing and instant booking
+            </p>
+          </div>
+
+          {/* Category Filter */}
+          <div className="flex flex-wrap justify-center gap-3 mb-12">
+            {categories.map((category) => (
+              <Button
+                key={category}
+                variant={selectedCategory === category ? "default" : "outline"}
+                onClick={() => setSelectedCategory(category)}
+                className={selectedCategory === category ? "bg-accent hover:bg-accent/90" : ""}
+              >
+                {category}
+              </Button>
+            ))}
+          </div>
+
+          {/* Services Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {filteredServices.map((service) => (
+              <ServiceCard
+                key={service.id}
+                service={service}
+                onClick={() => handleServiceClick(service)}
+              />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="border-t border-border bg-card mt-24">
+        <div className="container mx-auto px-4 py-12">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div>
+              <div className="flex items-center gap-2 mb-4">
+                <Building2 className="h-6 w-6 text-accent" />
+                <span className="text-lg font-bold">C4 Consulting</span>
+              </div>
+              <p className="text-sm text-muted-foreground">
+                Professional architectural consulting services including reality capture, BIM, and
+                software training.
+              </p>
+            </div>
+            <div>
+              <h3 className="font-semibold mb-4">Services</h3>
+              <ul className="space-y-2 text-sm text-muted-foreground">
+                <li>Reality Capture</li>
+                <li>BIM Services</li>
+                <li>Software Training</li>
+              </ul>
+            </div>
+            <div>
+              <h3 className="font-semibold mb-4">Contact</h3>
+              <p className="text-sm text-muted-foreground">
+                Ready to start your project?
+                <br />
+                Browse our services and book instantly.
+              </p>
+            </div>
+          </div>
+          <div className="border-t border-border mt-8 pt-8 text-center text-sm text-muted-foreground">
+            <p>&copy; {new Date().getFullYear()} C4 Consulting. All rights reserved.</p>
+          </div>
+        </div>
+      </footer>
+
+      {/* Modals */}
+      <ServiceModal
+        service={selectedService}
+        open={showServiceModal}
+        onClose={() => setShowServiceModal(false)}
+        onAddToCart={handleAddToCart}
+        onBuyNow={handleBuyNow}
+      />
+
+      <BookingModal
+        service={selectedService}
+        open={showBookingModal}
+        onClose={() => setShowBookingModal(false)}
+        onComplete={handleBookingComplete}
+      />
     </div>
   );
 };
