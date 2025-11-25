@@ -141,7 +141,7 @@ const Index = () => {
             <CarouselContent className="-ml-0">
               <CarouselItem className="md:basis-1/2 lg:basis-1/3 pl-0">
                 <div className="">
-                  <div className="relative overflow-hidden bg-card border-r border-border aspect-video group">
+                  <div className="relative overflow-hidden bg-card border-r border-border h-[600px] group">
                     <img
                       src={scanar360}
                       alt="scanAR 360 - Coming Soon"
@@ -159,7 +159,7 @@ const Index = () => {
               </CarouselItem>
               <CarouselItem className="md:basis-1/2 lg:basis-1/3 pl-0">
                 <div className="">
-                  <div className="relative overflow-hidden bg-card border-r border-border aspect-video group">
+                  <div className="relative overflow-hidden bg-card border-r border-border h-[600px] group">
                     <img
                       src={scanarProduct}
                       alt="scanAR Product"
@@ -177,7 +177,7 @@ const Index = () => {
               </CarouselItem>
               <CarouselItem className="md:basis-1/2 lg:basis-1/3 pl-0">
                 <div className="">
-                  <div className="relative overflow-hidden bg-card border-r border-border aspect-video group">
+                  <div className="relative overflow-hidden bg-card border-r border-border h-[600px] group">
                     <img
                       src={showcaseDrone}
                       alt="Drone Reality Capture"
@@ -194,7 +194,7 @@ const Index = () => {
               </CarouselItem>
               <CarouselItem className="md:basis-1/2 lg:basis-1/3 pl-0">
                 <div className="">
-                  <div className="relative overflow-hidden bg-card border-r border-border aspect-video group">
+                  <div className="relative overflow-hidden bg-card border-r border-border h-[600px] group">
                     <img
                       src={showcaseLidar}
                       alt="LiDAR Scanning"
@@ -211,7 +211,7 @@ const Index = () => {
               </CarouselItem>
               <CarouselItem className="md:basis-1/2 lg:basis-1/3 pl-0">
                 <div className="">
-                  <div className="relative overflow-hidden bg-card border-r border-border aspect-video group">
+                  <div className="relative overflow-hidden bg-card border-r border-border h-[600px] group">
                     <img
                       src={showcaseBim}
                       alt="BIM Services"
@@ -230,49 +230,6 @@ const Index = () => {
             <CarouselPrevious className="left-2" />
             <CarouselNext className="right-2" />
           </Carousel>
-      </section>
-
-      {/* Services Section */}
-      <section id="services" className="py-16">
-        <div className="container mx-auto px-4">
-          <div className="text-center mb-12">
-            <h2 className="text-4xl font-bold text-foreground mb-4">Our Services</h2>
-            <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-              Professional architectural consulting services with transparent pricing and instant booking
-            </p>
-          </div>
-
-          {/* Category Filter */}
-          <div className="flex flex-wrap gap-1 mb-8 border-b border-border">
-            {categories.map((category) => (
-              <button
-                key={category}
-                onClick={() => setSelectedCategory(category)}
-                className={`px-4 py-3 text-sm font-medium transition-colors relative ${
-                  selectedCategory === category 
-                    ? "text-foreground" 
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                {category.toUpperCase()}
-                {selectedCategory === category && (
-                  <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-foreground" />
-                )}
-              </button>
-            ))}
-          </div>
-
-          {/* Services Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredServices.map((service) => (
-              <ServiceCard
-                key={service.id}
-                service={service}
-                onClick={() => handleServiceClick(service)}
-              />
-            ))}
-          </div>
-        </div>
       </section>
 
       {/* Footer */}
