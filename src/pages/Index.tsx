@@ -128,35 +128,9 @@ const Index = () => {
         </div>
       </header>
 
-      {/* Hero Section */}
-      <section 
-        className="relative overflow-hidden text-white"
-        style={{
-          backgroundImage: `linear-gradient(135deg, rgba(0, 188, 212, 0.85), rgba(0, 172, 193, 0.8)), url(${heroBackground})`,
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-        }}
-      >
-        <div className="container mx-auto px-4 py-20 relative z-10">
-          <div className="max-w-2xl">
-            <h2 className="text-4xl font-bold mb-4">
-              Complete environmental digitization
-            </h2>
-            <Button 
-              size="lg" 
-              className="bg-secondary text-secondary-foreground hover:bg-beige-dark font-semibold mt-6"
-              onClick={() => document.getElementById('services')?.scrollIntoView({ behavior: 'smooth' })}
-            >
-              Preorder Now
-            </Button>
-          </div>
-        </div>
-      </section>
-
       {/* Showcase Carousel */}
-      <section className="bg-muted/30 py-8 border-b border-border">
-        <div className="container mx-auto px-4">
-          <Carousel
+      <section className="bg-muted/30 border-b border-border">
+        <Carousel
             opts={{
               align: "start",
               loop: true,
@@ -164,10 +138,10 @@ const Index = () => {
             plugins={[autoplayPlugin.current]}
             className="w-full"
           >
-            <CarouselContent>
-              <CarouselItem className="md:basis-1/2 lg:basis-1/3">
-                <div className="p-2">
-                  <div className="relative overflow-hidden rounded-lg bg-card border border-border aspect-video group">
+            <CarouselContent className="-ml-0">
+              <CarouselItem className="md:basis-1/2 lg:basis-1/3 pl-0">
+                <div className="">
+                  <div className="relative overflow-hidden bg-card border-r border-border aspect-video group">
                     <img
                       src={scanar360}
                       alt="scanAR 360 - Coming Soon"
@@ -183,9 +157,9 @@ const Index = () => {
                   </div>
                 </div>
               </CarouselItem>
-              <CarouselItem className="md:basis-1/2 lg:basis-1/3">
-                <div className="p-2">
-                  <div className="relative overflow-hidden rounded-lg bg-card border border-border aspect-video group">
+              <CarouselItem className="md:basis-1/2 lg:basis-1/3 pl-0">
+                <div className="">
+                  <div className="relative overflow-hidden bg-card border-r border-border aspect-video group">
                     <img
                       src={scanarProduct}
                       alt="scanAR Product"
@@ -201,9 +175,9 @@ const Index = () => {
                   </div>
                 </div>
               </CarouselItem>
-              <CarouselItem className="md:basis-1/2 lg:basis-1/3">
-                <div className="p-2">
-                  <div className="relative overflow-hidden rounded-lg bg-card border border-border aspect-video group">
+              <CarouselItem className="md:basis-1/2 lg:basis-1/3 pl-0">
+                <div className="">
+                  <div className="relative overflow-hidden bg-card border-r border-border aspect-video group">
                     <img
                       src={showcaseDrone}
                       alt="Drone Reality Capture"
@@ -218,9 +192,9 @@ const Index = () => {
                   </div>
                 </div>
               </CarouselItem>
-              <CarouselItem className="md:basis-1/2 lg:basis-1/3">
-                <div className="p-2">
-                  <div className="relative overflow-hidden rounded-lg bg-card border border-border aspect-video group">
+              <CarouselItem className="md:basis-1/2 lg:basis-1/3 pl-0">
+                <div className="">
+                  <div className="relative overflow-hidden bg-card border-r border-border aspect-video group">
                     <img
                       src={showcaseLidar}
                       alt="LiDAR Scanning"
@@ -235,9 +209,9 @@ const Index = () => {
                   </div>
                 </div>
               </CarouselItem>
-              <CarouselItem className="md:basis-1/2 lg:basis-1/3">
-                <div className="p-2">
-                  <div className="relative overflow-hidden rounded-lg bg-card border border-border aspect-video group">
+              <CarouselItem className="md:basis-1/2 lg:basis-1/3 pl-0">
+                <div className="">
+                  <div className="relative overflow-hidden bg-card border-r border-border aspect-video group">
                     <img
                       src={showcaseBim}
                       alt="BIM Services"
@@ -256,7 +230,6 @@ const Index = () => {
             <CarouselPrevious className="left-2" />
             <CarouselNext className="right-2" />
           </Carousel>
-        </div>
       </section>
 
       {/* Services Section */}
