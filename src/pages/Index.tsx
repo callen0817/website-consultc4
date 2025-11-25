@@ -94,56 +94,63 @@ const Index = () => {
   return (
     <div className="min-h-screen bg-background">
       {/* Header */}
-      <header className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="container mx-auto px-4 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <img src={logo} alt="C4 Consulting Logo" className="h-12 w-auto" />
-            <div>
-              <h1 className="text-xl font-bold text-foreground">C4 Consulting</h1>
-              <p className="text-xs text-muted-foreground">Architectural Services</p>
+      <header className="sticky top-0 z-50 bg-primary text-primary-foreground">
+        <div className="container mx-auto px-4 h-16 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-2 min-w-[180px]">
+            <img src={logo} alt="C4 Consulting Logo" className="h-10 w-auto" />
+            <span className="text-lg font-bold">CONSULTING</span>
+          </div>
+          
+          <div className="flex-1 max-w-xl">
+            <div className="relative">
+              <input 
+                type="text" 
+                placeholder="Search services..." 
+                className="w-full px-4 py-2 rounded-full bg-primary-foreground/10 text-primary-foreground placeholder:text-primary-foreground/60 border border-primary-foreground/20 focus:outline-none focus:border-accent"
+              />
             </div>
           </div>
-          <Cart
-            items={cartItems}
-            onRemoveItem={handleRemoveFromCart}
-            onUpdateQuantity={handleUpdateQuantity}
-            onCheckout={handleCheckout}
-          />
+
+          <div className="flex items-center gap-3">
+            <Button variant="ghost" className="text-primary-foreground hover:text-primary-foreground hover:bg-primary-foreground/10">
+              Log In
+            </Button>
+            <Button variant="outline" className="border-primary-foreground text-primary-foreground hover:bg-primary-foreground hover:text-primary">
+              Sign Up
+            </Button>
+            <Cart
+              items={cartItems}
+              onRemoveItem={handleRemoveFromCart}
+              onUpdateQuantity={handleUpdateQuantity}
+              onCheckout={handleCheckout}
+            />
+          </div>
         </div>
       </header>
 
       {/* Hero Section */}
       <section 
-        className="relative overflow-hidden bg-gradient-primary text-primary-foreground"
+        className="relative overflow-hidden text-white"
         style={{
-          backgroundImage: `linear-gradient(135deg, rgba(220, 30, 20, 0.9), rgba(220, 25, 30, 0.85)), url(${heroBackground})`,
+          backgroundImage: `linear-gradient(135deg, rgba(0, 188, 212, 0.85), rgba(0, 172, 193, 0.8)), url(${heroBackground})`,
           backgroundSize: 'cover',
           backgroundPosition: 'center',
         }}
       >
-        <div className="container mx-auto px-4 py-24 relative z-10">
-          <div className="max-w-3xl">
-            <Badge variant="secondary" className="mb-4">
-              Professional Architectural Services
-            </Badge>
-            <h2 className="text-5xl font-bold mb-6 leading-tight">
-              Transform Your Projects with Expert Solutions
+        <div className="container mx-auto px-4 py-20 relative z-10">
+          <div className="max-w-2xl">
+            <h2 className="text-4xl font-bold mb-4">
+              Complete environmental digitization
             </h2>
-            <p className="text-xl text-primary-foreground/90 mb-8 leading-relaxed">
-              From reality capture to BIM services and software training, we deliver precision and
-              excellence in every project. Browse our productized services and book instantly.
-            </p>
             <Button 
               size="lg" 
-              variant="secondary"
-              className="text-lg px-8"
+              className="bg-secondary text-secondary-foreground hover:bg-beige-dark font-semibold mt-6"
               onClick={() => document.getElementById('services')?.scrollIntoView({ behavior: 'smooth' })}
             >
-              Explore Services
+              Preorder Now
             </Button>
           </div>
         </div>
-        <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-background to-transparent" />
       </section>
 
       {/* Showcase Carousel */}
@@ -263,16 +270,22 @@ const Index = () => {
           </div>
 
           {/* Category Filter */}
-          <div className="flex flex-wrap justify-center gap-3 mb-12">
+          <div className="flex flex-wrap gap-1 mb-8 border-b border-border">
             {categories.map((category) => (
-              <Button
+              <button
                 key={category}
-                variant={selectedCategory === category ? "default" : "outline"}
                 onClick={() => setSelectedCategory(category)}
-                className={selectedCategory === category ? "bg-accent hover:bg-accent/90" : ""}
+                className={`px-4 py-3 text-sm font-medium transition-colors relative ${
+                  selectedCategory === category 
+                    ? "text-foreground" 
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
               >
-                {category}
-              </Button>
+                {category.toUpperCase()}
+                {selectedCategory === category && (
+                  <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-foreground" />
+                )}
+              </button>
             ))}
           </div>
 

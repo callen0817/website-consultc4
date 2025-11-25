@@ -1,7 +1,7 @@
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Service } from "@/types/service";
-import { Star } from "lucide-react";
+import { Star, ArrowRight } from "lucide-react";
 
 interface ServiceCardProps {
   service: Service;
@@ -15,56 +15,61 @@ const ServiceCard = ({ service, onClick }: ServiceCardProps) => {
 
   return (
     <Card 
-      className="group cursor-pointer overflow-hidden transition-all duration-300 hover:shadow-hover border-border bg-card"
+      className="group cursor-pointer overflow-hidden transition-all duration-300 hover:shadow-hover border border-border bg-card relative"
       onClick={onClick}
     >
-      <div className="aspect-[4/3] bg-gradient-to-br from-primary/5 to-accent/5 flex items-center justify-center relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-primary/10 to-accent/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-        <span className="text-6xl opacity-20 group-hover:opacity-30 transition-opacity duration-300">
-          {service.category === "Reality Capture" ? "📷" : 
+      {/* Preorder Banner */}
+      <div className="bg-primary text-primary-foreground py-2 px-4 text-center text-sm font-medium">
+        PREORDER ONLY
+      </div>
+
+      {/* Product Image */}
+      <div className="aspect-[4/3] bg-muted flex items-center justify-center relative overflow-hidden p-8">
+        <div className="absolute inset-0 bg-gradient-to-br from-transparent to-muted/50" />
+        <span className="text-6xl opacity-40 relative z-10">
+          {service.category === "Laser Scanners" ? "📷" :
+           service.category === "Reality Capture" ? "🎥" : 
            service.category === "BIM Services" ? "🏗️" : "🎓"}
         </span>
+        <Badge variant="secondary" className="absolute top-3 right-3">
+          {service.category}
+        </Badge>
       </div>
       
-      <div className="p-6 space-y-4">
+      <div className="p-6 space-y-3">
         <div>
-          <Badge variant="secondary" className="mb-2">
-            {service.category}
-          </Badge>
-          <h3 className="text-xl font-semibold text-foreground group-hover:text-accent transition-colors">
+          <h3 className="text-xl font-semibold text-foreground mb-2">
             {service.name}
           </h3>
-          <p className="text-sm text-muted-foreground mt-2">
+          
+          {service.reviews.length > 0 && (
+            <div className="flex items-center gap-1 mb-3">
+              <Star className="w-4 h-4 fill-amber-400 text-amber-400" />
+              <span className="text-sm font-medium text-foreground">
+                {avgRating.toFixed(1)}
+              </span>
+            </div>
+          )}
+
+          <p className="text-sm text-muted-foreground leading-relaxed">
             {service.shortDescription}
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
-          {service.reviews.length > 0 && (
-            <div className="flex items-center gap-1">
-              <Star className="w-4 h-4 fill-accent text-accent" />
-              <span className="text-sm font-medium text-foreground">
-                {avgRating.toFixed(1)}
-              </span>
-              <span className="text-xs text-muted-foreground">
-                ({service.reviews.length})
-              </span>
-            </div>
-          )}
-        </div>
-
-        <div className="pt-4 border-t border-border">
-          <div className="flex items-end justify-between">
-            <div>
-              <p className="text-xs text-muted-foreground">Starting at</p>
-              <p className="text-2xl font-bold text-accent">
-                ${service.startingPrice.toLocaleString()}
-              </p>
-            </div>
-            <button className="text-sm font-medium text-accent hover:text-accent/80 transition-colors">
-              View Details →
-            </button>
+        <div className="pt-4 flex items-end justify-between">
+          <div>
+            <p className="text-xs text-muted-foreground mb-1">PREORDER PRICE</p>
+            <p className="text-2xl font-bold text-foreground">
+              ${service.startingPrice.toLocaleString()}
+              <span className="text-sm font-normal text-muted-foreground">/unit</span>
+            </p>
           </div>
+          <button 
+            className="w-10 h-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center hover:bg-primary/90 transition-colors"
+            aria-label="View details"
+          >
+            <ArrowRight className="w-5 h-5" />
+          </button>
         </div>
       </div>
     </Card>
