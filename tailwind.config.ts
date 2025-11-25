@@ -60,6 +60,8 @@ export default {
           border: "hsl(var(--sidebar-border))",
           ring: "hsl(var(--sidebar-ring))",
         },
+        beige: "hsl(35 40% 88%)",
+        "beige-dark": "hsl(35 40% 78%)",
       },
       backgroundImage: {
         'gradient-primary': 'var(--gradient-primary)',
