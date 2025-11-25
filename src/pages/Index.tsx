@@ -232,6 +232,42 @@ const Index = () => {
           </Carousel>
       </section>
 
+      {/* Services Section */}
+      <section id="services" className="py-16">
+        <div className="container mx-auto px-4">
+          {/* Category Filter */}
+          <div className="flex flex-wrap gap-1 mb-8 border-b border-border">
+            {categories.map((category) => (
+              <button
+                key={category}
+                onClick={() => setSelectedCategory(category)}
+                className={`px-4 py-3 text-sm font-medium transition-colors relative ${
+                  selectedCategory === category 
+                    ? "text-foreground" 
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {category.toUpperCase()}
+                {selectedCategory === category && (
+                  <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-foreground" />
+                )}
+              </button>
+            ))}
+          </div>
+
+          {/* Services Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {filteredServices.map((service) => (
+              <ServiceCard
+                key={service.id}
+                service={service}
+                onClick={() => handleServiceClick(service)}
+              />
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* Footer */}
       <footer className="border-t border-border bg-card mt-24">
         <div className="container mx-auto px-4 py-12">
