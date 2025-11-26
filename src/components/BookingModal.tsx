@@ -7,9 +7,13 @@ import { Textarea } from "@/components/ui/textarea";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Service, CartItem } from "@/types/service";
-import { Calendar, Clock } from "lucide-react";
+import { Calendar as CalendarIcon, Clock } from "lucide-react";
 import { toast } from "sonner";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Calendar } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { format } from "date-fns";
+import { cn } from "@/lib/utils";
 
 interface BookingModalProps {
   service: Service | null;
@@ -24,6 +28,15 @@ const BookingModal = ({ service, open, onClose, onComplete }: BookingModalProps)
   const [notes, setNotes] = useState("");
   const [customRequirements, setCustomRequirements] = useState("");
   const [formData, setFormData] = useState<Record<string, string>>({});
+  const [startDate, setStartDate] = useState<Date>();
+  const [endDate, setEndDate] = useState<Date>();
+  const [selectedTime, setSelectedTime] = useState<string>("");
+
+  const timeSlots = [
+    "8:00 AM", "9:00 AM", "10:00 AM", "11:00 AM",
+    "12:00 PM", "1:00 PM", "2:00 PM", "3:00 PM",
+    "4:00 PM", "5:00 PM", "6:00 PM"
+  ];
 
   if (!service) return null;
 
@@ -36,7 +49,8 @@ const BookingModal = ({ service, open, onClose, onComplete }: BookingModalProps)
   };
 
   const handleSubmit = () => {
-    if (selectedDeliverables.length === 0) {
+    // Only require deliverables if service has them
+    if (service.deliverables.length > 0 && selectedDeliverables.length === 0) {
       toast.error("Please select at least one deliverable");
       return;
     }
@@ -57,6 +71,9 @@ const BookingModal = ({ service, open, onClose, onComplete }: BookingModalProps)
     setNotes("");
     setCustomRequirements("");
     setFormData({});
+    setStartDate(undefined);
+    setEndDate(undefined);
+    setSelectedTime("");
     onClose();
   };
 
@@ -79,7 +96,7 @@ const BookingModal = ({ service, open, onClose, onComplete }: BookingModalProps)
                     <div className="flex-1">
                       <Label htmlFor="immediate" className="cursor-pointer">
                         <div className="flex items-center gap-2 font-semibold">
-                          <Calendar className="w-4 h-4" />
+                          <CalendarIcon className="w-4 h-4" />
                           Pay & Schedule Now
                         </div>
                         <p className="text-sm text-muted-foreground mt-1">
@@ -106,28 +123,109 @@ const BookingModal = ({ service, open, onClose, onComplete }: BookingModalProps)
                 </RadioGroup>
               </div>
 
-              <div>
-                <Label className="text-base font-semibold mb-3 block">
-                  Select Deliverables <span className="text-destructive">*</span>
-                </Label>
-                <div className="space-y-2 border border-border rounded-lg p-4">
-                  {service.deliverables.map((deliverable, idx) => (
-                    <div key={idx} className="flex items-center space-x-2">
-                      <Checkbox
-                        id={`deliverable-${idx}`}
-                        checked={selectedDeliverables.includes(deliverable)}
-                        onCheckedChange={(checked) => handleDeliverablesChange(deliverable, checked as boolean)}
-                      />
-                      <Label
-                        htmlFor={`deliverable-${idx}`}
-                        className="text-sm cursor-pointer"
+              {/* Scheduling */}
+              <div className="space-y-4">
+                <Label className="text-base font-semibold">Schedule Service</Label>
+                
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <Label htmlFor="time-slot">Time Slot</Label>
+                    <select
+                      id="time-slot"
+                      value={selectedTime}
+                      onChange={(e) => setSelectedTime(e.target.value)}
+                      className="w-full mt-1 px-3 py-2 border border-input rounded-md bg-background"
+                    >
+                      <option value="">Select time...</option>
+                      {timeSlots.map((time) => (
+                        <option key={time} value={time}>
+                          {time}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <Label>Start Date</Label>
+                    <Popover>
+                      <PopoverTrigger asChild>
+                        <Button
+                          variant="outline"
+                          className={cn(
+                            "w-full mt-1 justify-start text-left font-normal",
+                            !startDate && "text-muted-foreground"
+                          )}
+                        >
+                          <CalendarIcon className="mr-2 h-4 w-4" />
+                          {startDate ? format(startDate, "PPP") : "Pick a date"}
+                        </Button>
+                      </PopoverTrigger>
+                      <PopoverContent className="w-auto p-0" align="start">
+                        <Calendar
+                          mode="single"
+                          selected={startDate}
+                          onSelect={setStartDate}
+                          initialFocus
+                          className="pointer-events-auto"
+                        />
+                      </PopoverContent>
+                    </Popover>
+                  </div>
+                </div>
+
+                <div>
+                  <Label>End Date (Optional)</Label>
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <Button
+                        variant="outline"
+                        className={cn(
+                          "w-full mt-1 justify-start text-left font-normal",
+                          !endDate && "text-muted-foreground"
+                        )}
                       >
-                        {deliverable}
-                      </Label>
-                    </div>
-                  ))}
+                        <CalendarIcon className="mr-2 h-4 w-4" />
+                        {endDate ? format(endDate, "PPP") : "Pick an end date"}
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0" align="start">
+                      <Calendar
+                        mode="single"
+                        selected={endDate}
+                        onSelect={setEndDate}
+                        initialFocus
+                        disabled={(date) => startDate ? date < startDate : false}
+                        className="pointer-events-auto"
+                      />
+                    </PopoverContent>
+                  </Popover>
                 </div>
               </div>
+
+              {service.deliverables.length > 0 && (
+                <div>
+                  <Label className="text-base font-semibold mb-3 block">
+                    Select Deliverables <span className="text-destructive">*</span>
+                  </Label>
+                  <div className="space-y-2 border border-border rounded-lg p-4">
+                    {service.deliverables.map((deliverable, idx) => (
+                      <div key={idx} className="flex items-center space-x-2">
+                        <Checkbox
+                          id={`deliverable-${idx}`}
+                          checked={selectedDeliverables.includes(deliverable)}
+                          onCheckedChange={(checked) => handleDeliverablesChange(deliverable, checked as boolean)}
+                        />
+                        <Label
+                          htmlFor={`deliverable-${idx}`}
+                          className="text-sm cursor-pointer"
+                        >
+                          {deliverable}
+                        </Label>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               {service.formFields && service.formFields.length > 0 && (
                 <div className="space-y-4">

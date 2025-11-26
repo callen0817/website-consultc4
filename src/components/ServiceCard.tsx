@@ -13,15 +13,19 @@ const ServiceCard = ({ service, onClick }: ServiceCardProps) => {
     ? service.reviews.reduce((acc, review) => acc + review.rating, 0) / service.reviews.length
     : 0;
 
+  const isPreorder = ["scanar-360", "scanar", "scanhub"].includes(service.id);
+
   return (
     <Card 
       className="group cursor-pointer overflow-hidden transition-all duration-300 hover:shadow-hover border border-border bg-card relative"
       onClick={onClick}
     >
-      {/* Preorder Banner */}
-      <div className="bg-primary text-primary-foreground py-2 px-4 text-center text-sm font-medium">
-        PREORDER ONLY
-      </div>
+      {/* Preorder Banner - Only for specific products */}
+      {isPreorder && (
+        <div className="bg-primary text-primary-foreground py-2 px-4 text-center text-sm font-medium">
+          PREORDER ONLY
+        </div>
+      )}
 
       {/* Product Image */}
       <div className="aspect-[4/3] bg-muted flex items-center justify-center relative overflow-hidden p-8">
@@ -58,10 +62,10 @@ const ServiceCard = ({ service, onClick }: ServiceCardProps) => {
 
         <div className="pt-4 flex items-end justify-between">
           <div>
-            <p className="text-xs text-muted-foreground mb-1">PREORDER PRICE</p>
+            <p className="text-xs text-muted-foreground mb-1">{isPreorder ? "PREORDER PRICE" : "STARTING AT"}</p>
             <p className="text-2xl font-bold text-foreground">
-              ${service.startingPrice.toLocaleString()}
-              <span className="text-sm font-normal text-muted-foreground">/unit</span>
+              {service.startingPrice === 0 ? "Contact Us" : `$${service.startingPrice.toLocaleString()}`}
+              {service.startingPrice > 0 && <span className="text-sm font-normal text-muted-foreground">/unit</span>}
             </p>
           </div>
           <button 
