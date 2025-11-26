@@ -7,8 +7,8 @@ export const services: Service[] = [
     category: "Hardware",
     name: "scanAR 360",
     shortDescription: "Next-generation 360° reality capture system - Preorder",
-    description: "Revolutionary 360-degree scanning technology combining LiDAR precision with photogrammetry detail. The scanAR 360 captures complete environments in a single setup, delivering unmatched speed and accuracy for reality capture professionals.",
-    startingPrice: 150000,
+    description: "The scanAR 360 builds on the power of the scanAR, adding a three-camera 360° panoramic imaging suite. This provides complete spatial coverage, photorealistic context, and precise LiDAR mapping in a single wearable platform. Perfect for digital twins, virtual walkthroughs, and high-fidelity site capture.",
+    startingPrice: 15000,
     image: "scanar-360",
     features: [
       "360° field of view",
@@ -56,7 +56,7 @@ export const services: Service[] = [
     category: "Hardware",
     name: "scanAR",
     shortDescription: "Professional handheld LiDAR scanning system - Preorder",
-    description: "Advanced handheld scanning solution combining mobility with professional accuracy. The scanAR system delivers rapid data capture with real-time visualization, perfect for tight spaces and complex environments where traditional scanners can't reach.",
+    description: "scanAR is a hard-hat-mounted mapping device that combines a hemispherical LiDAR sensor, global shutter camera, and dual RTK positioning. Capture accurate indoor and outdoor environments while walking the site—ideal for rapid as-built documentation, facility mapping, and construction verification.",
     startingPrice: 10000,
     image: "scanar",
     features: [
@@ -112,7 +112,7 @@ export const services: Service[] = [
     category: "Software",
     name: "scanHUB",
     shortDescription: "Post-processing software for scanAR systems - Preorder",
-    description: "Professional post-processing software designed specifically for scanAR and scanAR 360 systems. Powerful tools for point cloud processing, registration, and export to industry-standard formats.",
+    description: "ScanHUB is our advanced post-processing platform designed for LiDAR professionals. It includes 3DGUT and GPS/RTK enhancement tools to deliver cleaner, more accurate point clouds. ScanHUB streamlines registration, alignment, georeferencing, cleanup, and export—making high-quality datasets faster and easier to produce.",
     startingPrice: 1000,
     image: "scanhub",
     features: [
@@ -149,7 +149,7 @@ export const services: Service[] = [
     category: "Reality Capture",
     name: "LiDAR Scanning",
     shortDescription: "High-precision 3D scanning for as-built documentation",
-    description: "Professional LiDAR scanning services providing millimeter-accurate 3D point clouds for as-built documentation, BIM integration, and facility management. Perfect for complex architectural environments, industrial facilities, and historic preservation. Pricing: $1,000 flat fee + $0.15/sqft up to 20,000 sqft, then $0.20/sqft above 20,000 sqft. Plus 8% tax.",
+    description: "Capture precise, high-resolution spatial data with our advanced LiDAR scanning services. We deliver accurate point clouds ideal for as-built documentation, clash detection, construction validation, and digital twin creation. Our workflows ensure fast turnaround, exceptional accuracy, and seamless integration into your CAD or BIM environment. Pricing: $1,000 flat fee + $0.15/sqft up to 20,000 sqft, then $0.20/sqft above 20,000 sqft. Plus 8% tax.",
     startingPrice: 1000,
     image: "lidar",
     features: [
@@ -210,7 +210,7 @@ export const services: Service[] = [
     category: "Reality Capture",
     name: "Photogrammetry",
     shortDescription: "Detailed 3D models from high-resolution photography",
-    description: "Advanced photogrammetry services creating accurate 3D models and textures from photographs. Ideal for facade documentation, heritage preservation, and creating realistic digital twins. Pricing: $1,000 flat fee + $0.15/sqft up to 20,000 sqft, then $0.20/sqft above 20,000 sqft. Plus 8% tax.",
+    description: "Transform real-world environments into immersive digital experiences. Using high-quality imagery and precise reconstruction techniques, we deliver detailed photogrammetry models and interactive virtual tours for design, engineering, real estate, and facility management. Pricing: $1,000 flat fee + $0.15/sqft up to 20,000 sqft, then $0.20/sqft above 20,000 sqft. Plus 8% tax.",
     startingPrice: 1000,
     image: "photogrammetry",
     features: [
@@ -258,7 +258,7 @@ export const services: Service[] = [
     category: "Reality Capture",
     name: "Drone Services",
     shortDescription: "Aerial documentation and site analysis",
-    description: "Professional drone services for site surveys, progress documentation, and aerial mapping. FAA-certified pilots with advanced drone technology for construction sites, infrastructure, and large-scale facilities. Pricing: $1,000 flat fee + $0.15/sqft up to 20,000 sqft, then $0.20/sqft above 20,000 sqft. Plus 8% tax.",
+    description: "Acquire aerial insights with professional drone imagery and mapping. We provide high-definition photos, videos, orthomosaic maps, elevation models, and site documentation. Perfect for construction progress tracking, site planning, asset inspection, and marketing visuals. Pricing: $1,000 flat fee + $0.15/sqft up to 20,000 sqft, then $0.20/sqft above 20,000 sqft. Plus 8% tax.",
     startingPrice: 1000,
     image: "drone",
     features: [
@@ -308,7 +308,7 @@ export const services: Service[] = [
     category: "BIM Services",
     name: "BIM Coordination",
     shortDescription: "Multi-discipline clash detection and coordination",
-    description: "Comprehensive BIM coordination services ensuring all building systems work together seamlessly. Identify and resolve conflicts before construction begins, saving time and money. Pricing: $1/sqft per phase (existing, demo, proposed, record). Plus 8% tax.",
+    description: "Streamline project collaboration with expert BIM coordination. We manage model integration, clash detection, design validation, and constructability reviews, ensuring your project progresses smoothly with fewer conflicts, delays, and rework. Pricing: $1/sqft per phase (existing, demo, proposed, record). Plus 8% tax.",
     startingPrice: 1,
     image: "bim-coord",
     features: [
@@ -354,9 +354,9 @@ export const services: Service[] = [
   {
     id: "2d-cad",
     category: "BIM Services",
-    name: "2D CAD Services",
+    name: "2D CAD Drafting",
     shortDescription: "Professional 2D drafting and documentation",
-    description: "Expert 2D CAD drafting services for construction documents, as-builts, and design development. Precision drafting in AutoCAD with industry-standard conventions. Pricing: $1/sqft per phase (existing, demo, proposed, record). Plus 8% tax.",
+    description: "Our drafting services deliver clear, precise 2D drawings for architectural, engineering, and manufacturing needs. From redlines and as-builts to detailed plans, sections, and elevations, we ensure accuracy, consistency, and professional documentation every time. Pricing: $1/sqft per phase (existing, demo, proposed, record). Plus 8% tax.",
     startingPrice: 1,
     image: "2d-cad",
     features: [
@@ -386,9 +386,9 @@ export const services: Service[] = [
   {
     id: "3d-modeling",
     category: "BIM Services",
-    name: "3D BIM Modeling",
+    name: "BIM (3D Modeling)",
     shortDescription: "Detailed Revit and BIM modeling services",
-    description: "Professional 3D BIM modeling in Revit, creating intelligent building models with accurate geometry, data, and documentation. From design through construction documentation. Pricing: $1/sqft per phase (existing, demo, proposed, record). Plus 8% tax.",
+    description: "We create accurate 3D models tailored to your project requirements—architectural, structural, mechanical, or product-based. Whether for visualization, engineering analysis, fabrication, or digital twins, our models are built to industry standards and optimized for downstream workflows. Pricing: $1/sqft per phase (existing, demo, proposed, record). Plus 8% tax.",
     startingPrice: 1,
     image: "3d-model",
     features: [
@@ -430,7 +430,7 @@ export const services: Service[] = [
     category: "BIM Services",
     name: "Construction Drawings",
     shortDescription: "Complete construction document sets",
-    description: "Full construction document preparation from BIM models, including plans, sections, elevations, details, and schedules. Coordinated and ready for permit and construction. Pricing: $400 per sheet. Plus 8% tax.",
+    description: "Get complete, code-compliant construction documentation prepared to meet industry and permitting standards. We produce detailed plans, annotations, schedules, and specifications to support seamless construction execution. Pricing: $400 per sheet. Plus 8% tax.",
     startingPrice: 400,
     image: "drawings",
     features: [
@@ -464,7 +464,7 @@ export const services: Service[] = [
     category: "Training",
     name: "AutoCAD Training",
     shortDescription: "Professional AutoCAD training for all levels",
-    description: "Comprehensive AutoCAD training from basics to advanced techniques. Customized curriculum for your team's needs, including 2D drafting, 3D modeling, and workflow optimization. Pricing: $6,000 for 1 week remote, $10,000 for 2 weeks remote. Add $1,000 for in-person delivery. Plus 8% tax.",
+    description: "Master AutoCAD with practical, project-focused instruction. We cover drafting fundamentals, advanced commands, standards management, layout creation, and workflow optimization to enhance accuracy and efficiency. Pricing: $6,000 for 1 week remote, $10,000 for 2 weeks remote. Add $1,000 for in-person delivery. Plus 8% tax.",
     startingPrice: 6000,
     image: "autocad",
     features: [
@@ -524,7 +524,7 @@ export const services: Service[] = [
     category: "Training",
     name: "Revit Training",
     shortDescription: "BIM expertise through Revit training",
-    description: "Master Autodesk Revit with our comprehensive training programs. Learn BIM workflows, family creation, collaboration tools, and project management in Revit. Pricing: $6,000 for 1 week remote, $10,000 for 2 weeks remote. Add $1,000 for in-person delivery. Plus 8% tax.",
+    description: "Hands-on Revit training tailored to your team's skill level. Learn modeling best practices, family creation, documentation workflows, BIM standards, and project setup. Our training accelerates proficiency and boosts productivity. Pricing: $6,000 for 1 week remote, $10,000 for 2 weeks remote. Add $1,000 for in-person delivery. Plus 8% tax.",
     startingPrice: 6000,
     image: "revit",
     features: [
@@ -578,7 +578,7 @@ export const services: Service[] = [
     category: "Training",
     name: "ACC Training",
     shortDescription: "Autodesk Construction Cloud platform training",
-    description: "Learn to leverage Autodesk Construction Cloud (ACC) for project collaboration, document management, and field coordination. Maximize your cloud-based construction workflows. Pricing: $6,000 for 1 week remote, $10,000 for 2 weeks remote. Add $1,000 for in-person delivery. Plus 8% tax.",
+    description: "Empower your team with ACC training focused on real-world construction workflows. Learn document management, coordination tools, field collaboration, and project analytics to improve communication and reduce project risk. Pricing: $6,000 for 1 week remote, $10,000 for 2 weeks remote. Add $1,000 for in-person delivery. Plus 8% tax.",
     startingPrice: 6000,
     image: "acc",
     features: [
@@ -632,7 +632,7 @@ export const services: Service[] = [
     category: "Training",
     name: "Inventor Training",
     shortDescription: "3D mechanical design and engineering",
-    description: "Professional training in Autodesk Inventor for mechanical design, assemblies, and engineering documentation. Perfect for MEP contractors and manufacturers. Pricing: $6,000 for 1 week remote, $10,000 for 2 weeks remote. Add $1,000 for in-person delivery. Plus 8% tax.",
+    description: "Gain expert-level skills in Autodesk Inventor. Learn part modeling, assemblies, drawings, parametric design, sheet metal, and simulation tools that streamline product development and manufacturing workflows. Pricing: $6,000 for 1 week remote, $10,000 for 2 weeks remote. Add $1,000 for in-person delivery. Plus 8% tax.",
     startingPrice: 6000,
     image: "inventor",
     features: [
@@ -686,7 +686,7 @@ export const services: Service[] = [
     category: "Training",
     name: "SolidWorks Training",
     shortDescription: "Professional SolidWorks CAD training",
-    description: "Comprehensive SolidWorks training covering part modeling, assemblies, drawings, and design workflows. Industry-standard training for engineering and manufacturing. Pricing: $6,000 for 1 week remote, $10,000 for 2 weeks remote. Add $1,000 for in-person delivery. Plus 8% tax.",
+    description: "Professional SolidWorks training that covers modeling techniques, assemblies, drawings, design automation, and best practices for engineering workflows. Ideal for teams in mechanical design and product development. Pricing: $6,000 for 1 week remote, $10,000 for 2 weeks remote. Add $1,000 for in-person delivery. Plus 8% tax.",
     startingPrice: 6000,
     image: "solidworks",
     features: [
@@ -742,7 +742,7 @@ export const services: Service[] = [
     category: "Custom",
     name: "Custom Services",
     shortDescription: "Describe your unique project needs",
-    description: "Have a unique project or requirement not listed? Tell us what you need and we'll work with you to create a custom solution tailored to your specific needs.",
+    description: "Have a unique challenge? We design custom solutions that combine scanning, modeling, BIM, automation, and software workflows to fit your specific needs. From bespoke data processing to specialized hardware integrations, we deliver solutions built just for you.",
     startingPrice: 0,
     image: "custom",
     features: [
