@@ -18,14 +18,7 @@ export const services: Service[] = [
       "Cloud processing",
       "Compact & portable"
     ],
-    deliverables: [
-      "Full Sphere Point Cloud",
-      "HDR 360° Imagery",
-      "Registered Model",
-      "BIM-Ready Data",
-      "Virtual Tour Files",
-      "Complete Documentation"
-    ],
+    deliverables: [],
     reviews: [
       {
         id: "r14",
@@ -35,21 +28,7 @@ export const services: Service[] = [
         date: "2024-03-15"
       }
     ],
-    formFields: [
-      {
-        id: "project-type",
-        label: "Project Type",
-        type: "select",
-        options: ["Commercial Building", "Industrial Facility", "Historic Site", "Infrastructure", "Other"],
-        required: true
-      },
-      {
-        id: "coverage-area",
-        label: "Total Coverage Area (sq ft)",
-        type: "text",
-        required: true
-      }
-    ]
+    formFields: []
   },
   {
     id: "scanar",
@@ -67,14 +46,7 @@ export const services: Service[] = [
       "Long battery life",
       "Ruggedized design"
     ],
-    deliverables: [
-      "Registered Point Cloud",
-      "Colored Scan Data",
-      "Trajectory Path",
-      "2D Floor Plans",
-      "3D Mesh Export",
-      "Mobile App Data"
-    ],
+    deliverables: [],
     reviews: [
       {
         id: "r15",
@@ -91,21 +63,7 @@ export const services: Service[] = [
         date: "2024-02-25"
       }
     ],
-    formFields: [
-      {
-        id: "space-type",
-        label: "Space Type",
-        type: "select",
-        options: ["Interior Spaces", "Exterior", "Mixed Environment", "Industrial", "Other"],
-        required: true
-      },
-      {
-        id: "access-challenges",
-        label: "Access Challenges or Constraints",
-        type: "textarea",
-        required: false
-      }
-    ]
+    formFields: []
   },
   {
     id: "scanhub",
@@ -123,24 +81,9 @@ export const services: Service[] = [
       "Real-time preview",
       "Batch processing"
     ],
-    deliverables: [
-      "Software License (1 Year)",
-      "Installation Package",
-      "User Manual",
-      "Video Tutorials",
-      "Technical Support",
-      "Free Updates"
-    ],
+    deliverables: [],
     reviews: [],
-    formFields: [
-      {
-        id: "license-type",
-        label: "License Type",
-        type: "select",
-        options: ["Single User", "Multi-User (5 seats)", "Enterprise"],
-        required: true
-      }
-    ]
+    formFields: []
   },
 
   // Reality Capture Services

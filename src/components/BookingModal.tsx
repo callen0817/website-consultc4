@@ -33,7 +33,8 @@ const BookingModal = ({ service, open, onClose, onComplete }: BookingModalProps)
   const [selectedTime, setSelectedTime] = useState<string>("");
 
   const isCustomService = service?.id === "custom-services";
-  const showBookingType = !isCustomService;
+  const isProduct = ['scanar-360', 'scanar', 'scanhub'].includes(service?.id || '');
+  const showBookingType = !isCustomService && !isProduct;
 
   const timeSlots = [
     "8:00 AM", "9:00 AM", "10:00 AM", "11:00 AM",
@@ -129,6 +130,7 @@ const BookingModal = ({ service, open, onClose, onComplete }: BookingModalProps)
               )}
 
               {/* Scheduling */}
+              {!isProduct && (
               <div className="space-y-4">
                 <Label className="text-base font-semibold">Schedule Service</Label>
                 
@@ -206,8 +208,9 @@ const BookingModal = ({ service, open, onClose, onComplete }: BookingModalProps)
                   </Popover>
                 </div>
               </div>
+              )}
 
-              {service.deliverables.length > 0 && (
+              {!isProduct && service.deliverables.length > 0 && (
                 <div>
                   <Label className="text-base font-semibold mb-3 block">
                     Select Deliverables <span className="text-destructive">*</span>
@@ -232,7 +235,7 @@ const BookingModal = ({ service, open, onClose, onComplete }: BookingModalProps)
                 </div>
               )}
 
-              {service.formFields && service.formFields.length > 0 && (
+              {!isProduct && service.formFields && service.formFields.length > 0 && (
                 <div className="space-y-4">
                   <Label className="text-base font-semibold">Additional Information</Label>
                   {service.formFields.map((field) => (
@@ -344,6 +347,7 @@ const BookingModal = ({ service, open, onClose, onComplete }: BookingModalProps)
                 </div>
               )}
 
+              {!isProduct && (
               <div>
                 <Label htmlFor="notes" className="text-base font-semibold">Additional Notes</Label>
                 <Textarea
@@ -355,8 +359,9 @@ const BookingModal = ({ service, open, onClose, onComplete }: BookingModalProps)
                   rows={3}
                 />
               </div>
+              )}
 
-              {!isCustomService && (
+              {!isCustomService && !isProduct && (
                 <div>
                   <Label htmlFor="custom" className="text-base font-semibold">Other Requirements (Not Listed)</Label>
                   <Textarea
