@@ -27,10 +27,13 @@ const BookingModal = ({ service, open, onClose, onComplete }: BookingModalProps)
   const [selectedDeliverables, setSelectedDeliverables] = useState<string[]>([]);
   const [notes, setNotes] = useState("");
   const [customRequirements, setCustomRequirements] = useState("");
-  const [formData, setFormData] = useState<Record<string, string>>({});
+  const [formData, setFormData] = useState<Record<string, any>>({});
   const [startDate, setStartDate] = useState<Date>();
   const [endDate, setEndDate] = useState<Date>();
   const [selectedTime, setSelectedTime] = useState<string>("");
+
+  const isCustomService = service?.id === "custom-services";
+  const showBookingType = !isCustomService;
 
   const timeSlots = [
     "8:00 AM", "9:00 AM", "10:00 AM", "11:00 AM",
@@ -88,40 +91,42 @@ const BookingModal = ({ service, open, onClose, onComplete }: BookingModalProps)
             </DialogHeader>
 
             <div className="space-y-6">
-              <div>
-                <Label className="text-base font-semibold mb-3 block">Booking Type</Label>
-                <RadioGroup value={bookingType} onValueChange={(v: any) => setBookingType(v)}>
-                  <div className="flex items-start space-x-3 border border-border rounded-lg p-4 hover:border-accent transition-colors">
-                    <RadioGroupItem value="immediate" id="immediate" className="mt-1" />
-                    <div className="flex-1">
-                      <Label htmlFor="immediate" className="cursor-pointer">
-                        <div className="flex items-center gap-2 font-semibold">
-                          <CalendarIcon className="w-4 h-4" />
-                          Pay & Schedule Now
-                        </div>
-                        <p className="text-sm text-muted-foreground mt-1">
-                          Book a time slot and complete payment to secure your service date
-                        </p>
-                      </Label>
+              {showBookingType && (
+                <div>
+                  <Label className="text-base font-semibold mb-3 block">Booking Type</Label>
+                  <RadioGroup value={bookingType} onValueChange={(v: any) => setBookingType(v)}>
+                    <div className="flex items-start space-x-3 border border-border rounded-lg p-4 hover:border-accent transition-colors">
+                      <RadioGroupItem value="immediate" id="immediate" className="mt-1" />
+                      <div className="flex-1">
+                        <Label htmlFor="immediate" className="cursor-pointer">
+                          <div className="flex items-center gap-2 font-semibold">
+                            <CalendarIcon className="w-4 h-4" />
+                            Pay & Schedule Now
+                          </div>
+                          <p className="text-sm text-muted-foreground mt-1">
+                            Book a time slot and complete payment to secure your service date
+                          </p>
+                        </Label>
+                      </div>
                     </div>
-                  </div>
-                  
-                  <div className="flex items-start space-x-3 border border-border rounded-lg p-4 hover:border-accent transition-colors">
-                    <RadioGroupItem value="consultation" id="consultation" className="mt-1" />
-                    <div className="flex-1">
-                      <Label htmlFor="consultation" className="cursor-pointer">
-                        <div className="flex items-center gap-2 font-semibold">
-                          <Clock className="w-4 h-4" />
-                          Schedule Consultation First
-                        </div>
-                        <p className="text-sm text-muted-foreground mt-1">
-                          Book a consultation to finalize details before payment
-                        </p>
-                      </Label>
+                    
+                    <div className="flex items-start space-x-3 border border-border rounded-lg p-4 hover:border-accent transition-colors">
+                      <RadioGroupItem value="consultation" id="consultation" className="mt-1" />
+                      <div className="flex-1">
+                        <Label htmlFor="consultation" className="cursor-pointer">
+                          <div className="flex items-center gap-2 font-semibold">
+                            <Clock className="w-4 h-4" />
+                            Schedule Consultation First
+                          </div>
+                          <p className="text-sm text-muted-foreground mt-1">
+                            Book a consultation to finalize details before payment
+                          </p>
+                        </Label>
+                      </div>
                     </div>
-                  </div>
-                </RadioGroup>
-              </div>
+                  </RadioGroup>
+                </div>
+              )}
 
               {/* Scheduling */}
               <div className="space-y-4">
@@ -257,6 +262,74 @@ const BookingModal = ({ service, open, onClose, onComplete }: BookingModalProps)
                             </option>
                           ))}
                         </select>
+                      ) : field.type === "checkboxlist" ? (
+                        <div className="mt-2 space-y-2 border border-border rounded-lg p-4">
+                          {field.options?.map((option) => (
+                            <div key={option}>
+                              {option === "Other" && field.hasOther ? (
+                                <div className="flex items-center gap-2">
+                                  <Checkbox
+                                    id={`${field.id}-${option}`}
+                                    checked={formData[field.id]?.includes(option) || false}
+                                    onCheckedChange={(checked) => {
+                                      const currentValues = formData[field.id] || [];
+                                      if (checked) {
+                                        setFormData({
+                                          ...formData,
+                                          [field.id]: [...currentValues, option]
+                                        });
+                                      } else {
+                                        setFormData({
+                                          ...formData,
+                                          [field.id]: currentValues.filter((v: string) => v !== option),
+                                          [`${field.id}-other-text`]: ""
+                                        });
+                                      }
+                                    }}
+                                  />
+                                  <Label htmlFor={`${field.id}-${option}`} className="cursor-pointer flex-shrink-0">
+                                    {option}
+                                  </Label>
+                                  <Input
+                                    type="text"
+                                    placeholder="Specify..."
+                                    value={formData[`${field.id}-other-text`] || ""}
+                                    onChange={(e) => setFormData({
+                                      ...formData,
+                                      [`${field.id}-other-text`]: e.target.value
+                                    })}
+                                    className="flex-1"
+                                    disabled={!formData[field.id]?.includes(option)}
+                                  />
+                                </div>
+                              ) : (
+                                <div className="flex items-center gap-2">
+                                  <Checkbox
+                                    id={`${field.id}-${option}`}
+                                    checked={formData[field.id]?.includes(option) || false}
+                                    onCheckedChange={(checked) => {
+                                      const currentValues = formData[field.id] || [];
+                                      if (checked) {
+                                        setFormData({
+                                          ...formData,
+                                          [field.id]: [...currentValues, option]
+                                        });
+                                      } else {
+                                        setFormData({
+                                          ...formData,
+                                          [field.id]: currentValues.filter((v: string) => v !== option)
+                                        });
+                                      }
+                                    }}
+                                  />
+                                  <Label htmlFor={`${field.id}-${option}`} className="cursor-pointer">
+                                    {option}
+                                  </Label>
+                                </div>
+                              )}
+                            </div>
+                          ))}
+                        </div>
                       ) : (
                         <Input
                           id={field.id}
@@ -283,17 +356,19 @@ const BookingModal = ({ service, open, onClose, onComplete }: BookingModalProps)
                 />
               </div>
 
-              <div>
-                <Label htmlFor="custom" className="text-base font-semibold">Other Requirements (Not Listed)</Label>
-                <Textarea
-                  id="custom"
-                  value={customRequirements}
-                  onChange={(e) => setCustomRequirements(e.target.value)}
-                  placeholder="Describe any custom requirements not listed above..."
-                  className="mt-2"
-                  rows={3}
-                />
-              </div>
+              {!isCustomService && (
+                <div>
+                  <Label htmlFor="custom" className="text-base font-semibold">Other Requirements (Not Listed)</Label>
+                  <Textarea
+                    id="custom"
+                    value={customRequirements}
+                    onChange={(e) => setCustomRequirements(e.target.value)}
+                    placeholder="Describe any custom requirements not listed above..."
+                    className="mt-2"
+                    rows={3}
+                  />
+                </div>
+              )}
 
               <div className="bg-muted/50 rounded-lg p-4 text-sm text-muted-foreground">
                 <p className="font-medium text-foreground mb-1">Pricing Disclaimer:</p>
