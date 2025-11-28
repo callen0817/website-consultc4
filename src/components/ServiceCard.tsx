@@ -1,7 +1,15 @@
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Service } from "@/types/service";
-import { Star, ArrowRight } from "lucide-react";
+import { Star, ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
+import { useState } from "react";
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from "@/components/ui/carousel";
 
 interface ServiceCardProps {
   service: Service;
@@ -14,6 +22,9 @@ const ServiceCard = ({ service, onClick }: ServiceCardProps) => {
     : 0;
 
   const isPreorder = ["scanar-360", "scanar", "scanhub"].includes(service.id);
+  
+  // Use images array if available, otherwise fallback to single image
+  const images = service.images || [service.image];
 
   return (
     <Card 
@@ -27,15 +38,42 @@ const ServiceCard = ({ service, onClick }: ServiceCardProps) => {
         </div>
       )}
 
-      {/* Product Image */}
-      <div className="aspect-[4/3] bg-muted flex items-center justify-center relative overflow-hidden p-8">
-        <div className="absolute inset-0 bg-gradient-to-br from-transparent to-muted/50" />
-        <span className="text-6xl opacity-40 relative z-10">
-          {service.category === "Laser Scanners" ? "📷" :
-           service.category === "Reality Capture" ? "🎥" : 
-           service.category === "BIM Services" ? "🏗️" : "🎓"}
-        </span>
-        <Badge variant="secondary" className="absolute top-3 right-3">
+      {/* Product Image Carousel */}
+      <div className="aspect-[4/3] bg-muted flex items-center justify-center relative overflow-hidden">
+        {images.length > 1 ? (
+          <Carousel className="w-full h-full">
+            <CarouselContent>
+              {images.map((img, index) => (
+                <CarouselItem key={index}>
+                  <div className="w-full h-full flex items-center justify-center p-8">
+                    <div className="absolute inset-0 bg-gradient-to-br from-transparent to-muted/50" />
+                    <span className="text-6xl opacity-40 relative z-10">
+                      {service.category === "Hardware" ? "📷" :
+                       service.category === "Software" ? "💻" :
+                       service.category === "Reality Capture" ? "🎥" : 
+                       service.category === "BIM Services" ? "🏗️" : 
+                       service.category === "Training" ? "🎓" : "⚙️"}
+                    </span>
+                  </div>
+                </CarouselItem>
+              ))}
+            </CarouselContent>
+            <CarouselPrevious className="left-2" />
+            <CarouselNext className="right-2" />
+          </Carousel>
+        ) : (
+          <div className="w-full h-full flex items-center justify-center p-8">
+            <div className="absolute inset-0 bg-gradient-to-br from-transparent to-muted/50" />
+            <span className="text-6xl opacity-40 relative z-10">
+              {service.category === "Hardware" ? "📷" :
+               service.category === "Software" ? "💻" :
+               service.category === "Reality Capture" ? "🎥" : 
+               service.category === "BIM Services" ? "🏗️" : 
+               service.category === "Training" ? "🎓" : "⚙️"}
+            </span>
+          </div>
+        )}
+        <Badge variant="secondary" className="absolute top-3 right-3 z-20">
           {service.category}
         </Badge>
       </div>

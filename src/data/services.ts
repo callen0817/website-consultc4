@@ -149,7 +149,7 @@ export const services: Service[] = [
     category: "Reality Capture",
     name: "LiDAR Scanning",
     shortDescription: "High-precision 3D scanning for as-built documentation",
-    description: "Capture precise, high-resolution spatial data with our advanced LiDAR scanning services. We deliver accurate point clouds ideal for as-built documentation, clash detection, construction validation, and digital twin creation. Our workflows ensure fast turnaround, exceptional accuracy, and seamless integration into your CAD or BIM environment. Pricing: $1,000 flat fee + $0.15/sqft up to 20,000 sqft, then $0.20/sqft above 20,000 sqft. Plus 8% tax.",
+    description: "Capture precise, high-resolution spatial data with our advanced LiDAR scanning services. We deliver accurate point clouds ideal for as-built documentation, clash detection, construction validation, and digital twin creation. Our workflows ensure fast turnaround, exceptional accuracy, and seamless integration into your CAD or BIM environment.",
     startingPrice: 1000,
     image: "lidar",
     features: [
@@ -161,11 +161,6 @@ export const services: Service[] = [
     ],
     deliverables: [
       "Raw Point Cloud (E57/LAS)",
-      "Registered Point Cloud",
-      "Cleaned & Classified Point Cloud",
-      "2D Floor Plans",
-      "3D BIM Model (Revit)",
-      "Orthophotos",
       "Mesh Model"
     ],
     reviews: [
@@ -192,16 +187,11 @@ export const services: Service[] = [
         required: true
       },
       {
-        id: "floors",
-        label: "Number of Floors",
-        type: "text",
+        id: "num-buildings",
+        label: "Number of Buildings",
+        type: "select",
+        options: ["1", "2", "3", "4", "5", "6-10", "10+"],
         required: true
-      },
-      {
-        id: "site-access",
-        label: "Site Access Notes",
-        type: "textarea",
-        required: false
       }
     ]
   },
@@ -210,7 +200,7 @@ export const services: Service[] = [
     category: "Reality Capture",
     name: "Photogrammetry",
     shortDescription: "Detailed 3D models from high-resolution photography",
-    description: "Transform real-world environments into immersive digital experiences. Using high-quality imagery and precise reconstruction techniques, we deliver detailed photogrammetry models and interactive virtual tours for design, engineering, real estate, and facility management. Pricing: $1,000 flat fee + $0.15/sqft up to 20,000 sqft, then $0.20/sqft above 20,000 sqft. Plus 8% tax.",
+    description: "Transform real-world environments into immersive digital experiences. Using high-quality imagery and precise reconstruction techniques, we deliver detailed photogrammetry models and interactive virtual tours for design, engineering, real estate, and facility management.",
     startingPrice: 1000,
     image: "photogrammetry",
     features: [
@@ -258,7 +248,7 @@ export const services: Service[] = [
     category: "Reality Capture",
     name: "Drone Services",
     shortDescription: "Aerial documentation and site analysis",
-    description: "Acquire aerial insights with professional drone imagery and mapping. We provide high-definition photos, videos, orthomosaic maps, elevation models, and site documentation. Perfect for construction progress tracking, site planning, asset inspection, and marketing visuals. Pricing: $1,000 flat fee + $0.15/sqft up to 20,000 sqft, then $0.20/sqft above 20,000 sqft. Plus 8% tax.",
+    description: "Acquire aerial insights with professional drone imagery and mapping. We provide high-definition photos, videos, orthomosaic maps, elevation models, and site documentation. Perfect for construction progress tracking, site planning, asset inspection, and marketing visuals.",
     startingPrice: 1000,
     image: "drone",
     features: [
@@ -271,11 +261,7 @@ export const services: Service[] = [
     deliverables: [
       "Aerial Photographs (4K)",
       "Video Documentation",
-      "Orthomosaic Maps",
-      "3D Site Model",
-      "Topographic Survey",
-      "Volume Calculations",
-      "Progress Reports"
+      "Point Cloud"
     ],
     reviews: [
       {
@@ -289,7 +275,7 @@ export const services: Service[] = [
     formFields: [
       {
         id: "site-size",
-        label: "Site Size (acres)",
+        label: "Site Size (sq ft)",
         type: "text",
         required: true
       },
@@ -308,7 +294,7 @@ export const services: Service[] = [
     category: "BIM Services",
     name: "BIM Coordination",
     shortDescription: "Multi-discipline clash detection and coordination",
-    description: "Streamline project collaboration with expert BIM coordination. We manage model integration, clash detection, design validation, and constructability reviews, ensuring your project progresses smoothly with fewer conflicts, delays, and rework. Pricing: $1/sqft per phase (existing, demo, proposed, record). Plus 8% tax.",
+    description: "Streamline project collaboration with expert BIM coordination. We manage model integration, clash detection, design validation, and constructability reviews, ensuring your project progresses smoothly with fewer conflicts, delays, and rework.",
     startingPrice: 1,
     image: "bim-coord",
     features: [
@@ -345,8 +331,9 @@ export const services: Service[] = [
       {
         id: "disciplines",
         label: "Disciplines to Coordinate",
-        type: "multiselect",
-        options: ["Architecture", "Structural", "MEP", "Civil", "Landscape"],
+        type: "checkboxlist",
+        options: ["Arch", "Struct", "M Duct", "M Pipe", "Elec", "LV", "A/V", "Fire", "Security", "Other"],
+        hasOther: true,
         required: true
       }
     ]
@@ -356,7 +343,7 @@ export const services: Service[] = [
     category: "BIM Services",
     name: "2D CAD Drafting",
     shortDescription: "Professional 2D drafting and documentation",
-    description: "Our drafting services deliver clear, precise 2D drawings for architectural, engineering, and manufacturing needs. From redlines and as-builts to detailed plans, sections, and elevations, we ensure accuracy, consistency, and professional documentation every time. Pricing: $1/sqft per phase (existing, demo, proposed, record). Plus 8% tax.",
+    description: "Our drafting services deliver clear, precise 2D drawings for architectural, engineering, and manufacturing needs. From redlines and as-builts to detailed plans, sections, and elevations, we ensure accuracy, consistency, and professional documentation every time.",
     startingPrice: 1,
     image: "2d-cad",
     features: [
@@ -368,10 +355,7 @@ export const services: Service[] = [
     ],
     deliverables: [
       "CAD Files (DWG)",
-      "PDF Documents",
-      "Plot-ready Sheets",
-      "Detail Drawings",
-      "Markup Set"
+      "PDF Documents"
     ],
     reviews: [
       {
@@ -381,6 +365,14 @@ export const services: Service[] = [
         comment: "Clean, accurate drawings. Great communication throughout the process.",
         date: "2024-03-12"
       }
+    ],
+    formFields: [
+      {
+        id: "project-size",
+        label: "Project Size (sq ft)",
+        type: "text",
+        required: true
+      }
     ]
   },
   {
@@ -388,7 +380,7 @@ export const services: Service[] = [
     category: "BIM Services",
     name: "BIM (3D Modeling)",
     shortDescription: "Detailed Revit and BIM modeling services",
-    description: "We create accurate 3D models tailored to your project requirements—architectural, structural, mechanical, or product-based. Whether for visualization, engineering analysis, fabrication, or digital twins, our models are built to industry standards and optimized for downstream workflows. Pricing: $1/sqft per phase (existing, demo, proposed, record). Plus 8% tax.",
+    description: "We create accurate 3D models tailored to your project requirements—architectural, structural, mechanical, or product-based. Whether for visualization, engineering analysis, fabrication, or digital twins, our models are built to industry standards and optimized for downstream workflows. Standard plan, RCP, interior, and exterior elevation views are included as applicable.",
     startingPrice: 1,
     image: "3d-model",
     features: [
@@ -401,10 +393,7 @@ export const services: Service[] = [
     deliverables: [
       "Revit Model (RVT)",
       "IFC Export",
-      "Navisworks Model",
-      "Rendered Views",
-      "Schedule Extraction",
-      "Model Documentation"
+      "Navisworks Model"
     ],
     reviews: [
       {
@@ -417,10 +406,31 @@ export const services: Service[] = [
     ],
     formFields: [
       {
+        id: "project-size",
+        label: "Project Size (sq ft)",
+        type: "text",
+        required: true
+      },
+      {
         id: "lod-level",
         label: "Required Level of Detail (LOD)",
         type: "select",
         options: ["LOD 100", "LOD 200", "LOD 300", "LOD 350", "LOD 400", "LOD 500"],
+        required: true
+      },
+      {
+        id: "phases",
+        label: "Phases",
+        type: "checkboxlist",
+        options: ["Existing", "Demo", "Proposed", "Record"],
+        required: true
+      },
+      {
+        id: "disciplines",
+        label: "Disciplines",
+        type: "checkboxlist",
+        options: ["Arch", "Struct", "M Duct", "M Pipe", "Elec", "LV", "A/V", "Fire", "Security", "Other"],
+        hasOther: true,
         required: true
       }
     ]
@@ -430,7 +440,7 @@ export const services: Service[] = [
     category: "BIM Services",
     name: "Construction Drawings",
     shortDescription: "Complete construction document sets",
-    description: "Get complete, code-compliant construction documentation prepared to meet industry and permitting standards. We produce detailed plans, annotations, schedules, and specifications to support seamless construction execution. Pricing: $400 per sheet. Plus 8% tax.",
+    description: "Get complete, code-compliant construction documentation prepared to meet industry and permitting standards. We produce detailed plans, annotations, schedules, and specifications to support seamless construction execution.",
     startingPrice: 400,
     image: "drawings",
     features: [
@@ -441,11 +451,9 @@ export const services: Service[] = [
       "Multiple formats"
     ],
     deliverables: [
-      "Complete Drawing Set",
       "PDF Documents",
       "DWG Files",
-      "Specification Support",
-      "Revision Tracking"
+      "Updated Revit File"
     ],
     reviews: [
       {
@@ -464,7 +472,7 @@ export const services: Service[] = [
     category: "Training",
     name: "AutoCAD Training",
     shortDescription: "Professional AutoCAD training for all levels",
-    description: "Master AutoCAD with practical, project-focused instruction. We cover drafting fundamentals, advanced commands, standards management, layout creation, and workflow optimization to enhance accuracy and efficiency. Pricing: $6,000 for 1 week remote, $10,000 for 2 weeks remote. Add $1,000 for in-person delivery. Plus 8% tax.",
+    description: "Master AutoCAD with practical, project-focused instruction. We cover drafting fundamentals, advanced commands, standards management, layout creation, and workflow optimization to enhance accuracy and efficiency.",
     startingPrice: 6000,
     image: "autocad",
     features: [
@@ -474,13 +482,7 @@ export const services: Service[] = [
       "Industry workflows",
       "Certification prep"
     ],
-    deliverables: [
-      "Training Materials",
-      "Practice Files",
-      "Video Recordings",
-      "Quick Reference Guides",
-      "Certificate of Completion"
-    ],
+    deliverables: [],
     reviews: [
       {
         id: "r9",
@@ -510,12 +512,6 @@ export const services: Service[] = [
         label: "Number of Participants",
         type: "text",
         required: true
-      },
-      {
-        id: "focus-areas",
-        label: "Specific Topics of Interest",
-        type: "textarea",
-        required: false
       }
     ]
   },
@@ -524,7 +520,7 @@ export const services: Service[] = [
     category: "Training",
     name: "Revit Training",
     shortDescription: "BIM expertise through Revit training",
-    description: "Hands-on Revit training tailored to your team's skill level. Learn modeling best practices, family creation, documentation workflows, BIM standards, and project setup. Our training accelerates proficiency and boosts productivity. Pricing: $6,000 for 1 week remote, $10,000 for 2 weeks remote. Add $1,000 for in-person delivery. Plus 8% tax.",
+    description: "Hands-on Revit training tailored to your team's skill level. Learn modeling best practices, family creation, documentation workflows, BIM standards, and project setup. Our training accelerates proficiency and boosts productivity.",
     startingPrice: 6000,
     image: "revit",
     features: [
@@ -534,13 +530,7 @@ export const services: Service[] = [
       "Collaboration tools",
       "Real projects"
     ],
-    deliverables: [
-      "Training Materials",
-      "Sample Projects",
-      "Family Library",
-      "Video Tutorials",
-      "Certificate of Completion"
-    ],
+    deliverables: [],
     reviews: [
       {
         id: "r10",
@@ -576,9 +566,9 @@ export const services: Service[] = [
   {
     id: "acc-training",
     category: "Training",
-    name: "ACC Training",
+    name: "Autodesk Construction Cloud (ACC) Training",
     shortDescription: "Autodesk Construction Cloud platform training",
-    description: "Empower your team with ACC training focused on real-world construction workflows. Learn document management, coordination tools, field collaboration, and project analytics to improve communication and reduce project risk. Pricing: $6,000 for 1 week remote, $10,000 for 2 weeks remote. Add $1,000 for in-person delivery. Plus 8% tax.",
+    description: "Empower your team with ACC training focused on real-world construction workflows. Learn document management, coordination tools, field collaboration, and project analytics to improve communication and reduce project risk.",
     startingPrice: 6000,
     image: "acc",
     features: [
@@ -588,13 +578,7 @@ export const services: Service[] = [
       "Mobile apps",
       "Integration workflows"
     ],
-    deliverables: [
-      "Platform Training",
-      "Setup Guides",
-      "Best Practices",
-      "Video Tutorials",
-      "Certificate of Completion"
-    ],
+    deliverables: [],
     reviews: [
       {
         id: "r11",
@@ -632,7 +616,7 @@ export const services: Service[] = [
     category: "Training",
     name: "Inventor Training",
     shortDescription: "3D mechanical design and engineering",
-    description: "Gain expert-level skills in Autodesk Inventor. Learn part modeling, assemblies, drawings, parametric design, sheet metal, and simulation tools that streamline product development and manufacturing workflows. Pricing: $6,000 for 1 week remote, $10,000 for 2 weeks remote. Add $1,000 for in-person delivery. Plus 8% tax.",
+    description: "Gain expert-level skills in Autodesk Inventor. Learn part modeling, assemblies, drawings, parametric design, sheet metal, and simulation tools that streamline product development and manufacturing workflows.",
     startingPrice: 6000,
     image: "inventor",
     features: [
@@ -642,13 +626,7 @@ export const services: Service[] = [
       "Simulation basics",
       "Manufacturing focus"
     ],
-    deliverables: [
-      "Training Materials",
-      "Practice Models",
-      "Template Files",
-      "Video Recordings",
-      "Certificate of Completion"
-    ],
+    deliverables: [],
     reviews: [
       {
         id: "r12",
@@ -686,7 +664,7 @@ export const services: Service[] = [
     category: "Training",
     name: "SolidWorks Training",
     shortDescription: "Professional SolidWorks CAD training",
-    description: "Professional SolidWorks training that covers modeling techniques, assemblies, drawings, design automation, and best practices for engineering workflows. Ideal for teams in mechanical design and product development. Pricing: $6,000 for 1 week remote, $10,000 for 2 weeks remote. Add $1,000 for in-person delivery. Plus 8% tax.",
+    description: "Professional SolidWorks training that covers modeling techniques, assemblies, drawings, design automation, and best practices for engineering workflows. Ideal for teams in mechanical design and product development.",
     startingPrice: 6000,
     image: "solidworks",
     features: [
@@ -696,13 +674,7 @@ export const services: Service[] = [
       "Sheet metal",
       "Weldments"
     ],
-    deliverables: [
-      "Training Materials",
-      "Exercise Files",
-      "Template Library",
-      "Video Tutorials",
-      "Certificate of Completion"
-    ],
+    deliverables: [],
     reviews: [
       {
         id: "r13",

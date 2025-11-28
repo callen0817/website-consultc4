@@ -6,6 +6,7 @@ export interface Service {
   shortDescription: string;
   startingPrice: number;
   image: string;
+  images?: string[]; // Multiple images for carousel
   features: string[];
   deliverables: string[];
   reviews: Review[];
@@ -23,9 +24,10 @@ export interface Review {
 export interface FormField {
   id: string;
   label: string;
-  type: 'text' | 'textarea' | 'select' | 'multiselect' | 'checkbox';
+  type: 'text' | 'textarea' | 'select' | 'multiselect' | 'checkbox' | 'checkboxlist';
   options?: string[];
   required: boolean;
+  hasOther?: boolean; // For checkboxlist with "Other" option
 }
 
 export interface CartItem {
