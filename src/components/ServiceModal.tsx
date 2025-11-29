@@ -37,7 +37,7 @@ const ServiceModal = ({ service, open, onClose, onAddToCart, onBuyNow }: Service
                 </div>
                 <div className="text-right">
                   <p className="text-sm text-muted-foreground">Starting at</p>
-                  <p className="text-3xl font-bold text-accent">
+                  <p className="text-3xl font-bold text-secondary-foreground">
                     ${service.startingPrice.toLocaleString()}
                   </p>
                 </div>
@@ -51,7 +51,7 @@ const ServiceModal = ({ service, open, onClose, onAddToCart, onBuyNow }: Service
                     <Star
                       key={i}
                       className={`w-5 h-5 ${
-                        i < avgRating ? "fill-accent text-accent" : "text-muted"
+                        i < avgRating ? "fill-secondary text-secondary" : "text-muted"
                       }`}
                     />
                   ))}
@@ -74,7 +74,7 @@ const ServiceModal = ({ service, open, onClose, onAddToCart, onBuyNow }: Service
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 {service.features.map((feature, idx) => (
                   <div key={idx} className="flex items-start gap-2">
-                    <Check className="w-5 h-5 text-accent flex-shrink-0 mt-0.5" />
+                    <Check className="w-5 h-5 text-secondary flex-shrink-0 mt-0.5" />
                     <span className="text-sm text-foreground">{feature}</span>
                   </div>
                 ))}
@@ -106,7 +106,7 @@ const ServiceModal = ({ service, open, onClose, onAddToCart, onBuyNow }: Service
                               <Star
                                 key={i}
                                 className={`w-3 h-3 ${
-                                  i < review.rating ? "fill-accent text-accent" : "text-muted"
+                                  i < review.rating ? "fill-secondary text-secondary" : "text-muted"
                                 }`}
                               />
                             ))}

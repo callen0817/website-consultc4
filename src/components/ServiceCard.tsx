@@ -86,7 +86,7 @@ const ServiceCard = ({ service, onClick }: ServiceCardProps) => {
           
           {service.reviews.length > 0 && (
             <div className="flex items-center gap-1 mb-3">
-              <Star className="w-4 h-4 fill-amber-400 text-amber-400" />
+              <Star className="w-4 h-4 fill-secondary text-secondary" />
               <span className="text-sm font-medium text-foreground">
                 {avgRating.toFixed(1)}
               </span>
