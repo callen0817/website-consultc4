@@ -100,7 +100,7 @@ const Cart = ({ items, onRemoveItem, onUpdateQuantity, onCheckout }: CartProps) 
                           <Plus className="w-3 h-3" />
                         </Button>
                       </div>
-                      <p className="font-bold text-accent">
+                      <p className="font-bold text-secondary-foreground">
                         ${(item.service.startingPrice * item.quantity).toLocaleString()}
                       </p>
                     </div>
@@ -112,7 +112,7 @@ const Cart = ({ items, onRemoveItem, onUpdateQuantity, onCheckout }: CartProps) 
             <div className="border-t border-border pt-4 space-y-4">
               <div className="flex justify-between items-center text-lg font-bold">
                 <span>Total:</span>
-                <span className="text-accent">${totalPrice.toLocaleString()}</span>
+                <span className="text-secondary-foreground">${totalPrice.toLocaleString()}</span>
               </div>
               <Button 
                 onClick={onCheckout}
