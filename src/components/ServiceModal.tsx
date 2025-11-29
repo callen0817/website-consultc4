@@ -17,6 +17,8 @@ interface ServiceModalProps {
 const ServiceModal = ({ service, open, onClose, onAddToCart, onBuyNow }: ServiceModalProps) => {
   if (!service) return null;
 
+  const isProduct = ['scanar-360', 'scanar', 'scanhub'].includes(service.id);
+
   const avgRating = service.reviews.length > 0
     ? service.reviews.reduce((acc, review) => acc + review.rating, 0) / service.reviews.length
     : 0;
@@ -134,7 +136,14 @@ const ServiceModal = ({ service, open, onClose, onAddToCart, onBuyNow }: Service
 
             <div className="flex gap-3 pt-4">
               <Button
-                onClick={() => onAddToCart(service)}
+                onClick={() => {
+                  if (isProduct) {
+                    onClose();
+                    onAddToCart(service);
+                  } else {
+                    onAddToCart(service);
+                  }
+                }}
                 variant="outline"
                 className="flex-1"
                 size="lg"
@@ -143,7 +152,14 @@ const ServiceModal = ({ service, open, onClose, onAddToCart, onBuyNow }: Service
                 Add to Cart
               </Button>
               <Button
-                onClick={() => onBuyNow(service)}
+                onClick={() => {
+                  if (isProduct) {
+                    onClose();
+                    onBuyNow(service);
+                  } else {
+                    onBuyNow(service);
+                  }
+                }}
                 className="flex-1 bg-accent hover:bg-accent/90 text-accent-foreground"
                 size="lg"
               >
