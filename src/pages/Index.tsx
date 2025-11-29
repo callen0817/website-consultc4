@@ -195,7 +195,7 @@ const Index = () => {
                     <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-background/20 to-transparent flex items-end p-4">
                       <div>
                         <Badge variant="secondary" className="mb-2">New Technology</Badge>
-                        <h3 className="text-lg font-bold text-foreground">scanAR System</h3>
+                        <h3 className="text-lg font-bold text-foreground">scanAR</h3>
                         <p className="text-sm text-muted-foreground">Advanced scanning capabilities</p>
                       </div>
                     </div>
@@ -255,7 +255,7 @@ const Index = () => {
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-background/20 to-transparent flex items-end p-4">
                       <div>
-                        <h3 className="text-lg font-bold text-foreground">BIM Modeling</h3>
+                        <h3 className="text-lg font-bold text-foreground">BIM (3D Modeling)</h3>
                         <p className="text-sm text-muted-foreground">Professional 3D modeling services</p>
                       </div>
                     </div>
