@@ -47,15 +47,39 @@ const Index = () => {
   };
 
   const handleAddToCart = (service: Service) => {
-    setShowServiceModal(false);
-    setSelectedService(service);
-    setShowBookingModal(true);
+    const isProduct = ['scanar-360', 'scanar', 'scanhub'].includes(service.id);
+    
+    if (isProduct) {
+      // For products, add directly to cart without configuration
+      const cartItem: CartItem = {
+        service,
+        quantity: 1,
+        selectedDeliverables: []
+      };
+      handleBookingComplete(cartItem);
+    } else {
+      setShowServiceModal(false);
+      setSelectedService(service);
+      setShowBookingModal(true);
+    }
   };
 
   const handleBuyNow = (service: Service) => {
-    setShowServiceModal(false);
-    setSelectedService(service);
-    setShowBookingModal(true);
+    const isProduct = ['scanar-360', 'scanar', 'scanhub'].includes(service.id);
+    
+    if (isProduct) {
+      // For products, add directly to cart without configuration
+      const cartItem: CartItem = {
+        service,
+        quantity: 1,
+        selectedDeliverables: []
+      };
+      handleBookingComplete(cartItem);
+    } else {
+      setShowServiceModal(false);
+      setSelectedService(service);
+      setShowBookingModal(true);
+    }
   };
 
   const handleBookingComplete = (cartItem: CartItem) => {
@@ -112,7 +136,7 @@ const Index = () => {
           </div>
 
           <div className="flex items-center gap-3">
-            <Button variant="ghost" className="text-primary-foreground hover:text-primary-foreground hover:bg-primary-foreground/10">
+            <Button variant="ghost" className="text-primary-foreground hover:bg-primary-foreground/10">
               Log In
             </Button>
             <Button variant="outline" className="border-primary-foreground text-primary-foreground hover:bg-primary-foreground hover:text-primary">
