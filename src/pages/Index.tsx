@@ -139,7 +139,7 @@ const Index = () => {
             <Button variant="ghost" className="text-primary-foreground hover:bg-primary-foreground/10">
               Log In
             </Button>
-            <Button variant="outline" className="border-primary-foreground text-primary-foreground hover:bg-primary-foreground hover:text-primary">
+            <Button className="bg-white text-black hover:bg-white hover:text-[#fff2cc] border-0">
               Sign Up
             </Button>
             <Cart

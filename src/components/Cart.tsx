@@ -18,7 +18,7 @@ const Cart = ({ items, onRemoveItem, onUpdateQuantity, onCheckout }: CartProps) 
   return (
     <Sheet>
       <SheetTrigger asChild>
-        <Button variant="outline" size="lg" className="relative border-primary-foreground text-primary-foreground hover:bg-primary-foreground hover:text-primary">
+        <Button size="lg" className="relative bg-white text-black hover:bg-white hover:text-[#fff2cc] border-0">
           <ShoppingCart className="w-5 h-5 mr-2" />
           Cart
           {items.length > 0 && (
