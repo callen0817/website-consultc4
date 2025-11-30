@@ -11,6 +11,32 @@ import {
   CarouselPrevious,
 } from "@/components/ui/carousel";
 
+// Import card images
+import card2dCadDrafting from "@/assets/card-2d-cad-drafting.png";
+import cardAutocadTraining from "@/assets/card-autocad-training.png";
+import cardAutodeskConstructionCloud from "@/assets/card-autodesk-construction-cloud.png";
+import cardBim3dModeling from "@/assets/card-bim-3d-modeling.png";
+import cardBimCoordination from "@/assets/card-bim-coordination.png";
+import cardConstructionDrawings from "@/assets/card-construction-drawings.png";
+import cardCustomServices from "@/assets/card-custom-services.png";
+import cardDroneServices from "@/assets/card-drone-services.png";
+import cardInventorTraining from "@/assets/card-inventor-training.png";
+import cardLidarScanning from "@/assets/card-lidar-scanning.png";
+
+// Image mapping
+const imageMap: Record<string, string> = {
+  "card-2d-cad-drafting": card2dCadDrafting,
+  "card-autocad-training": cardAutocadTraining,
+  "card-autodesk-construction-cloud": cardAutodeskConstructionCloud,
+  "card-bim-3d-modeling": cardBim3dModeling,
+  "card-bim-coordination": cardBimCoordination,
+  "card-construction-drawings": cardConstructionDrawings,
+  "card-custom-services": cardCustomServices,
+  "card-drone-services": cardDroneServices,
+  "card-inventor-training": cardInventorTraining,
+  "card-lidar-scanning": cardLidarScanning,
+};
+
 interface ServiceCardProps {
   service: Service;
   onClick: () => void;
@@ -45,15 +71,25 @@ const ServiceCard = ({ service, onClick }: ServiceCardProps) => {
             <CarouselContent>
               {images.map((img, index) => (
                 <CarouselItem key={index}>
-                  <div className="w-full h-full flex items-center justify-center p-8">
-                    <div className="absolute inset-0 bg-gradient-to-br from-transparent to-muted/50" />
-                    <span className="text-6xl opacity-40 relative z-10">
-                      {service.category === "Hardware" ? "📷" :
-                       service.category === "Software" ? "💻" :
-                       service.category === "Reality Capture" ? "🎥" : 
-                       service.category === "BIM Services" ? "🏗️" : 
-                       service.category === "Training" ? "🎓" : "⚙️"}
-                    </span>
+                  <div className="w-full h-full flex items-center justify-center">
+                    {imageMap[img] ? (
+                      <img 
+                        src={imageMap[img]} 
+                        alt={service.name}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center p-8">
+                        <div className="absolute inset-0 bg-gradient-to-br from-transparent to-muted/50" />
+                        <span className="text-6xl opacity-40 relative z-10">
+                          {service.category === "Hardware" ? "📷" :
+                           service.category === "Software" ? "💻" :
+                           service.category === "Reality Capture" ? "🎥" : 
+                           service.category === "BIM Services" ? "🏗️" : 
+                           service.category === "Training" ? "🎓" : "⚙️"}
+                        </span>
+                      </div>
+                    )}
                   </div>
                 </CarouselItem>
               ))}
@@ -62,15 +98,25 @@ const ServiceCard = ({ service, onClick }: ServiceCardProps) => {
             <CarouselNext className="right-2" />
           </Carousel>
         ) : (
-          <div className="w-full h-full flex items-center justify-center p-8">
-            <div className="absolute inset-0 bg-gradient-to-br from-transparent to-muted/50" />
-            <span className="text-6xl opacity-40 relative z-10">
-              {service.category === "Hardware" ? "📷" :
-               service.category === "Software" ? "💻" :
-               service.category === "Reality Capture" ? "🎥" : 
-               service.category === "BIM Services" ? "🏗️" : 
-               service.category === "Training" ? "🎓" : "⚙️"}
-            </span>
+          <div className="w-full h-full flex items-center justify-center">
+            {imageMap[images[0]] ? (
+              <img 
+                src={imageMap[images[0]]} 
+                alt={service.name}
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              <div className="w-full h-full flex items-center justify-center p-8">
+                <div className="absolute inset-0 bg-gradient-to-br from-transparent to-muted/50" />
+                <span className="text-6xl opacity-40 relative z-10">
+                  {service.category === "Hardware" ? "📷" :
+                   service.category === "Software" ? "💻" :
+                   service.category === "Reality Capture" ? "🎥" : 
+                   service.category === "BIM Services" ? "🏗️" : 
+                   service.category === "Training" ? "🎓" : "⚙️"}
+                </span>
+              </div>
+            )}
           </div>
         )}
         <Badge variant="secondary" className="absolute top-3 right-3 z-20">
