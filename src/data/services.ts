@@ -94,7 +94,7 @@ export const services: Service[] = [
     shortDescription: "High-precision 3D scanning for as-built documentation",
     description: "Capture precise, high-resolution spatial data with our advanced LiDAR scanning services. We deliver accurate point clouds ideal for as-built documentation, clash detection, construction validation, and digital twin creation. Our workflows ensure fast turnaround, exceptional accuracy, and seamless integration into your CAD or BIM environment.",
     startingPrice: 1000,
-    image: "lidar",
+    image: "card-lidar-scanning",
     features: [
       "±2mm accuracy",
       "Full-color point clouds",
@@ -193,7 +193,7 @@ export const services: Service[] = [
     shortDescription: "Aerial documentation and site analysis",
     description: "Acquire aerial insights with professional drone imagery and mapping. We provide high-definition photos, videos, orthomosaic maps, elevation models, and site documentation. Perfect for construction progress tracking, site planning, asset inspection, and marketing visuals.",
     startingPrice: 1000,
-    image: "drone",
+    image: "card-drone-services",
     features: [
       "FAA certified pilots",
       "4K video capability",
@@ -239,7 +239,7 @@ export const services: Service[] = [
     shortDescription: "Multi-discipline clash detection and coordination",
     description: "Streamline project collaboration with expert BIM coordination. We manage model integration, clash detection, design validation, and constructability reviews, ensuring your project progresses smoothly with fewer conflicts, delays, and rework.",
     startingPrice: 1,
-    image: "bim-coord",
+    image: "card-bim-coordination",
     features: [
       "Clash detection",
       "Multi-discipline coordination",
@@ -288,7 +288,7 @@ export const services: Service[] = [
     shortDescription: "Professional 2D drafting and documentation",
     description: "Our drafting services deliver clear, precise 2D drawings for architectural, engineering, and manufacturing needs. From redlines and as-builts to detailed plans, sections, and elevations, we ensure accuracy, consistency, and professional documentation every time.",
     startingPrice: 1,
-    image: "2d-cad",
+    image: "card-2d-cad-drafting",
     features: [
       "AutoCAD expertise",
       "Construction documents",
@@ -325,7 +325,7 @@ export const services: Service[] = [
     shortDescription: "Detailed Revit and BIM modeling services",
     description: "We create accurate 3D models tailored to your project requirements—architectural, structural, mechanical, or product-based. Whether for visualization, engineering analysis, fabrication, or digital twins, our models are built to industry standards and optimized for downstream workflows. Standard plan, RCP, interior, and exterior elevation views are included as applicable.",
     startingPrice: 1,
-    image: "3d-model",
+    image: "card-bim-3d-modeling",
     features: [
       "Revit native",
       "LOD 100-500",
@@ -385,7 +385,7 @@ export const services: Service[] = [
     shortDescription: "Complete construction document sets",
     description: "Get complete, code-compliant construction documentation prepared to meet industry and permitting standards. We produce detailed plans, annotations, schedules, and specifications to support seamless construction execution.",
     startingPrice: 400,
-    image: "drawings",
+    image: "card-construction-drawings",
     features: [
       "Permit-ready",
       "Fully coordinated",
@@ -417,7 +417,7 @@ export const services: Service[] = [
     shortDescription: "Professional AutoCAD training for all levels",
     description: "Master AutoCAD with practical, project-focused instruction. We cover drafting fundamentals, advanced commands, standards management, layout creation, and workflow optimization to enhance accuracy and efficiency.",
     startingPrice: 6000,
-    image: "autocad",
+    image: "card-autocad-training",
     features: [
       "All skill levels",
       "Custom curriculum",
@@ -513,7 +513,7 @@ export const services: Service[] = [
     shortDescription: "Autodesk Construction Cloud platform training",
     description: "Empower your team with ACC training focused on real-world construction workflows. Learn document management, coordination tools, field collaboration, and project analytics to improve communication and reduce project risk.",
     startingPrice: 6000,
-    image: "acc",
+    image: "card-autodesk-construction-cloud",
     features: [
       "Cloud collaboration",
       "Document management",
@@ -561,7 +561,7 @@ export const services: Service[] = [
     shortDescription: "3D mechanical design and engineering",
     description: "Gain expert-level skills in Autodesk Inventor. Learn part modeling, assemblies, drawings, parametric design, sheet metal, and simulation tools that streamline product development and manufacturing workflows.",
     startingPrice: 6000,
-    image: "inventor",
+    image: "card-inventor-training",
     features: [
       "Parametric modeling",
       "Assembly design",
@@ -659,7 +659,7 @@ export const services: Service[] = [
     shortDescription: "Describe your unique project needs",
     description: "Have a unique challenge? We design custom solutions that combine scanning, modeling, BIM, automation, and software workflows to fit your specific needs. From bespoke data processing to specialized hardware integrations, we deliver solutions built just for you.",
     startingPrice: 0,
-    image: "custom",
+    image: "card-custom-services",
     features: [
       "Flexible solutions",
       "Custom pricing",
