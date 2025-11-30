@@ -22,6 +22,12 @@ import cardCustomServices from "@/assets/card-custom-services.png";
 import cardDroneServices from "@/assets/card-drone-services.png";
 import cardInventorTraining from "@/assets/card-inventor-training.png";
 import cardLidarScanning from "@/assets/card-lidar-scanning.png";
+import cardPhotogrammetry from "@/assets/card-photogrammetry.png";
+import cardRevitTraining from "@/assets/card-revit-training.png";
+import cardScanar from "@/assets/card-scanar.png";
+import cardScanar360 from "@/assets/card-scanar-360.png";
+import cardScanhub from "@/assets/card-scanhub.png";
+import cardSolidworksTraining from "@/assets/card-solidworks-training.png";
 
 // Image mapping
 const imageMap: Record<string, string> = {
@@ -35,6 +41,12 @@ const imageMap: Record<string, string> = {
   "card-drone-services": cardDroneServices,
   "card-inventor-training": cardInventorTraining,
   "card-lidar-scanning": cardLidarScanning,
+  "card-photogrammetry": cardPhotogrammetry,
+  "card-revit-training": cardRevitTraining,
+  "card-scanar": cardScanar,
+  "card-scanar-360": cardScanar360,
+  "card-scanhub": cardScanhub,
+  "card-solidworks-training": cardSolidworksTraining,
 };
 
 interface ServiceCardProps {

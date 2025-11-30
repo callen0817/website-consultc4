@@ -9,7 +9,7 @@ export const services: Service[] = [
     shortDescription: "Next-generation 360° reality capture system - Preorder",
     description: "The scanAR 360 builds on the power of the scanAR, adding a three-camera 360° panoramic imaging suite. This provides complete spatial coverage, photorealistic context, and precise LiDAR mapping in a single wearable platform. Perfect for digital twins, virtual walkthroughs, and high-fidelity site capture.",
     startingPrice: 15000,
-    image: "scanar-360",
+    image: "card-scanar-360",
     features: [
       "360° field of view",
       "Sub-millimeter accuracy",
@@ -37,7 +37,7 @@ export const services: Service[] = [
     shortDescription: "Professional handheld LiDAR scanning system - Preorder",
     description: "scanAR is a hard-hat-mounted mapping device that combines a hemispherical LiDAR sensor, global shutter camera, and dual RTK positioning. Capture accurate indoor and outdoor environments while walking the site—ideal for rapid as-built documentation, facility mapping, and construction verification.",
     startingPrice: 10000,
-    image: "scanar",
+    image: "card-scanar",
     features: [
       "Handheld mobility",
       "±5mm accuracy",
@@ -72,7 +72,7 @@ export const services: Service[] = [
     shortDescription: "Post-processing software for scanAR systems - Preorder",
     description: "ScanHUB is our advanced post-processing platform designed for LiDAR professionals. It includes 3DGUT and GPS/RTK enhancement tools to deliver cleaner, more accurate point clouds. ScanHUB streamlines registration, alignment, georeferencing, cleanup, and export—making high-quality datasets faster and easier to produce.",
     startingPrice: 1000,
-    image: "scanhub",
+    image: "card-scanhub",
     features: [
       "Optimized for scanAR data",
       "Automated registration",
@@ -145,7 +145,7 @@ export const services: Service[] = [
     shortDescription: "Detailed 3D models from high-resolution photography",
     description: "Transform real-world environments into immersive digital experiences. Using high-quality imagery and precise reconstruction techniques, we deliver detailed photogrammetry models and interactive virtual tours for design, engineering, real estate, and facility management.",
     startingPrice: 1000,
-    image: "photogrammetry",
+    image: "card-photogrammetry",
     features: [
       "Photo-realistic textures",
       "High-resolution models",
@@ -465,7 +465,7 @@ export const services: Service[] = [
     shortDescription: "BIM expertise through Revit training",
     description: "Hands-on Revit training tailored to your team's skill level. Learn modeling best practices, family creation, documentation workflows, BIM standards, and project setup. Our training accelerates proficiency and boosts productivity.",
     startingPrice: 6000,
-    image: "revit",
+    image: "card-revit-training",
     features: [
       "BIM fundamentals",
       "Family creation",
@@ -609,7 +609,7 @@ export const services: Service[] = [
     shortDescription: "Professional SolidWorks CAD training",
     description: "Professional SolidWorks training that covers modeling techniques, assemblies, drawings, design automation, and best practices for engineering workflows. Ideal for teams in mechanical design and product development.",
     startingPrice: 6000,
-    image: "solidworks",
+    image: "card-solidworks-training",
     features: [
       "Part & assembly modeling",
       "Technical drawings",
