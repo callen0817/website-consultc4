@@ -9,7 +9,7 @@ import { services } from "@/data/services";
 import { Service, CartItem } from "@/types/service";
 import { Building2, Menu } from "lucide-react";
 import heroBackground from "@/assets/hero-background.jpg";
-import logo from "@/assets/logo.png";
+import logo from "@/assets/logo-black.png";
 import scanar360 from "@/assets/scanar-360.png";
 import scanarProduct from "@/assets/scanar-product.png";
 import showcaseBim from "@/assets/showcase-bim.jpg";
