@@ -118,7 +118,7 @@ const Index = () => {
   return (
     <div className="min-h-screen bg-background">
       {/* Header */}
-      <header className="sticky top-0 z-50 bg-primary text-primary-foreground">
+      <header className="sticky top-0 z-50 bg-background text-foreground border-b border-border">
         <div className="container mx-auto px-4 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-2 min-w-[180px]">
             <img src={logo} alt="C4 Consulting Logo" className="h-10 w-auto" />
@@ -130,16 +130,16 @@ const Index = () => {
               <input 
                 type="text" 
                 placeholder="Search services..." 
-                className="w-full px-4 py-2 rounded-full bg-primary-foreground/10 text-primary-foreground placeholder:text-primary-foreground/60 border border-primary-foreground/20 focus:outline-none focus:border-accent"
+                className="w-full px-4 py-2 rounded-full bg-muted text-foreground placeholder:text-muted-foreground border border-border focus:outline-none focus:border-primary"
               />
             </div>
           </div>
 
           <div className="flex items-center gap-3">
-            <Button variant="ghost" className="text-primary-foreground hover:bg-primary-foreground/10">
+            <Button variant="ghost" className="text-foreground hover:bg-muted">
               Log In
             </Button>
-            <Button className="bg-[#fff2cc] text-black hover:bg-[#fff2cc] hover:text-black border-0">
+            <Button className="bg-[#fff2cc] text-black hover:bg-[#ffe699] border-0">
               Sign Up
             </Button>
             <Cart
