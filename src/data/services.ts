@@ -3,34 +3,6 @@ import { Service } from "@/types/service";
 export const services: Service[] = [
   // Hardware
   {
-    id: "scanar-360",
-    category: "Hardware",
-    name: "scanAR 360",
-    shortDescription: "Next-generation 360° reality capture system - Preorder",
-    description: "The scanAR 360 builds on the power of the scanAR, adding a three-camera 360° panoramic imaging suite. This provides complete spatial coverage, photorealistic context, and precise LiDAR mapping in a single wearable platform. Perfect for digital twins, virtual walkthroughs, and high-fidelity site capture.",
-    startingPrice: 15000,
-    image: "card-scanar-360",
-    features: [
-      "360° field of view",
-      "Sub-millimeter accuracy",
-      "Integrated photogrammetry",
-      "Real-time registration",
-      "Cloud processing",
-      "Compact & portable"
-    ],
-    deliverables: [],
-    reviews: [
-      {
-        id: "r14",
-        author: "Alex Rivera",
-        rating: 5,
-        comment: "Beta tested the scanAR 360. It's a game-changer - capturing entire floors in minutes with incredible detail.",
-        date: "2024-03-15"
-      }
-    ],
-    formFields: []
-  },
-  {
     id: "scanar",
     category: "Hardware",
     name: "scanAR",

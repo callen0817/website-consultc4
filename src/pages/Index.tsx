@@ -10,7 +10,6 @@ import { Service, CartItem } from "@/types/service";
 import { Building2, Menu } from "lucide-react";
 import heroBackground from "@/assets/hero-background.jpg";
 import logo from "@/assets/logo-black.png";
-import scanar360 from "@/assets/scanar-360.png";
 import scanarProduct from "@/assets/scanar-product.png";
 import showcaseBim from "@/assets/showcase-bim.jpg";
 import showcaseDrone from "@/assets/showcase-drone.jpg";
@@ -47,7 +46,7 @@ const Index = () => {
   };
 
   const handleAddToCart = (service: Service) => {
-    const isProduct = ['scanar-360', 'scanar', 'scanhub'].includes(service.id);
+    const isProduct = ['scanar', 'scanhub'].includes(service.id);
     
     if (isProduct) {
       // For products, add directly to cart without configuration
@@ -65,7 +64,7 @@ const Index = () => {
   };
 
   const handleBuyNow = (service: Service) => {
-    const isProduct = ['scanar-360', 'scanar', 'scanhub'].includes(service.id);
+    const isProduct = ['scanar', 'scanhub'].includes(service.id);
     
     if (isProduct) {
       // For products, add directly to cart without configuration
@@ -163,24 +162,6 @@ const Index = () => {
             className="w-full"
           >
             <CarouselContent className="-ml-0">
-              <CarouselItem className="basis-full pl-0">
-                <div className="">
-                  <div className="relative overflow-hidden bg-card border-r border-border h-[600px] group">
-                    <img
-                      src={scanar360}
-                      alt="scanAR 360 - Coming Soon"
-                      className="w-full h-full object-contain transition-transform duration-300 group-hover:scale-105"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-background/20 to-transparent flex items-end p-4">
-                      <div>
-                        <Badge variant="secondary" className="mb-2">Coming Soon</Badge>
-                        <h3 className="text-lg font-bold text-foreground">scanAR 360</h3>
-                        <p className="text-sm text-muted-foreground">Next-gen reality capture technology</p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </CarouselItem>
               <CarouselItem className="basis-full pl-0">
                 <div className="">
                   <div className="relative overflow-hidden bg-card border-r border-border h-[600px] group cursor-pointer" onClick={() => {
