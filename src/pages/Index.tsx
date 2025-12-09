@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import scanarProduct from "@/assets/scanar-product-transparent.png";
 import logoBlack from "@/assets/logo-black.png";
+import ParticleField from "@/components/ParticleField";
 
 const Index = () => {
   const scrollToFeatures = () => {
@@ -53,9 +54,12 @@ const Index = () => {
 
       {/* Hero Section */}
       <section className="relative min-h-screen flex items-center pt-20">
+        {/* Interactive Particle Field */}
+        <ParticleField />
+        
         {/* Background Glow Effects */}
-        <div className="absolute inset-0 bg-gradient-radial-glow opacity-50" />
-        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[800px] h-[800px] bg-cyan/5 rounded-full blur-[120px]" />
+        <div className="absolute inset-0 bg-gradient-radial-glow opacity-50 pointer-events-none" style={{ zIndex: 0 }} />
+        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[800px] h-[800px] bg-cyan/5 rounded-full blur-[120px] pointer-events-none" style={{ zIndex: 0 }} />
         
         <div className="container mx-auto px-6 relative z-10">
           <div className="grid lg:grid-cols-2 gap-12 items-center">
