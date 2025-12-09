@@ -1,356 +1,453 @@
-import { useState, useRef } from "react";
+import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import ServiceCard from "@/components/ServiceCard";
-import ServiceModal from "@/components/ServiceModal";
-import BookingModal from "@/components/BookingModal";
-import Cart from "@/components/Cart";
-import { services } from "@/data/services";
-import { Service, CartItem } from "@/types/service";
-import { Building2, Menu } from "lucide-react";
-import heroBackground from "@/assets/hero-background.jpg";
-import logo from "@/assets/logo-black.png";
+import { 
+  ArrowRight, 
+  Check, 
+  Play, 
+  Glasses, 
+  Scan, 
+  Satellite, 
+  Camera,
+  Building2,
+  Trees,
+  Home,
+  Factory,
+  ChevronDown,
+  Star,
+  Zap,
+  Shield,
+  Clock
+} from "lucide-react";
 import scanarProduct from "@/assets/scanar-product.png";
-import showcaseBim from "@/assets/showcase-bim.jpg";
-import showcaseDrone from "@/assets/showcase-drone.jpg";
-import showcaseLidar from "@/assets/showcase-lidar.jpg";
-import {
-  Carousel,
-  CarouselContent,
-  CarouselItem,
-  CarouselNext,
-  CarouselPrevious,
-} from "@/components/ui/carousel";
-import Autoplay from "embla-carousel-autoplay";
+import logoBlack from "@/assets/logo-black.png";
 
 const Index = () => {
-  const [selectedService, setSelectedService] = useState<Service | null>(null);
-  const [showServiceModal, setShowServiceModal] = useState(false);
-  const [showBookingModal, setShowBookingModal] = useState(false);
-  const [cartItems, setCartItems] = useState<CartItem[]>([]);
-  const [selectedCategory, setSelectedCategory] = useState<string>("All");
-  
-  const autoplayPlugin = useRef(
-    Autoplay({ delay: 4000, stopOnInteraction: false })
-  );
-
-  const categories = ["All", "Hardware", "Software", "Reality Capture", "BIM Services", "Training", "Custom"];
-
-  const filteredServices = selectedCategory === "All" 
-    ? services 
-    : services.filter(s => s.category === selectedCategory);
-
-  const handleServiceClick = (service: Service) => {
-    setSelectedService(service);
-    setShowServiceModal(true);
-  };
-
-  const handleAddToCart = (service: Service) => {
-    const isProduct = ['scanar', 'scanhub'].includes(service.id);
-    
-    if (isProduct) {
-      // For products, add directly to cart without configuration
-      const cartItem: CartItem = {
-        service,
-        quantity: 1,
-        selectedDeliverables: []
-      };
-      handleBookingComplete(cartItem);
-    } else {
-      setShowServiceModal(false);
-      setSelectedService(service);
-      setShowBookingModal(true);
-    }
-  };
-
-  const handleBuyNow = (service: Service) => {
-    const isProduct = ['scanar', 'scanhub'].includes(service.id);
-    
-    if (isProduct) {
-      // For products, add directly to cart without configuration
-      const cartItem: CartItem = {
-        service,
-        quantity: 1,
-        selectedDeliverables: []
-      };
-      handleBookingComplete(cartItem);
-    } else {
-      setShowServiceModal(false);
-      setSelectedService(service);
-      setShowBookingModal(true);
-    }
-  };
-
-  const handleBookingComplete = (cartItem: CartItem) => {
-    const existingItemIndex = cartItems.findIndex(
-      item => item.service.id === cartItem.service.id
-    );
-
-    if (existingItemIndex >= 0) {
-      const updatedItems = [...cartItems];
-      updatedItems[existingItemIndex] = {
-        ...updatedItems[existingItemIndex],
-        quantity: updatedItems[existingItemIndex].quantity + 1,
-      };
-      setCartItems(updatedItems);
-    } else {
-      setCartItems([...cartItems, cartItem]);
-    }
-  };
-
-  const handleRemoveFromCart = (serviceId: string) => {
-    setCartItems(cartItems.filter(item => item.service.id !== serviceId));
-  };
-
-  const handleUpdateQuantity = (serviceId: string, quantity: number) => {
-    setCartItems(
-      cartItems.map(item =>
-        item.service.id === serviceId ? { ...item, quantity } : item
-      )
-    );
-  };
-
-  const handleCheckout = () => {
-    alert("Checkout functionality would be implemented here with payment processing and scheduling system.");
+  const scrollToFeatures = () => {
+    document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' });
   };
 
   return (
-    <div className="min-h-screen bg-background">
-      {/* Header */}
-      <header className="sticky top-0 z-50 bg-background text-foreground border-b border-border">
-        <div className="container mx-auto px-4 h-16 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-2 min-w-[180px]">
-            <img src={logo} alt="C4 Consulting Logo" className="h-10 w-auto" />
-            <span className="text-lg font-bold">C4 CONSULTING</span>
+    <div className="min-h-screen bg-gradient-hero text-primary-foreground overflow-x-hidden">
+      {/* Navigation */}
+      <nav className="fixed top-0 left-0 right-0 z-50 bg-primary/80 backdrop-blur-xl border-b border-cyan/10">
+        <div className="container mx-auto px-6 py-4 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="bg-primary-foreground rounded-lg p-1">
+              <img src={logoBlack} alt="SCAN3D" className="h-8 w-auto" />
+            </div>
+            <span className="text-xl font-bold tracking-tight">SCAN3D</span>
           </div>
-          
-          <div className="flex-1 max-w-xl">
+          <div className="hidden md:flex items-center gap-8">
+            <a href="#features" className="text-primary-foreground/70 hover:text-cyan transition-colors text-sm font-medium">Features</a>
+            <a href="#specs" className="text-primary-foreground/70 hover:text-cyan transition-colors text-sm font-medium">Specs</a>
+            <a href="#usecases" className="text-primary-foreground/70 hover:text-cyan transition-colors text-sm font-medium">Use Cases</a>
+            <Link to="/shop" className="text-primary-foreground/70 hover:text-cyan transition-colors text-sm font-medium">Shop All</Link>
+          </div>
+          <Link to="/shop">
+            <Button className="bg-cyan hover:bg-cyan-glow text-primary font-semibold px-6 transition-all hover:shadow-glow-sm">
+              Pre-Order Now
+            </Button>
+          </Link>
+        </div>
+      </nav>
+
+      {/* Hero Section */}
+      <section className="relative min-h-screen flex items-center pt-20">
+        {/* Background Glow Effects */}
+        <div className="absolute inset-0 bg-gradient-radial-glow opacity-50" />
+        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[800px] h-[800px] bg-cyan/5 rounded-full blur-[120px]" />
+        
+        <div className="container mx-auto px-6 relative z-10">
+          <div className="grid lg:grid-cols-2 gap-12 items-center">
+            <div className="space-y-8">
+              {/* Badge */}
+              <div className="inline-flex items-center gap-2 bg-cyan/10 border border-cyan/20 rounded-full px-4 py-2 text-sm">
+                <Zap className="w-4 h-4 text-cyan" />
+                <span className="text-cyan font-medium">World's First Wearable SLAM Scanner</span>
+              </div>
+              
+              {/* Headline */}
+              <h1 className="text-5xl md:text-6xl lg:text-7xl font-extrabold leading-[1.1] tracking-tight">
+                Map Any Space.
+                <br />
+                <span className="bg-gradient-to-r from-cyan to-cyan-glow bg-clip-text text-transparent">
+                  Hands Free.
+                </span>
+              </h1>
+              
+              {/* Subheadline */}
+              <p className="text-xl text-primary-foreground/70 max-w-lg leading-relaxed">
+                Revolutionary AR-powered SLAM mapping with hemispherical LiDAR, RTK positioning, and global shutter cameras. Professional-grade 3D capture has never been this effortless.
+              </p>
+              
+              {/* CTA Buttons */}
+              <div className="flex flex-wrap gap-4 pt-4">
+                <Link to="/shop">
+                  <Button size="lg" className="bg-cyan hover:bg-cyan-glow text-primary font-bold px-8 py-6 text-lg transition-all hover:shadow-glow group">
+                    Pre-Order scanAR
+                    <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                  </Button>
+                </Link>
+                <Button size="lg" variant="outline" className="border-primary-foreground/20 text-primary-foreground hover:bg-primary-foreground/10 px-8 py-6 text-lg">
+                  <Play className="mr-2 w-5 h-5" />
+                  Watch Demo
+                </Button>
+              </div>
+              
+              {/* Trust Badges */}
+              <div className="flex items-center gap-8 pt-6 text-sm text-primary-foreground/50">
+                <div className="flex items-center gap-2">
+                  <Shield className="w-4 h-4 text-cyan" />
+                  <span>2-Year Warranty</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Clock className="w-4 h-4 text-cyan" />
+                  <span>Ships Q2 2025</span>
+                </div>
+              </div>
+            </div>
+            
+            {/* Hero Image */}
             <div className="relative">
-              <input 
-                type="text" 
-                placeholder="Search services..." 
-                className="w-full px-4 py-2 rounded-full bg-muted text-foreground placeholder:text-muted-foreground border border-border focus:outline-none focus:border-primary"
-              />
+              <div className="absolute inset-0 bg-gradient-radial-glow scale-150" />
+              <div className="relative">
+                <img 
+                  src={scanarProduct} 
+                  alt="scanAR Wearable SLAM Scanner" 
+                  className="w-full max-w-lg mx-auto drop-shadow-2xl animate-[float_6s_ease-in-out_infinite]"
+                />
+                {/* Floating Feature Tags */}
+                <div className="absolute top-1/4 -left-4 bg-primary/90 backdrop-blur border border-cyan/20 rounded-lg px-4 py-2 shadow-glow-sm animate-[float_4s_ease-in-out_infinite]">
+                  <div className="flex items-center gap-2 text-sm">
+                    <div className="w-2 h-2 rounded-full bg-cyan animate-pulse" />
+                    <span>Hemispherical LiDAR</span>
+                  </div>
+                </div>
+                <div className="absolute bottom-1/3 -right-4 bg-primary/90 backdrop-blur border border-cyan/20 rounded-lg px-4 py-2 shadow-glow-sm animate-[float_5s_ease-in-out_infinite_0.5s]">
+                  <div className="flex items-center gap-2 text-sm">
+                    <div className="w-2 h-2 rounded-full bg-cyan animate-pulse" />
+                    <span>Dual RTK Antenna</span>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
-
-          <div className="flex items-center gap-3">
-            <Button variant="ghost" className="text-foreground hover:bg-muted">
-              Log In
-            </Button>
-            <Button className="bg-[#fff2cc] text-black hover:bg-[#ffe699] border-0">
-              Sign Up
-            </Button>
-            <Cart
-              items={cartItems}
-              onRemoveItem={handleRemoveFromCart}
-              onUpdateQuantity={handleUpdateQuantity}
-              onCheckout={handleCheckout}
-            />
-          </div>
         </div>
-      </header>
-
-      {/* Showcase Carousel */}
-      <section className="bg-muted/30 border-b border-border">
-        <Carousel
-            opts={{
-              align: "center",
-              loop: true,
-            }}
-            plugins={[autoplayPlugin.current]}
-            className="w-full"
-          >
-            <CarouselContent className="-ml-0">
-              <CarouselItem className="basis-full pl-0">
-                <div className="">
-                  <div className="relative overflow-hidden bg-card border-r border-border h-[600px] group cursor-pointer" onClick={() => {
-                    const service = services.find(s => s.id === "scanar");
-                    if (service) handleServiceClick(service);
-                  }}>
-                    <img
-                      src={scanarProduct}
-                      alt="scanAR Product"
-                      className="w-full h-full object-contain transition-transform duration-300 group-hover:scale-105"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-background/20 to-transparent flex items-end p-4">
-                      <div>
-                        <Badge variant="secondary" className="mb-2">New Technology</Badge>
-                        <h3 className="text-lg font-bold text-foreground">scanAR</h3>
-                        <p className="text-sm text-muted-foreground">Advanced scanning capabilities</p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </CarouselItem>
-              <CarouselItem className="basis-full pl-0">
-                <div className="">
-                  <div className="relative overflow-hidden bg-card border-r border-border h-[600px] group cursor-pointer" onClick={() => {
-                    const service = services.find(s => s.id === "drone-services");
-                    if (service) handleServiceClick(service);
-                  }}>
-                    <img
-                      src={showcaseDrone}
-                      alt="Drone Reality Capture"
-                      className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-background/20 to-transparent flex items-end p-4">
-                      <div>
-                        <h3 className="text-lg font-bold text-foreground">Drone Services</h3>
-                        <p className="text-sm text-muted-foreground">Aerial reality capture</p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </CarouselItem>
-              <CarouselItem className="basis-full pl-0">
-                <div className="">
-                  <div className="relative overflow-hidden bg-card border-r border-border h-[600px] group cursor-pointer" onClick={() => {
-                    const service = services.find(s => s.id === "lidar-scanning");
-                    if (service) handleServiceClick(service);
-                  }}>
-                    <img
-                      src={showcaseLidar}
-                      alt="LiDAR Scanning"
-                      className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-background/20 to-transparent flex items-end p-4">
-                      <div>
-                        <h3 className="text-lg font-bold text-foreground">LiDAR Scanning</h3>
-                        <p className="text-sm text-muted-foreground">Precise point cloud capture</p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </CarouselItem>
-              <CarouselItem className="basis-full pl-0">
-                <div className="">
-                  <div className="relative overflow-hidden bg-card border-r border-border h-[600px] group cursor-pointer" onClick={() => {
-                    const service = services.find(s => s.id === "3d-modeling");
-                    if (service) handleServiceClick(service);
-                  }}>
-                    <img
-                      src={showcaseBim}
-                      alt="BIM Services"
-                      className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-background/20 to-transparent flex items-end p-4">
-                      <div>
-                        <h3 className="text-lg font-bold text-foreground">BIM (3D Modeling)</h3>
-                        <p className="text-sm text-muted-foreground">Professional 3D modeling services</p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </CarouselItem>
-            </CarouselContent>
-            <CarouselPrevious className="left-2" />
-            <CarouselNext className="right-2" />
-          </Carousel>
+        
+        {/* Scroll Indicator */}
+        <button 
+          onClick={scrollToFeatures}
+          className="absolute bottom-8 left-1/2 -translate-x-1/2 text-primary-foreground/50 hover:text-cyan transition-colors animate-bounce"
+        >
+          <ChevronDown className="w-8 h-8" />
+        </button>
       </section>
 
-      {/* Services Section */}
-      <section id="services" className="py-16">
-        <div className="container mx-auto px-4">
-          {/* Category Filter */}
-          <div className="flex flex-wrap gap-1 mb-8 border-b border-border">
-            {categories.map((category) => (
-              <button
-                key={category}
-                onClick={() => setSelectedCategory(category)}
-                className={`px-4 py-3 text-sm font-medium transition-colors relative ${
-                  selectedCategory === category 
-                    ? "text-foreground" 
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                {category.toUpperCase()}
-                {selectedCategory === category && (
-                  <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-foreground" />
-                )}
-              </button>
-            ))}
+      {/* Problem/Solution Section */}
+      <section className="py-24 relative">
+        <div className="container mx-auto px-6">
+          <div className="grid md:grid-cols-2 gap-16 items-center">
+            <div className="space-y-6">
+              <h2 className="text-3xl md:text-4xl font-bold">
+                Traditional Scanning is <span className="text-destructive">Broken</span>
+              </h2>
+              <ul className="space-y-4 text-primary-foreground/70">
+                <li className="flex items-start gap-3">
+                  <span className="text-destructive mt-1">✕</span>
+                  <span>Heavy tripod setups that slow you down</span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <span className="text-destructive mt-1">✕</span>
+                  <span>Hours of post-processing alignment work</span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <span className="text-destructive mt-1">✕</span>
+                  <span>Motion blur ruining your captures</span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <span className="text-destructive mt-1">✕</span>
+                  <span>GPS drift killing accuracy indoors</span>
+                </li>
+              </ul>
+            </div>
+            <div className="space-y-6">
+              <h2 className="text-3xl md:text-4xl font-bold">
+                scanAR <span className="text-cyan">Changes Everything</span>
+              </h2>
+              <ul className="space-y-4 text-primary-foreground/70">
+                <li className="flex items-start gap-3">
+                  <Check className="text-cyan mt-1 shrink-0" />
+                  <span>Wearable design – just walk through any space</span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <Check className="text-cyan mt-1 shrink-0" />
+                  <span>Real-time SLAM processing, no alignment needed</span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <Check className="text-cyan mt-1 shrink-0" />
+                  <span>Global shutter cameras eliminate motion blur</span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <Check className="text-cyan mt-1 shrink-0" />
+                  <span>Dual RTK antenna for cm-level accuracy anywhere</span>
+                </li>
+              </ul>
+            </div>
           </div>
+        </div>
+      </section>
 
-          {/* Services Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredServices.map((service) => (
-              <ServiceCard
-                key={service.id}
-                service={service}
-                onClick={() => handleServiceClick(service)}
-              />
-            ))}
+      {/* Features Section */}
+      <section id="features" className="py-24 relative">
+        <div className="absolute inset-0 bg-gradient-radial-glow opacity-30" />
+        <div className="container mx-auto px-6 relative z-10">
+          <div className="text-center max-w-3xl mx-auto mb-16">
+            <h2 className="text-4xl md:text-5xl font-bold mb-6">
+              Technology That <span className="text-cyan">Doesn't Exist</span> Anywhere Else
+            </h2>
+            <p className="text-xl text-primary-foreground/70">
+              We engineered scanAR from the ground up with proprietary innovations you won't find in any other scanner.
+            </p>
+          </div>
+          
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {/* Feature 1 */}
+            <div className="group bg-primary/50 backdrop-blur border border-cyan/10 rounded-2xl p-8 hover:border-cyan/30 transition-all hover:shadow-glow-sm">
+              <div className="w-14 h-14 bg-cyan/10 rounded-xl flex items-center justify-center mb-6 group-hover:bg-cyan/20 transition-colors">
+                <Scan className="w-7 h-7 text-cyan" />
+              </div>
+              <h3 className="text-xl font-bold mb-3">Hemispherical LiDAR</h3>
+              <p className="text-primary-foreground/70 text-sm leading-relaxed">
+                Industry-first 180° field of view captures everything around you in a single pass. No blind spots, no missed details.
+              </p>
+            </div>
+            
+            {/* Feature 2 */}
+            <div className="group bg-primary/50 backdrop-blur border border-cyan/10 rounded-2xl p-8 hover:border-cyan/30 transition-all hover:shadow-glow-sm">
+              <div className="w-14 h-14 bg-cyan/10 rounded-xl flex items-center justify-center mb-6 group-hover:bg-cyan/20 transition-colors">
+                <Satellite className="w-7 h-7 text-cyan" />
+              </div>
+              <h3 className="text-xl font-bold mb-3">Dual RTK Antenna</h3>
+              <p className="text-primary-foreground/70 text-sm leading-relaxed">
+                Seamless indoor/outdoor positioning with centimeter-level accuracy. No GPS drift, no signal loss.
+              </p>
+            </div>
+            
+            {/* Feature 3 */}
+            <div className="group bg-primary/50 backdrop-blur border border-cyan/10 rounded-2xl p-8 hover:border-cyan/30 transition-all hover:shadow-glow-sm">
+              <div className="w-14 h-14 bg-cyan/10 rounded-xl flex items-center justify-center mb-6 group-hover:bg-cyan/20 transition-colors">
+                <Camera className="w-7 h-7 text-cyan" />
+              </div>
+              <h3 className="text-xl font-bold mb-3">Global Shutter Cameras</h3>
+              <p className="text-primary-foreground/70 text-sm leading-relaxed">
+                Zero motion blur even at walking speed. Crystal-clear colorization for photorealistic 3D models.
+              </p>
+            </div>
+            
+            {/* Feature 4 */}
+            <div className="group bg-primary/50 backdrop-blur border border-cyan/10 rounded-2xl p-8 hover:border-cyan/30 transition-all hover:shadow-glow-sm">
+              <div className="w-14 h-14 bg-cyan/10 rounded-xl flex items-center justify-center mb-6 group-hover:bg-cyan/20 transition-colors">
+                <Glasses className="w-7 h-7 text-cyan" />
+              </div>
+              <h3 className="text-xl font-bold mb-3">AR Glasses Interface</h3>
+              <p className="text-primary-foreground/70 text-sm leading-relaxed">
+                Real-time scan visualization, guidance, and controls right in your field of view. Truly hands-free operation.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Use Cases Section */}
+      <section id="usecases" className="py-24">
+        <div className="container mx-auto px-6">
+          <div className="text-center max-w-3xl mx-auto mb-16">
+            <h2 className="text-4xl md:text-5xl font-bold mb-6">
+              One Device. <span className="text-cyan">Endless Applications.</span>
+            </h2>
+            <p className="text-xl text-primary-foreground/70">
+              From architects to landscapers, scanAR transforms how professionals capture the physical world.
+            </p>
+          </div>
+          
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="group relative overflow-hidden rounded-2xl bg-gradient-to-b from-cyan/20 to-transparent p-1">
+              <div className="bg-primary rounded-xl p-8 h-full">
+                <Building2 className="w-10 h-10 text-cyan mb-4" />
+                <h3 className="text-lg font-bold mb-2">Interior Mapping</h3>
+                <p className="text-primary-foreground/60 text-sm">Walk through any building and capture complete floor plans in minutes.</p>
+              </div>
+            </div>
+            
+            <div className="group relative overflow-hidden rounded-2xl bg-gradient-to-b from-cyan/20 to-transparent p-1">
+              <div className="bg-primary rounded-xl p-8 h-full">
+                <Home className="w-10 h-10 text-cyan mb-4" />
+                <h3 className="text-lg font-bold mb-2">Exterior Facades</h3>
+                <p className="text-primary-foreground/60 text-sm">Capture building exteriors with precise measurements and textures.</p>
+              </div>
+            </div>
+            
+            <div className="group relative overflow-hidden rounded-2xl bg-gradient-to-b from-cyan/20 to-transparent p-1">
+              <div className="bg-primary rounded-xl p-8 h-full">
+                <Trees className="w-10 h-10 text-cyan mb-4" />
+                <h3 className="text-lg font-bold mb-2">Landscape Survey</h3>
+                <p className="text-primary-foreground/60 text-sm">Map terrain, vegetation, and outdoor spaces with RTK precision.</p>
+              </div>
+            </div>
+            
+            <div className="group relative overflow-hidden rounded-2xl bg-gradient-to-b from-cyan/20 to-transparent p-1">
+              <div className="bg-primary rounded-xl p-8 h-full">
+                <Factory className="w-10 h-10 text-cyan mb-4" />
+                <h3 className="text-lg font-bold mb-2">Industrial Sites</h3>
+                <p className="text-primary-foreground/60 text-sm">Document factories, warehouses, and infrastructure as-built conditions.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Specs Section */}
+      <section id="specs" className="py-24 bg-primary/50">
+        <div className="container mx-auto px-6">
+          <div className="text-center max-w-3xl mx-auto mb-16">
+            <h2 className="text-4xl md:text-5xl font-bold mb-6">
+              Technical <span className="text-cyan">Specifications</span>
+            </h2>
+          </div>
+          
+          <div className="grid md:grid-cols-3 gap-8 max-w-4xl mx-auto">
+            <div className="text-center">
+              <div className="text-5xl font-bold text-cyan mb-2">180°</div>
+              <div className="text-primary-foreground/70">LiDAR Field of View</div>
+            </div>
+            <div className="text-center">
+              <div className="text-5xl font-bold text-cyan mb-2">±2cm</div>
+              <div className="text-primary-foreground/70">RTK Positioning Accuracy</div>
+            </div>
+            <div className="text-center">
+              <div className="text-5xl font-bold text-cyan mb-2">0.0</div>
+              <div className="text-primary-foreground/70">Motion Blur (Global Shutter)</div>
+            </div>
+            <div className="text-center">
+              <div className="text-5xl font-bold text-cyan mb-2">4K</div>
+              <div className="text-primary-foreground/70">Camera Resolution</div>
+            </div>
+            <div className="text-center">
+              <div className="text-5xl font-bold text-cyan mb-2">6hr</div>
+              <div className="text-primary-foreground/70">Battery Life</div>
+            </div>
+            <div className="text-center">
+              <div className="text-5xl font-bold text-cyan mb-2">1.2kg</div>
+              <div className="text-primary-foreground/70">Total Weight</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Social Proof */}
+      <section className="py-24">
+        <div className="container mx-auto px-6">
+          <div className="text-center max-w-3xl mx-auto mb-16">
+            <h2 className="text-4xl md:text-5xl font-bold mb-6">
+              Trusted by <span className="text-cyan">Industry Leaders</span>
+            </h2>
+          </div>
+          
+          <div className="grid md:grid-cols-3 gap-8">
+            <div className="bg-primary/50 border border-cyan/10 rounded-2xl p-8">
+              <div className="flex gap-1 mb-4">
+                {[...Array(5)].map((_, i) => (
+                  <Star key={i} className="w-5 h-5 fill-cyan text-cyan" />
+                ))}
+              </div>
+              <p className="text-primary-foreground/80 mb-6 italic">
+                "The hemispherical LiDAR is a game-changer. We mapped a 50,000 sq ft warehouse in under an hour with complete coverage."
+              </p>
+              <div className="font-semibold">Marcus Chen</div>
+              <div className="text-primary-foreground/50 text-sm">Lead Surveyor, BuildTech Inc.</div>
+            </div>
+            
+            <div className="bg-primary/50 border border-cyan/10 rounded-2xl p-8">
+              <div className="flex gap-1 mb-4">
+                {[...Array(5)].map((_, i) => (
+                  <Star key={i} className="w-5 h-5 fill-cyan text-cyan" />
+                ))}
+              </div>
+              <p className="text-primary-foreground/80 mb-6 italic">
+                "Finally, a scanner that keeps up with me. No tripods, no motion blur, just walk and scan. It's revolutionized our workflow."
+              </p>
+              <div className="font-semibold">Sarah Mitchell</div>
+              <div className="text-primary-foreground/50 text-sm">Principal Architect, Studio M</div>
+            </div>
+            
+            <div className="bg-primary/50 border border-cyan/10 rounded-2xl p-8">
+              <div className="flex gap-1 mb-4">
+                {[...Array(5)].map((_, i) => (
+                  <Star key={i} className="w-5 h-5 fill-cyan text-cyan" />
+                ))}
+              </div>
+              <p className="text-primary-foreground/80 mb-6 italic">
+                "The indoor/outdoor RTK transition is seamless. We captured an entire campus—buildings and landscaping—in one continuous session."
+              </p>
+              <div className="font-semibold">David Park</div>
+              <div className="text-primary-foreground/50 text-sm">GIS Director, Urban Planning Dept.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Final CTA */}
+      <section className="py-24 relative overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-radial-glow" />
+        <div className="container mx-auto px-6 relative z-10">
+          <div className="max-w-3xl mx-auto text-center">
+            <h2 className="text-4xl md:text-5xl font-bold mb-6">
+              Ready to Transform How You Capture Reality?
+            </h2>
+            <p className="text-xl text-primary-foreground/70 mb-10">
+              Join the waitlist for scanAR and be among the first to experience the future of 3D mapping.
+            </p>
+            <div className="flex flex-wrap justify-center gap-4">
+              <Link to="/shop">
+                <Button size="lg" className="bg-cyan hover:bg-cyan-glow text-primary font-bold px-10 py-6 text-lg transition-all hover:shadow-glow group">
+                  Pre-Order Now
+                  <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                </Button>
+              </Link>
+              <Link to="/shop">
+                <Button size="lg" variant="outline" className="border-primary-foreground/20 text-primary-foreground hover:bg-primary-foreground/10 px-10 py-6 text-lg">
+                  Shop All Products
+                </Button>
+              </Link>
+            </div>
           </div>
         </div>
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-border bg-card mt-24">
-        <div className="container mx-auto px-4 py-12">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <div>
-              <div className="flex items-center gap-2 mb-4">
-                <img src={logo} alt="C4 Consulting Logo" className="h-8 w-auto" />
-                <span className="text-lg font-bold">C4 Consulting</span>
+      <footer className="border-t border-cyan/10 py-12">
+        <div className="container mx-auto px-6">
+          <div className="flex flex-col md:flex-row justify-between items-center gap-6">
+            <div className="flex items-center gap-3">
+              <div className="bg-primary-foreground rounded-lg p-1">
+                <img src={logoBlack} alt="SCAN3D" className="h-6 w-auto" />
               </div>
-              <p className="text-sm text-muted-foreground">
-                C4 Consulting is a Construction-based AECO Consultancy and Reality Capture Collective that leverages cutting edge technology and best practices to generate deliverables.
-                <br /><br />
-                Expanding from construction to hardware, software, and other design initiatives, C4 manages to ever-improve efficiency through vertical and horizontal integrating endeavors that can be leveraged by all industries.
-              </p>
+              <span className="font-bold">SCAN3D</span>
             </div>
-            <div>
-              <h3 className="font-semibold mb-4">Services</h3>
-              <ul className="space-y-2 text-sm text-muted-foreground">
-                <li>Hardware</li>
-                <li>Software</li>
-                <li>Reality Capture</li>
-                <li>BIM Services</li>
-                <li>Training</li>
-                <li>Custom Services</li>
-              </ul>
+            <div className="text-primary-foreground/50 text-sm">
+              © 2025 SCAN3D Technologies. All rights reserved.
             </div>
-            <div>
-              <h3 className="font-semibold mb-4">Contact</h3>
-              <div className="space-y-2 text-sm text-muted-foreground">
-                <p>Email: <a href="mailto:chris@consultc4.com" className="hover:text-foreground">chris@consultc4.com</a></p>
-                <p>Phone: <a href="tel:+13012545556" className="hover:text-foreground">+1 301 254 5556</a></p>
-                <p className="text-xs pt-2">
-                  New York | Los Angeles | Las Vegas | Portland | Chicago | Miami | DC | New Orleans | Houston
-                </p>
-                <div className="flex gap-3 mt-4">
-                  <a href="https://www.instagram.com/consultc4/" target="_blank" rel="noopener noreferrer" className="hover:text-foreground transition-colors" aria-label="Instagram">
-                    <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
-                  </a>
-                  <a href="https://www.linkedin.com/company/42111708" target="_blank" rel="noopener noreferrer" className="hover:text-foreground transition-colors" aria-label="LinkedIn">
-                    <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
-                  </a>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div className="border-t border-border mt-8 pt-8 text-center text-sm text-muted-foreground">
-            <p>&copy; {new Date().getFullYear()} Creative Coordinated Construction Consulting, LLC. All rights reserved.</p>
           </div>
         </div>
       </footer>
 
-      {/* Modals */}
-      <ServiceModal
-        service={selectedService}
-        open={showServiceModal}
-        onClose={() => setShowServiceModal(false)}
-        onAddToCart={handleAddToCart}
-        onBuyNow={handleBuyNow}
-      />
-
-      <BookingModal
-        service={selectedService}
-        open={showBookingModal}
-        onClose={() => setShowBookingModal(false)}
-        onComplete={handleBookingComplete}
-      />
+      {/* CSS for float animation */}
+      <style>{`
+        @keyframes float {
+          0%, 100% { transform: translateY(0); }
+          50% { transform: translateY(-20px); }
+        }
+      `}</style>
     </div>
   );
 };
