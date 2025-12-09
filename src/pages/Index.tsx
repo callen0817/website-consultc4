@@ -18,7 +18,7 @@ import {
   Shield,
   Clock
 } from "lucide-react";
-import scanarProduct from "@/assets/scanar-product.png";
+import scanarProduct from "@/assets/scanar-product-transparent.png";
 import logoBlack from "@/assets/logo-black.png";
 
 const Index = () => {
@@ -33,9 +33,9 @@ const Index = () => {
         <div className="container mx-auto px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="bg-primary-foreground rounded-lg p-1">
-              <img src={logoBlack} alt="SCAN3D" className="h-8 w-auto" />
+              <img src={logoBlack} alt="scanAR" className="h-8 w-auto" />
             </div>
-            <span className="text-xl font-bold tracking-tight">SCAN3D</span>
+            <span className="text-xl font-bold tracking-tight">scanAR</span>
           </div>
           <div className="hidden md:flex items-center gap-8">
             <a href="#features" className="text-primary-foreground/70 hover:text-cyan transition-colors text-sm font-medium">Features</a>
@@ -102,7 +102,7 @@ const Index = () => {
                 </div>
                 <div className="flex items-center gap-2">
                   <Clock className="w-4 h-4 text-cyan" />
-                  <span>Ships Q2 2025</span>
+                  <span>Ships 2026</span>
                 </div>
               </div>
             </div>
