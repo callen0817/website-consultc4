@@ -88,10 +88,10 @@ const Index = () => {
                     <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
                   </Button>
                 </Link>
-                <Button size="lg" variant="outline" className="border-primary-foreground/20 text-primary-foreground hover:bg-primary-foreground/10 px-8 py-6 text-lg">
-                  <Play className="mr-2 w-5 h-5" />
-                  Watch Demo
-                </Button>
+              <Button size="lg" variant="outline" className="border-cyan/50 text-cyan bg-cyan/10 hover:bg-cyan/20 px-8 py-6 text-lg font-semibold">
+                <Play className="mr-2 w-5 h-5" />
+                Watch Demo
+              </Button>
               </div>
               
               {/* Trust Badges */}
@@ -414,11 +414,11 @@ const Index = () => {
                   <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
                 </Button>
               </Link>
-              <Link to="/shop">
-                <Button size="lg" variant="outline" className="border-primary-foreground/20 text-primary-foreground hover:bg-primary-foreground/10 px-10 py-6 text-lg">
-                  Shop All Products
-                </Button>
-              </Link>
+            <Link to="/shop">
+              <Button size="lg" variant="outline" className="border-cyan/50 text-cyan bg-cyan/10 hover:bg-cyan/20 px-10 py-6 text-lg font-semibold">
+                Shop All Products
+              </Button>
+            </Link>
             </div>
           </div>
         </div>
@@ -430,12 +430,12 @@ const Index = () => {
           <div className="flex flex-col md:flex-row justify-between items-center gap-6">
             <div className="flex items-center gap-3">
               <div className="bg-primary-foreground rounded-lg p-1">
-                <img src={logoBlack} alt="SCAN3D" className="h-6 w-auto" />
+                <img src={logoBlack} alt="scanAR" className="h-6 w-auto" />
               </div>
-              <span className="font-bold">SCAN3D</span>
+              <span className="font-bold">scanAR</span>
             </div>
             <div className="text-primary-foreground/50 text-sm">
-              © 2025 SCAN3D Technologies. All rights reserved.
+              © 2025 scanAR Technologies. All rights reserved.
             </div>
           </div>
         </div>
