@@ -89,7 +89,7 @@ const Index = () => {
               
               {/* CTA Buttons */}
               <div className="flex flex-wrap gap-4 pt-4">
-                <Link to="/shop">
+                <Link to="/shop" state={{ openScanar: true }}>
                   <Button size="lg" className="bg-cyan hover:bg-cyan-glow text-primary font-bold px-8 py-6 text-lg transition-all hover:shadow-glow group">
                     Pre-Order scanAR
                     <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
