@@ -21,8 +21,11 @@ import {
 import scanarProduct from "@/assets/scanar-product-transparent.png";
 import logoBlack from "@/assets/logo-black.png";
 import ParticleField from "@/components/ParticleField";
+import React from "react";
 
 const Index = () => {
+  const [showVideo, setShowVideo] = React.useState(false);
+
   const scrollToFeatures = () => {
     document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' });
   };
@@ -67,7 +70,7 @@ const Index = () => {
               {/* Badge */}
               <div className="inline-flex items-center gap-2 bg-cyan/10 border border-cyan/20 rounded-full px-4 py-2 text-sm">
                 <Zap className="w-4 h-4 text-cyan" />
-                <span className="text-cyan font-medium">World's First Wearable SLAM Scanner</span>
+                <span className="text-cyan font-medium">World's First Wearable AR SLAM Scanner</span>
               </div>
               
               {/* Headline */}
@@ -92,7 +95,12 @@ const Index = () => {
                     <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
                   </Button>
                 </Link>
-              <Button size="lg" variant="outline" className="border-cyan/50 text-cyan bg-cyan/10 hover:bg-cyan/20 px-8 py-6 text-lg font-semibold">
+              <Button 
+                size="lg" 
+                variant="outline" 
+                className="border-cyan/50 text-cyan bg-cyan/10 hover:bg-cyan/20 px-8 py-6 text-lg font-semibold"
+                onClick={() => setShowVideo(true)}
+              >
                 <Play className="mr-2 w-5 h-5" />
                 Watch Demo
               </Button>
@@ -429,6 +437,32 @@ const Index = () => {
       </section>
 
       {/* Footer */}
+      {/* Video Modal */}
+      {showVideo && (
+        <div 
+          className="fixed inset-0 bg-black/80 backdrop-blur-sm z-[100] flex items-center justify-center p-4"
+          onClick={() => setShowVideo(false)}
+        >
+          <div 
+            className="relative w-full max-w-4xl aspect-video"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button 
+              onClick={() => setShowVideo(false)}
+              className="absolute -top-10 right-0 text-white hover:text-cyan transition-colors text-sm font-medium"
+            >
+              Close ✕
+            </button>
+            <video 
+              src="/videos/scanAR_product_video.mp4" 
+              controls 
+              autoPlay 
+              className="w-full h-full rounded-lg"
+            />
+          </div>
+        </div>
+      )}
+
       <footer className="border-t border-cyan/10 py-12">
         <div className="container mx-auto px-6">
           <div className="flex flex-col md:flex-row justify-between items-center gap-6">
