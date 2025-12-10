@@ -47,7 +47,7 @@ const Index = () => {
             <a href="#usecases" className="text-primary-foreground/70 hover:text-cyan transition-colors text-sm font-medium">Use Cases</a>
             <Link to="/shop" className="text-primary-foreground/70 hover:text-cyan transition-colors text-sm font-medium">Shop All</Link>
           </div>
-          <Link to="/shop">
+          <Link to="/shop" state={{ openScanar: true }}>
             <Button className="bg-cyan hover:bg-cyan-glow text-primary font-semibold px-6 transition-all hover:shadow-glow-sm">
               Pre-Order Now
             </Button>
@@ -420,7 +420,7 @@ const Index = () => {
               Join the waitlist for scanAR and be among the first to experience the future of 3D mapping.
             </p>
             <div className="flex flex-wrap justify-center gap-4">
-              <Link to="/shop">
+              <Link to="/shop" state={{ openScanar: true }}>
                 <Button size="lg" className="bg-cyan hover:bg-cyan-glow text-primary font-bold px-10 py-6 text-lg transition-all hover:shadow-glow group">
                   Pre-Order Now
                   <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
