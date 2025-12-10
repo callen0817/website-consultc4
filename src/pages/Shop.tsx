@@ -1,4 +1,5 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
+import { useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import ServiceCard from "@/components/ServiceCard";
@@ -24,6 +25,7 @@ import {
 import Autoplay from "embla-carousel-autoplay";
 
 const Index = () => {
+  const location = useLocation();
   const [selectedService, setSelectedService] = useState<Service | null>(null);
   const [showServiceModal, setShowServiceModal] = useState(false);
   const [showBookingModal, setShowBookingModal] = useState(false);
@@ -33,6 +35,19 @@ const Index = () => {
   const autoplayPlugin = useRef(
     Autoplay({ delay: 4000, stopOnInteraction: false })
   );
+
+  // Open scanAR modal if navigated with state
+  useEffect(() => {
+    if (location.state?.openScanar) {
+      const scanarService = services.find(s => s.id === "scanar");
+      if (scanarService) {
+        setSelectedService(scanarService);
+        setShowServiceModal(true);
+      }
+      // Clear the state so it doesn't re-trigger on navigation
+      window.history.replaceState({}, document.title);
+    }
+  }, [location.state]);
 
   const categories = ["All", "Hardware", "Software", "Reality Capture", "BIM Services", "Training", "Custom"];
 
