@@ -408,6 +408,132 @@ const Index = () => {
         </div>
       </section>
 
+      {/* Investor & Interest Section */}
+      <section className="py-24 bg-gradient-to-b from-primary to-primary/80">
+        <div className="container mx-auto px-6">
+          <div className="grid lg:grid-cols-2 gap-16">
+            {/* Stay Informed */}
+            <div className="bg-primary/50 backdrop-blur border border-cyan/20 rounded-2xl p-8 lg:p-10">
+              <div className="inline-flex items-center gap-2 bg-cyan/10 border border-cyan/20 rounded-full px-4 py-2 text-sm mb-6">
+                <Zap className="w-4 h-4 text-cyan" />
+                <span className="text-cyan font-medium">Early Access</span>
+              </div>
+              <h3 className="text-2xl md:text-3xl font-bold mb-4">
+                Be First to Know
+              </h3>
+              <p className="text-primary-foreground/70 mb-6">
+                Join our priority list for exclusive updates on scanAR development milestones, beta testing opportunities, and early-bird pricing.
+              </p>
+              <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); alert('Thank you! We\'ll be in touch.'); }}>
+                <input 
+                  type="text" 
+                  placeholder="Your Name" 
+                  className="w-full bg-primary/50 border border-cyan/20 rounded-lg px-4 py-3 text-primary-foreground placeholder:text-primary-foreground/40 focus:border-cyan focus:outline-none transition-colors"
+                  required
+                />
+                <input 
+                  type="email" 
+                  placeholder="Email Address" 
+                  className="w-full bg-primary/50 border border-cyan/20 rounded-lg px-4 py-3 text-primary-foreground placeholder:text-primary-foreground/40 focus:border-cyan focus:outline-none transition-colors"
+                  required
+                />
+                <select 
+                  className="w-full bg-primary/50 border border-cyan/20 rounded-lg px-4 py-3 text-primary-foreground/70 focus:border-cyan focus:outline-none transition-colors"
+                  defaultValue=""
+                >
+                  <option value="" disabled>What's your industry?</option>
+                  <option value="architecture">Architecture</option>
+                  <option value="construction">Construction</option>
+                  <option value="surveying">Surveying & Geospatial</option>
+                  <option value="engineering">Engineering</option>
+                  <option value="real-estate">Real Estate</option>
+                  <option value="other">Other</option>
+                </select>
+                <Button type="submit" className="w-full bg-cyan hover:bg-cyan-glow text-primary font-bold py-3 transition-all hover:shadow-glow">
+                  Get Early Access Updates
+                </Button>
+              </form>
+            </div>
+
+            {/* Investor Interest */}
+            <div className="bg-gradient-to-br from-cyan/10 to-cyan/5 backdrop-blur border border-cyan/30 rounded-2xl p-8 lg:p-10">
+              <div className="inline-flex items-center gap-2 bg-primary/50 border border-cyan/30 rounded-full px-4 py-2 text-sm mb-6">
+                <Star className="w-4 h-4 text-cyan" />
+                <span className="text-cyan font-medium">Investment Opportunity</span>
+              </div>
+              <h3 className="text-2xl md:text-3xl font-bold mb-4">
+                Partner With Us
+              </h3>
+              <p className="text-primary-foreground/70 mb-4">
+                We're building the future of spatial computing. scanAR addresses a $12B+ market with patented technology and a clear path to scale.
+              </p>
+              <ul className="space-y-3 mb-6 text-sm text-primary-foreground/80">
+                <li className="flex items-center gap-3">
+                  <Check className="w-4 h-4 text-cyan shrink-0" />
+                  <span>Patent-pending hemispherical LiDAR technology</span>
+                </li>
+                <li className="flex items-center gap-3">
+                  <Check className="w-4 h-4 text-cyan shrink-0" />
+                  <span>Pre-orders from Fortune 500 companies</span>
+                </li>
+                <li className="flex items-center gap-3">
+                  <Check className="w-4 h-4 text-cyan shrink-0" />
+                  <span>Experienced team from Apple, Google & FARO</span>
+                </li>
+                <li className="flex items-center gap-3">
+                  <Check className="w-4 h-4 text-cyan shrink-0" />
+                  <span>Series A round currently open</span>
+                </li>
+              </ul>
+              <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); alert('Thank you for your interest! Our team will reach out within 48 hours.'); }}>
+                <div className="grid grid-cols-2 gap-4">
+                  <input 
+                    type="text" 
+                    placeholder="Full Name" 
+                    className="w-full bg-primary/50 border border-cyan/20 rounded-lg px-4 py-3 text-primary-foreground placeholder:text-primary-foreground/40 focus:border-cyan focus:outline-none transition-colors"
+                    required
+                  />
+                  <input 
+                    type="text" 
+                    placeholder="Company/Fund" 
+                    className="w-full bg-primary/50 border border-cyan/20 rounded-lg px-4 py-3 text-primary-foreground placeholder:text-primary-foreground/40 focus:border-cyan focus:outline-none transition-colors"
+                    required
+                  />
+                </div>
+                <input 
+                  type="email" 
+                  placeholder="Email Address" 
+                  className="w-full bg-primary/50 border border-cyan/20 rounded-lg px-4 py-3 text-primary-foreground placeholder:text-primary-foreground/40 focus:border-cyan focus:outline-none transition-colors"
+                  required
+                />
+                <select 
+                  className="w-full bg-primary/50 border border-cyan/20 rounded-lg px-4 py-3 text-primary-foreground/70 focus:border-cyan focus:outline-none transition-colors"
+                  defaultValue=""
+                >
+                  <option value="" disabled>Investment Interest Level</option>
+                  <option value="50k-250k">$50K - $250K</option>
+                  <option value="250k-1m">$250K - $1M</option>
+                  <option value="1m-5m">$1M - $5M</option>
+                  <option value="5m+">$5M+</option>
+                  <option value="strategic">Strategic Partnership</option>
+                </select>
+                <textarea 
+                  placeholder="Brief message (optional)" 
+                  rows={2}
+                  className="w-full bg-primary/50 border border-cyan/20 rounded-lg px-4 py-3 text-primary-foreground placeholder:text-primary-foreground/40 focus:border-cyan focus:outline-none transition-colors resize-none"
+                />
+                <Button type="submit" className="w-full bg-gradient-to-r from-cyan to-cyan-glow hover:opacity-90 text-primary font-bold py-3 transition-all hover:shadow-glow">
+                  Request Investor Deck
+                </Button>
+              </form>
+              <p className="text-xs text-primary-foreground/40 mt-4 text-center">
+                Accredited investors only. NDA required.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Final CTA */}
       <section className="py-24 relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-radial-glow" />
