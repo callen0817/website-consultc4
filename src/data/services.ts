@@ -8,7 +8,7 @@ export const services: Service[] = [
     name: "scanAR",
     shortDescription: "Professional handheld LiDAR scanning system - Preorder",
     description: "scanAR is a hard-hat-mounted mapping device that combines a hemispherical LiDAR sensor, global shutter camera, and dual RTK positioning. Capture accurate indoor and outdoor environments while walking the site—ideal for rapid as-built documentation, facility mapping, and construction verification.",
-    startingPrice: 10000,
+    startingPrice: 15000,
     image: "card-scanar",
     features: [
       "Handheld mobility",
