@@ -16,7 +16,11 @@ import {
   Star,
   Zap,
   Shield,
-  Clock
+  Clock,
+  Palette,
+  Bot,
+  Boxes,
+  GraduationCap
 } from "lucide-react";
 import scanarProduct from "@/assets/scanar-product-transparent.png";
 import logoBlack from "@/assets/logo-black.png";
@@ -312,6 +316,40 @@ const Index = () => {
                 <Factory className="w-10 h-10 text-cyan mb-4" />
                 <h3 className="text-lg font-bold mb-2">Industrial Sites</h3>
                 <p className="text-primary-foreground/60 text-sm">Document factories, warehouses, and infrastructure as-built conditions.</p>
+              </div>
+            </div>
+          </div>
+          
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mt-6">
+            <div className="group relative overflow-hidden rounded-2xl bg-gradient-to-b from-cyan/20 to-transparent p-1">
+              <div className="bg-primary rounded-xl p-8 h-full">
+                <Palette className="w-10 h-10 text-cyan mb-4" />
+                <h3 className="text-lg font-bold mb-2">Projection Mapping</h3>
+                <p className="text-primary-foreground/60 text-sm">Create precise surface models for art installations and projection mapping.</p>
+              </div>
+            </div>
+            
+            <div className="group relative overflow-hidden rounded-2xl bg-gradient-to-b from-cyan/20 to-transparent p-1">
+              <div className="bg-primary rounded-xl p-8 h-full">
+                <Bot className="w-10 h-10 text-cyan mb-4" />
+                <h3 className="text-lg font-bold mb-2">Robotic Autonomy</h3>
+                <p className="text-primary-foreground/60 text-sm">Generate real-time spatial data for autonomous robot navigation and path planning.</p>
+              </div>
+            </div>
+            
+            <div className="group relative overflow-hidden rounded-2xl bg-gradient-to-b from-cyan/20 to-transparent p-1">
+              <div className="bg-primary rounded-xl p-8 h-full">
+                <Boxes className="w-10 h-10 text-cyan mb-4" />
+                <h3 className="text-lg font-bold mb-2">Digital Twins</h3>
+                <p className="text-primary-foreground/60 text-sm">Create accurate digital replicas for simulations, analysis, and virtual operations.</p>
+              </div>
+            </div>
+            
+            <div className="group relative overflow-hidden rounded-2xl bg-gradient-to-b from-cyan/20 to-transparent p-1">
+              <div className="bg-primary rounded-xl p-8 h-full">
+                <GraduationCap className="w-10 h-10 text-cyan mb-4" />
+                <h3 className="text-lg font-bold mb-2">Robot Training</h3>
+                <p className="text-primary-foreground/60 text-sm">Enable human-guided training for autonomous robots with real-time spatial awareness.</p>
               </div>
             </div>
           </div>
