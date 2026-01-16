@@ -49,7 +49,7 @@ const Index = () => {
     }
   }, [location.state]);
 
-  const categories = ["All", "Hardware", "Software", "Reality Capture", "BIM Services", "Training", "Custom"];
+  const categories = ["All", "Hardware", "Reality Capture", "BIM Services", "Custom"];
 
   const filteredServices = selectedCategory === "All" 
     ? services 
