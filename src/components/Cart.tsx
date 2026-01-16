@@ -119,7 +119,7 @@ const Cart = ({ items, onRemoveItem, onUpdateQuantity, onCheckout }: CartProps) 
                 className="w-full bg-accent hover:bg-accent/90 text-accent-foreground"
                 size="lg"
               >
-                Proceed to Checkout
+                Request Services
               </Button>
             </div>
           </>

@@ -126,7 +126,31 @@ const Index = () => {
   };
 
   const handleCheckout = () => {
-    alert("Checkout functionality would be implemented here with payment processing and scheduling system.");
+    if (cartItems.length === 0) return;
+    
+    const subject = encodeURIComponent("C4 Consulting - Service Request");
+    const body = encodeURIComponent(
+      `Service Request Details:\n\n` +
+      cartItems.map(item => {
+        let details = `Service: ${item.service.name}\n`;
+        details += `Category: ${item.service.category}\n`;
+        details += `Quantity: ${item.quantity}\n`;
+        details += `Base Price: $${item.service.startingPrice.toLocaleString()}\n`;
+        if (item.selectedDeliverables.length > 0) {
+          details += `Selected Deliverables:\n${item.selectedDeliverables.map(d => `  - ${d}`).join('\n')}\n`;
+        }
+        if (item.notes) {
+          details += `Notes: ${item.notes}\n`;
+        }
+        if (item.customRequirements) {
+          details += `Custom Requirements: ${item.customRequirements}\n`;
+        }
+        return details;
+      }).join('\n---\n\n') +
+      `\n\nTotal Estimated: $${cartItems.reduce((sum, item) => sum + (item.service.startingPrice * item.quantity), 0).toLocaleString()}`
+    );
+    
+    window.location.href = `mailto:chris@consultc4.com?subject=${subject}&body=${body}`;
   };
 
   return (
@@ -150,12 +174,6 @@ const Index = () => {
           </div>
 
           <div className="flex items-center gap-3">
-            <Button variant="ghost" className="text-foreground hover:bg-muted">
-              Log In
-            </Button>
-            <Button className="bg-[#fff2cc] text-black hover:bg-[#ffe699] border-0">
-              Sign Up
-            </Button>
             <Cart
               items={cartItems}
               onRemoveItem={handleRemoveFromCart}

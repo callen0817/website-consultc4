@@ -4,7 +4,6 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Service, CartItem } from "@/types/service";
 import { Calendar as CalendarIcon, Clock } from "lucide-react";
@@ -23,7 +22,6 @@ interface BookingModalProps {
 }
 
 const BookingModal = ({ service, open, onClose, onComplete }: BookingModalProps) => {
-  const [bookingType, setBookingType] = useState<"immediate" | "consultation">("immediate");
   const [selectedDeliverables, setSelectedDeliverables] = useState<string[]>([]);
   const [notes, setNotes] = useState("");
   const [customRequirements, setCustomRequirements] = useState("");
@@ -94,38 +92,16 @@ const BookingModal = ({ service, open, onClose, onComplete }: BookingModalProps)
             <div className="space-y-6">
               {showBookingType && (
                 <div>
-                  <Label className="text-base font-semibold mb-3 block">Booking Type</Label>
-                  <RadioGroup value={bookingType} onValueChange={(v: any) => setBookingType(v)}>
-                    <div className="flex items-start space-x-3 border border-border rounded-lg p-4 hover:border-accent transition-colors">
-                      <RadioGroupItem value="immediate" id="immediate" className="mt-1" />
-                      <div className="flex-1">
-                        <Label htmlFor="immediate" className="cursor-pointer">
-                          <div className="flex items-center gap-2 font-semibold">
-                            <CalendarIcon className="w-4 h-4" />
-                            Pay & Schedule Now
-                          </div>
-                          <p className="text-sm text-muted-foreground mt-1">
-                            Book a time slot and complete payment to secure your service date
-                          </p>
-                        </Label>
-                      </div>
+                  <Label className="text-base font-semibold mb-3 block">Service Request</Label>
+                  <div className="flex items-start space-x-3 border border-accent/50 bg-accent/5 rounded-lg p-4">
+                    <Clock className="w-5 h-5 text-accent mt-0.5" />
+                    <div className="flex-1">
+                      <div className="font-semibold">Request Service</div>
+                      <p className="text-sm text-muted-foreground mt-1">
+                        Configure your service details below. After adding to cart, you can submit your request and our team will contact you to finalize scheduling and pricing.
+                      </p>
                     </div>
-                    
-                    <div className="flex items-start space-x-3 border border-border rounded-lg p-4 hover:border-accent transition-colors">
-                      <RadioGroupItem value="consultation" id="consultation" className="mt-1" />
-                      <div className="flex-1">
-                        <Label htmlFor="consultation" className="cursor-pointer">
-                          <div className="flex items-center gap-2 font-semibold">
-                            <Clock className="w-4 h-4" />
-                            Schedule Consultation First
-                          </div>
-                          <p className="text-sm text-muted-foreground mt-1">
-                            Book a consultation to finalize details before payment
-                          </p>
-                        </Label>
-                      </div>
-                    </div>
-                  </RadioGroup>
+                  </div>
                 </div>
               )}
 
