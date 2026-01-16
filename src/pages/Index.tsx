@@ -462,20 +462,38 @@ const Index = () => {
               <p className="text-primary-foreground/70 mb-6">
                 Join our priority list for exclusive updates on scanAR development milestones, beta testing opportunities, and early-bird pricing.
               </p>
-              <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); alert('Thank you! We\'ll be in touch.'); }}>
+              <form className="space-y-4" onSubmit={(e) => {
+                e.preventDefault();
+                const form = e.target as HTMLFormElement;
+                const name = (form.elements.namedItem('early-name') as HTMLInputElement)?.value || '';
+                const email = (form.elements.namedItem('early-email') as HTMLInputElement)?.value || '';
+                const industry = (form.elements.namedItem('early-industry') as HTMLSelectElement)?.value || '';
+                
+                const subject = encodeURIComponent('scanAR - Early Access Interest');
+                const body = encodeURIComponent(
+                  `Early Access Request:\n\n` +
+                  `Name: ${name}\n` +
+                  `Email: ${email}\n` +
+                  `Industry: ${industry}\n`
+                );
+                window.location.href = `mailto:chris@consultc4.com?subject=${subject}&body=${body}`;
+              }}>
                 <input 
-                  type="text" 
+                  type="text"
+                  name="early-name"
                   placeholder="Your Name" 
                   className="w-full bg-primary/50 border border-cyan/20 rounded-lg px-4 py-3 text-primary-foreground placeholder:text-primary-foreground/40 focus:border-cyan focus:outline-none transition-colors"
                   required
                 />
                 <input 
-                  type="email" 
+                  type="email"
+                  name="early-email"
                   placeholder="Email Address" 
                   className="w-full bg-primary/50 border border-cyan/20 rounded-lg px-4 py-3 text-primary-foreground placeholder:text-primary-foreground/40 focus:border-cyan focus:outline-none transition-colors"
                   required
                 />
                 <select 
+                  name="early-industry"
                   className="w-full bg-primary/50 border border-cyan/20 rounded-lg px-4 py-3 text-primary-foreground/70 focus:border-cyan focus:outline-none transition-colors"
                   defaultValue=""
                 >
@@ -523,28 +541,51 @@ const Index = () => {
                   <span>Series A round currently open</span>
                 </li>
               </ul>
-              <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); alert('Thank you for your interest! Our team will reach out within 48 hours.'); }}>
+              <form className="space-y-4" onSubmit={(e) => {
+                e.preventDefault();
+                const form = e.target as HTMLFormElement;
+                const name = (form.elements.namedItem('investor-name') as HTMLInputElement)?.value || '';
+                const company = (form.elements.namedItem('investor-company') as HTMLInputElement)?.value || '';
+                const email = (form.elements.namedItem('investor-email') as HTMLInputElement)?.value || '';
+                const interest = (form.elements.namedItem('investor-interest') as HTMLSelectElement)?.value || '';
+                const message = (form.elements.namedItem('investor-message') as HTMLTextAreaElement)?.value || '';
+                
+                const subject = encodeURIComponent('scanAR - Investor Inquiry');
+                const body = encodeURIComponent(
+                  `Investment Inquiry:\n\n` +
+                  `Name: ${name}\n` +
+                  `Company/Fund: ${company}\n` +
+                  `Email: ${email}\n` +
+                  `Investment Interest: ${interest}\n` +
+                  (message ? `Message: ${message}\n` : '')
+                );
+                window.location.href = `mailto:chris@consultc4.com?subject=${subject}&body=${body}`;
+              }}>
                 <div className="grid grid-cols-2 gap-4">
                   <input 
-                    type="text" 
+                    type="text"
+                    name="investor-name"
                     placeholder="Full Name" 
                     className="w-full bg-primary/50 border border-cyan/20 rounded-lg px-4 py-3 text-primary-foreground placeholder:text-primary-foreground/40 focus:border-cyan focus:outline-none transition-colors"
                     required
                   />
                   <input 
-                    type="text" 
+                    type="text"
+                    name="investor-company"
                     placeholder="Company/Fund" 
                     className="w-full bg-primary/50 border border-cyan/20 rounded-lg px-4 py-3 text-primary-foreground placeholder:text-primary-foreground/40 focus:border-cyan focus:outline-none transition-colors"
                     required
                   />
                 </div>
                 <input 
-                  type="email" 
+                  type="email"
+                  name="investor-email"
                   placeholder="Email Address" 
                   className="w-full bg-primary/50 border border-cyan/20 rounded-lg px-4 py-3 text-primary-foreground placeholder:text-primary-foreground/40 focus:border-cyan focus:outline-none transition-colors"
                   required
                 />
-                <select 
+                <select
+                  name="investor-interest"
                   className="w-full bg-primary/50 border border-cyan/20 rounded-lg px-4 py-3 text-primary-foreground/70 focus:border-cyan focus:outline-none transition-colors"
                   defaultValue=""
                 >
@@ -555,7 +596,8 @@ const Index = () => {
                   <option value="5m+">$5M+</option>
                   <option value="strategic">Strategic Partnership</option>
                 </select>
-                <textarea 
+                <textarea
+                  name="investor-message"
                   placeholder="Brief message (optional)" 
                   rows={2}
                   className="w-full bg-primary/50 border border-cyan/20 rounded-lg px-4 py-3 text-primary-foreground placeholder:text-primary-foreground/40 focus:border-cyan focus:outline-none transition-colors resize-none"

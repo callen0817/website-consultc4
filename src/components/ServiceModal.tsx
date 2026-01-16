@@ -18,6 +18,7 @@ const ServiceModal = ({ service, open, onClose, onAddToCart, onBuyNow }: Service
   if (!service) return null;
 
   const isProduct = ['scanar-360', 'scanar', 'scanhub'].includes(service.id);
+  const isScanar = service.id === 'scanar';
 
   const avgRating = service.reviews.length > 0
     ? service.reviews.reduce((acc, review) => acc + review.rating, 0) / service.reviews.length
@@ -135,37 +136,61 @@ const ServiceModal = ({ service, open, onClose, onAddToCart, onBuyNow }: Service
             </div>
 
             <div className="flex gap-3 pt-4">
-              <Button
-                onClick={() => {
-                  if (isProduct) {
-                    onClose();
-                    onAddToCart(service);
-                  } else {
-                    onAddToCart(service);
-                  }
-                }}
-                variant="outline"
-                className="flex-1"
-                size="lg"
-              >
-                <ShoppingCart className="w-4 h-4 mr-2" />
-                Add to Cart
-              </Button>
-              <Button
-                onClick={() => {
-                  if (isProduct) {
-                    onClose();
-                    onBuyNow(service);
-                  } else {
-                    onBuyNow(service);
-                  }
-                }}
-                className="flex-1 bg-accent hover:bg-accent/90 text-accent-foreground"
-                size="lg"
-              >
-                <Zap className="w-4 h-4 mr-2" />
-                Buy Now
-              </Button>
+              {isScanar ? (
+                <>
+                  <Button
+                    variant="outline"
+                    className="flex-1"
+                    size="lg"
+                    disabled
+                  >
+                    <ShoppingCart className="w-4 h-4 mr-2" />
+                    Add to Cart
+                  </Button>
+                  <Button
+                    className="flex-1 bg-accent/50 text-accent-foreground cursor-not-allowed"
+                    size="lg"
+                    disabled
+                  >
+                    <Zap className="w-4 h-4 mr-2" />
+                    Preorder Now
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <Button
+                    onClick={() => {
+                      if (isProduct) {
+                        onClose();
+                        onAddToCart(service);
+                      } else {
+                        onAddToCart(service);
+                      }
+                    }}
+                    variant="outline"
+                    className="flex-1"
+                    size="lg"
+                  >
+                    <ShoppingCart className="w-4 h-4 mr-2" />
+                    Add to Cart
+                  </Button>
+                  <Button
+                    onClick={() => {
+                      if (isProduct) {
+                        onClose();
+                        onBuyNow(service);
+                      } else {
+                        onBuyNow(service);
+                      }
+                    }}
+                    className="flex-1 bg-accent hover:bg-accent/90 text-accent-foreground"
+                    size="lg"
+                  >
+                    <Zap className="w-4 h-4 mr-2" />
+                    Request Service
+                  </Button>
+                </>
+              )}
             </div>
           </div>
         </ScrollArea>
