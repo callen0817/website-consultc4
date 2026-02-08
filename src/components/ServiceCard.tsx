@@ -13,6 +13,7 @@ import {
 
 // Import card images
 import card2dCadDrafting from "@/assets/card-2d-cad-drafting.png";
+import cardAiRobotics from "@/assets/card-ai-robotics.png";
 import cardAutocadTraining from "@/assets/card-autocad-training.png";
 import cardAutodeskConstructionCloud from "@/assets/card-autodesk-construction-cloud.png";
 import cardBim3dModeling from "@/assets/card-bim-3d-modeling.png";
@@ -32,6 +33,7 @@ import cardSolidworksTraining from "@/assets/card-solidworks-training.png";
 // Image mapping
 const imageMap: Record<string, string> = {
   "card-2d-cad-drafting": card2dCadDrafting,
+  "card-ai-robotics": cardAiRobotics,
   "card-autocad-training": cardAutocadTraining,
   "card-autodesk-construction-cloud": cardAutodeskConstructionCloud,
   "card-bim-3d-modeling": cardBim3dModeling,
