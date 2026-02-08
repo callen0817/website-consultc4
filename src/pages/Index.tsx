@@ -41,9 +41,9 @@ const Index = () => {
         <div className="container mx-auto px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="bg-primary-foreground rounded-lg p-1">
-              <img src={logoBlack} alt="scanAR" className="h-8 w-auto" />
+              <img src={logoBlack} alt="C4 Consulting" className="h-8 w-auto" />
             </div>
-            <span className="text-xl font-bold tracking-tight">scanAR</span>
+            <span className="text-xl font-bold tracking-tight">C4 Consulting</span>
           </div>
           <div className="hidden md:flex items-center gap-8">
             <a href="#features" className="text-primary-foreground/70 hover:text-cyan transition-colors text-sm font-medium">Features</a>
@@ -674,12 +674,12 @@ const Index = () => {
           <div className="flex flex-col md:flex-row justify-between items-center gap-6">
             <div className="flex items-center gap-3">
               <div className="bg-primary-foreground rounded-lg p-1">
-                <img src={logoBlack} alt="scanAR" className="h-6 w-auto" />
+                <img src={logoBlack} alt="C4 Consulting" className="h-6 w-auto" />
               </div>
-              <span className="font-bold">scanAR</span>
+              <span className="font-bold">C4 Consulting</span>
             </div>
             <div className="text-primary-foreground/50 text-sm">
-              © 2025 scanAR Technologies. All rights reserved.
+              © 2026 Creative Coordinated Construction Consulting, LLC. All rights reserved.
             </div>
           </div>
         </div>
