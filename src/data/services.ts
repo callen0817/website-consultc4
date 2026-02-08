@@ -5,10 +5,10 @@ export const services: Service[] = [
   {
     id: "scanar",
     category: "Hardware",
-    name: "scanAR",
+    name: "AV scanAR",
     shortDescription: "Professional handheld LiDAR scanning system - Preorder",
-    description: "scanAR is a hard-hat-mounted mapping device that combines a hemispherical LiDAR sensor, global shutter camera, and dual RTK positioning. Capture accurate indoor and outdoor environments while walking the site—ideal for rapid as-built documentation, facility mapping, and construction verification.",
-    startingPrice: 15000,
+    description: "AV scanAR is a hard-hat-mounted mapping device that combines a hemispherical LiDAR sensor, global shutter camera, and dual RTK positioning. Capture accurate indoor and outdoor environments while walking the site—ideal for rapid as-built documentation, facility mapping, and construction verification. C4 Consulting provides complete setup, calibration, and training to ensure you're operational from day one.",
+    startingPrice: 25000,
     image: "card-scanar",
     features: [
       "Handheld mobility",
@@ -16,7 +16,9 @@ export const services: Service[] = [
       "Real-time preview",
       "SLAM technology",
       "Long battery life",
-      "Ruggedized design"
+      "Ruggedized design",
+      "Setup & calibration included",
+      "Professional training included"
     ],
     deliverables: [],
     reviews: [

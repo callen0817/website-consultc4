@@ -209,7 +209,7 @@ const Index = () => {
                     <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-background/20 to-transparent flex items-end p-4">
                       <div>
                         <Badge variant="secondary" className="mb-2">New Technology</Badge>
-                        <h3 className="text-lg font-bold text-foreground">scanAR</h3>
+                        <h3 className="text-lg font-bold text-foreground">AV scanAR</h3>
                         <p className="text-sm text-muted-foreground">Advanced scanning capabilities</p>
                       </div>
                     </div>
@@ -364,7 +364,7 @@ const Index = () => {
             </div>
           </div>
           <div className="border-t border-border mt-8 pt-8 text-center text-sm text-muted-foreground">
-            <p>&copy; {new Date().getFullYear()} Creative Coordinated Construction Consulting, LLC. All rights reserved.</p>
+            <p>&copy; 2026 Creative Coordinated Construction Consulting, LLC. All rights reserved.</p>
           </div>
         </div>
       </footer>
