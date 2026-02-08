@@ -186,92 +186,6 @@ export const services: Service[] = [
   
   // BIM Services
   {
-    id: "bim-coordination",
-    category: "BIM Services",
-    name: "BIM Coordination",
-    shortDescription: "Multi-discipline clash detection and coordination",
-    description: "Streamline project collaboration with expert BIM coordination. We manage model integration, clash detection, design validation, and constructability reviews, ensuring your project progresses smoothly with fewer conflicts, delays, and rework.",
-    startingPrice: 1,
-    image: "card-bim-coordination",
-    features: [
-      "Clash detection",
-      "Multi-discipline coordination",
-      "Navisworks expertise",
-      "Coordination meetings",
-      "Issue tracking"
-    ],
-    deliverables: [
-      "Clash Detection Report",
-      "Coordinated Model",
-      "Issue Log",
-      "Coordination Drawings",
-      "Meeting Minutes",
-      "Resolution Documentation"
-    ],
-    reviews: [
-      {
-        id: "r5",
-        author: "Robert Martinez",
-        rating: 5,
-        comment: "Caught multiple conflicts that would have been costly on site. Excellent coordination throughout.",
-        date: "2024-02-10"
-      }
-    ],
-    formFields: [
-      {
-        id: "project-size",
-        label: "Project Size (sq ft)",
-        type: "text",
-        required: true
-      },
-      {
-        id: "disciplines",
-        label: "Disciplines to Coordinate",
-        type: "checkboxlist",
-        options: ["Arch", "Struct", "M Duct", "M Pipe", "Elec", "LV", "A/V", "Fire", "Security", "Other"],
-        hasOther: true,
-        required: true
-      }
-    ]
-  },
-  {
-    id: "2d-cad",
-    category: "BIM Services",
-    name: "2D CAD Drafting",
-    shortDescription: "Professional 2D drafting and documentation",
-    description: "Our drafting services deliver clear, precise 2D drawings for architectural, engineering, and manufacturing needs. From redlines and as-builts to detailed plans, sections, and elevations, we ensure accuracy, consistency, and professional documentation every time.",
-    startingPrice: 1,
-    image: "card-2d-cad-drafting",
-    features: [
-      "AutoCAD expertise",
-      "Construction documents",
-      "As-built drawings",
-      "Detail drawings",
-      "Fast turnaround"
-    ],
-    deliverables: [
-      "CAD Files (DWG)",
-      "PDF Documents"
-    ],
-    reviews: [
-      {
-        id: "r6",
-        author: "Lisa Anderson",
-        rating: 5,
-        comment: "Clean, accurate drawings. Great communication throughout the process.",
-        date: "2024-03-12"
-      }
-    ],
-    formFields: [
-      {
-        id: "project-size",
-        label: "Project Size (sq ft)",
-        type: "text",
-        required: true
-      }
-    ]
-  },
-  {
     id: "3d-modeling",
     category: "BIM Services",
     name: "BIM (3D Modeling)",
@@ -326,6 +240,92 @@ export const services: Service[] = [
         label: "Disciplines",
         type: "checkboxlist",
         options: ["Arch", "Struct", "M Duct", "M Pipe", "Elec", "LV", "A/V", "Fire", "Security", "Other"],
+        hasOther: true,
+        required: true
+      }
+    ]
+  },
+  {
+    id: "2d-cad",
+    category: "BIM Services",
+    name: "2D CAD Drafting",
+    shortDescription: "Professional 2D drafting and documentation",
+    description: "Our drafting services deliver clear, precise 2D drawings for architectural, engineering, and manufacturing needs. From redlines and as-builts to detailed plans, sections, and elevations, we ensure accuracy, consistency, and professional documentation every time.",
+    startingPrice: 1,
+    image: "card-2d-cad-drafting",
+    features: [
+      "AutoCAD expertise",
+      "Construction documents",
+      "As-built drawings",
+      "Detail drawings",
+      "Fast turnaround"
+    ],
+    deliverables: [
+      "CAD Files (DWG)",
+      "PDF Documents"
+    ],
+    reviews: [
+      {
+        id: "r6",
+        author: "Lisa Anderson",
+        rating: 5,
+        comment: "Clean, accurate drawings. Great communication throughout the process.",
+        date: "2024-03-12"
+      }
+    ],
+    formFields: [
+      {
+        id: "project-size",
+        label: "Project Size (sq ft)",
+        type: "text",
+        required: true
+      }
+    ]
+  },
+  {
+    id: "ai-robotics",
+    category: "BIM Services",
+    name: "AI & Robotics",
+    shortDescription: "Consulting and programming for intelligent systems",
+    description: "Leverage cutting-edge AI and robotics expertise for your next project. We provide consulting and custom programming services in robotics, artificial intelligence, machine vision, SLAM algorithms, mapping systems, autonomy training, sensor fusion, and photogrammetry. Whether you're developing autonomous vehicles, industrial automation, or intelligent spatial systems, our team delivers tailored solutions.",
+    startingPrice: 1,
+    image: "card-ai-robotics",
+    features: [
+      "Robotics programming",
+      "AI/ML development",
+      "Machine vision systems",
+      "SLAM algorithms",
+      "Autonomy training",
+      "Sensor fusion",
+      "Mapping solutions"
+    ],
+    deliverables: [
+      "Technical Consultation",
+      "Custom Software",
+      "System Integration",
+      "Documentation"
+    ],
+    reviews: [
+      {
+        id: "r17",
+        author: "Alex Rivera",
+        rating: 5,
+        comment: "Exceptional expertise in SLAM and sensor fusion. Helped us achieve autonomous navigation goals.",
+        date: "2024-03-15"
+      }
+    ],
+    formFields: [
+      {
+        id: "project-description",
+        label: "Project Description",
+        type: "textarea",
+        required: true
+      },
+      {
+        id: "focus-areas",
+        label: "Focus Areas",
+        type: "checkboxlist",
+        options: ["Robotics", "AI/ML", "Machine Vision", "SLAM", "Mapping", "Autonomy", "Sensor Fusion", "Photogrammetry", "Other"],
         hasOther: true,
         required: true
       }
