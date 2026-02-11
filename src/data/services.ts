@@ -361,25 +361,4 @@ export const services: Service[] = [
       }
     ]
   },
-
-  // Custom
-  {
-    id: "custom-services",
-    category: "Custom",
-    name: "Custom Services",
-    shortDescription: "Describe your unique project needs",
-    description: "Have a unique challenge? We design custom solutions that combine scanning, modeling, BIM, automation, and software workflows to fit your specific needs. From bespoke data processing to specialized hardware integrations, we deliver solutions built just for you.",
-    startingPrice: 0,
-    image: "card-custom-services",
-    features: [
-      "Flexible solutions",
-      "Custom pricing",
-      "Tailored approach",
-      "Expert consultation",
-      "Any scale project"
-    ],
-    deliverables: [],
-    reviews: [],
-    formFields: []
-  }
 ];
