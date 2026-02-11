@@ -206,7 +206,7 @@ const Index = () => {
             <CarouselContent className="-ml-0">
               <CarouselItem className="basis-full pl-0">
                 <div className="">
-                  <div className="relative overflow-hidden bg-card border-r border-border h-[600px] group cursor-pointer" onClick={() => {
+                    <div className="relative overflow-hidden bg-card border-r border-border h-[250px] group cursor-pointer" onClick={() => {
                     const service = services.find(s => s.id === "scanar");
                     if (service) handleServiceClick(service);
                   }}>
@@ -227,7 +227,7 @@ const Index = () => {
               </CarouselItem>
               <CarouselItem className="basis-full pl-0">
                 <div className="">
-                  <div className="relative overflow-hidden bg-card border-r border-border h-[600px] group cursor-pointer" onClick={() => {
+                    <div className="relative overflow-hidden bg-card border-r border-border h-[250px] group cursor-pointer" onClick={() => {
                     const service = services.find(s => s.id === "drone-services");
                     if (service) handleServiceClick(service);
                   }}>
@@ -247,7 +247,7 @@ const Index = () => {
               </CarouselItem>
               <CarouselItem className="basis-full pl-0">
                 <div className="">
-                  <div className="relative overflow-hidden bg-card border-r border-border h-[600px] group cursor-pointer" onClick={() => {
+                    <div className="relative overflow-hidden bg-card border-r border-border h-[250px] group cursor-pointer" onClick={() => {
                     const service = services.find(s => s.id === "lidar-scanning");
                     if (service) handleServiceClick(service);
                   }}>
@@ -267,7 +267,7 @@ const Index = () => {
               </CarouselItem>
               <CarouselItem className="basis-full pl-0">
                 <div className="">
-                  <div className="relative overflow-hidden bg-card border-r border-border h-[600px] group cursor-pointer" onClick={() => {
+                  <div className="relative overflow-hidden bg-card border-r border-border h-[250px] group cursor-pointer" onClick={() => {
                     const service = services.find(s => s.id === "3d-modeling");
                     if (service) handleServiceClick(service);
                   }}>
@@ -292,7 +292,7 @@ const Index = () => {
       </section>
 
       {/* Services Section */}
-      <section id="services" className="py-16">
+      <section id="services" className="py-4">
         <div className="container mx-auto px-4">
           {/* Service Name List */}
           <div className="flex flex-wrap justify-center gap-1 mb-8 border-b border-border">
