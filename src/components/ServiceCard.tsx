@@ -138,14 +138,14 @@ const ServiceCard = ({ service, onClick }: ServiceCardProps) => {
         </Badge>
       </div>
       
-      <div className="p-6 space-y-3">
+      <div className="p-6 space-y-3 text-center">
         <div>
           <h3 className="text-xl font-semibold text-foreground mb-2">
             {service.name}
           </h3>
           
           {service.reviews.length > 0 && (
-            <div className="flex items-center gap-1 mb-3">
+            <div className="flex items-center justify-center gap-1 mb-3">
               <Star className="w-4 h-4 fill-secondary text-secondary" />
               <span className="text-sm font-medium text-foreground">
                 {avgRating.toFixed(1)}
@@ -158,7 +158,7 @@ const ServiceCard = ({ service, onClick }: ServiceCardProps) => {
           </p>
         </div>
 
-        <div className="pt-4 flex items-end justify-between">
+        <div className="pt-4 flex flex-col items-center gap-3">
           <div>
             <p className="text-xs text-muted-foreground mb-1">{isPreorder ? "PREORDER PRICE" : "STARTING AT"}</p>
             <p className="text-2xl font-bold text-foreground">
