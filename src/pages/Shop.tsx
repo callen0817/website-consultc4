@@ -305,15 +305,25 @@ const Index = () => {
             ))}
           </div>
 
-          {/* Services Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredServices.map((service) => (
-              <ServiceCard
-                key={service.id}
-                service={service}
-                onClick={() => handleServiceClick(service)}
-              />
-            ))}
+          {/* Services Carousel */}
+          <div className="max-w-lg mx-auto">
+            <Carousel
+              opts={{ align: "center", loop: true }}
+              className="w-full"
+            >
+              <CarouselContent>
+                {filteredServices.map((service) => (
+                  <CarouselItem key={service.id} className="basis-full">
+                    <ServiceCard
+                      service={service}
+                      onClick={() => handleServiceClick(service)}
+                    />
+                  </CarouselItem>
+                ))}
+              </CarouselContent>
+              <CarouselPrevious className="-left-12" />
+              <CarouselNext className="-right-12" />
+            </Carousel>
           </div>
         </div>
       </section>
