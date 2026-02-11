@@ -140,10 +140,6 @@ const ServiceCard = ({ service, onClick }: ServiceCardProps) => {
       
       <div className="p-6 space-y-3 text-center">
         <div>
-          <h3 className="text-xl font-semibold text-foreground mb-2">
-            {service.name}
-          </h3>
-          
           {service.reviews.length > 0 && (
             <div className="flex items-center justify-center gap-1 mb-3">
               <Star className="w-4 h-4 fill-secondary text-secondary" />

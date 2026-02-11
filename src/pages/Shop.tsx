@@ -21,6 +21,7 @@ import {
   CarouselItem,
   CarouselNext,
   CarouselPrevious,
+  type CarouselApi,
 } from "@/components/ui/carousel";
 import Autoplay from "embla-carousel-autoplay";
 
@@ -31,7 +32,8 @@ const Index = () => {
   const [showBookingModal, setShowBookingModal] = useState(false);
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
-  
+  const [carouselApi, setCarouselApi] = useState<CarouselApi>();
+  const [activeSlide, setActiveSlide] = useState(0);
   const autoplayPlugin = useRef(
     Autoplay({ delay: 4000, stopOnInteraction: false })
   );
@@ -49,11 +51,18 @@ const Index = () => {
     }
   }, [location.state]);
 
-  const categories = ["All", "Hardware", "Reality Capture", "BIM Services", "Custom"];
+  // Sync activeSlide with carousel
+  useEffect(() => {
+    if (!carouselApi) return;
+    const onSelect = () => setActiveSlide(carouselApi.selectedScrollSnap());
+    carouselApi.on("select", onSelect);
+    onSelect();
+    return () => { carouselApi.off("select", onSelect); };
+  }, [carouselApi]);
 
-  const filteredServices = selectedCategory === "All" 
-    ? services 
-    : services.filter(s => s.category === selectedCategory);
+  const handleServiceNameClick = (index: number) => {
+    carouselApi?.scrollTo(index);
+  };
 
   const handleServiceClick = (service: Service) => {
     setSelectedService(service);
@@ -285,20 +294,20 @@ const Index = () => {
       {/* Services Section */}
       <section id="services" className="py-16">
         <div className="container mx-auto px-4">
-          {/* Category Filter */}
-          <div className="flex flex-wrap gap-1 mb-8 border-b border-border">
-            {categories.map((category) => (
+          {/* Service Name List */}
+          <div className="flex flex-wrap justify-center gap-1 mb-8 border-b border-border">
+            {services.map((service, index) => (
               <button
-                key={category}
-                onClick={() => setSelectedCategory(category)}
+                key={service.id}
+                onClick={() => handleServiceNameClick(index)}
                 className={`px-4 py-3 text-sm font-medium transition-colors relative ${
-                  selectedCategory === category 
+                  activeSlide === index
                     ? "text-foreground" 
                     : "text-muted-foreground hover:text-foreground"
                 }`}
               >
-                {category.toUpperCase()}
-                {selectedCategory === category && (
+                {service.name.toUpperCase()}
+                {activeSlide === index && (
                   <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-foreground" />
                 )}
               </button>
@@ -309,10 +318,11 @@ const Index = () => {
           <div className="max-w-lg mx-auto">
             <Carousel
               opts={{ align: "center", loop: true }}
+              setApi={setCarouselApi}
               className="w-full"
             >
               <CarouselContent>
-                {filteredServices.map((service) => (
+                {services.map((service) => (
                   <CarouselItem key={service.id} className="basis-full">
                     <ServiceCard
                       service={service}
