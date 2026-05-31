@@ -58,6 +58,7 @@ const Cart = ({ items, onRemoveItem, onUpdateQuantity, onCheckout }: CartProps) 
                       <button
                         onClick={() => onRemoveItem(item.service.id)}
                         className="text-muted-foreground hover:text-destructive transition-colors"
+                        aria-label={`Remove ${item.service.name} from cart`}
                       >
                         <X className="w-4 h-4" />
                       </button>
@@ -87,15 +88,17 @@ const Cart = ({ items, onRemoveItem, onUpdateQuantity, onCheckout }: CartProps) 
                           variant="outline"
                           onClick={() => onUpdateQuantity(item.service.id, Math.max(1, item.quantity - 1))}
                           className="h-8 w-8 p-0"
+                          aria-label={`Decrease quantity of ${item.service.name}`}
                         >
                           <Minus className="w-3 h-3" />
                         </Button>
-                        <span className="w-8 text-center font-medium">{item.quantity}</span>
+                        <span className="w-8 text-center font-medium" aria-label={`Quantity: ${item.quantity}`}>{item.quantity}</span>
                         <Button
                           size="sm"
                           variant="outline"
                           onClick={() => onUpdateQuantity(item.service.id, item.quantity + 1)}
                           className="h-8 w-8 p-0"
+                          aria-label={`Increase quantity of ${item.service.name}`}
                         >
                           <Plus className="w-3 h-3" />
                         </Button>

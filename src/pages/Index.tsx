@@ -153,6 +153,7 @@ const Index = () => {
         {/* Scroll Indicator */}
         <button 
           onClick={scrollToFeatures}
+          aria-label="Scroll to features"
           className="absolute bottom-8 left-1/2 -translate-x-1/2 text-primary-foreground/50 hover:text-cyan transition-colors animate-bounce"
         >
           <ChevronDown className="w-8 h-8" />

@@ -1,0 +1,8 @@
+# C4 Consulting
+
+> Construction-based AECO consultancy and reality capture collective. Provides LiDAR scanning, photogrammetry, drone services, BIM coordination, software training, and the scanAR hardware product.
+
+## Pages
+
+- [Home](/): Overview of C4 Consulting, the scanAR product, and the company's reality capture and BIM services.
+- [Shop](/shop): Browse and request services and hardware including LiDAR scanning, drone services, BIM (3D modeling), AI & Robotics, and the AV scanAR.
