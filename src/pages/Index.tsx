@@ -37,6 +37,14 @@ const Index = () => {
 
   return (
     <div className="min-h-screen bg-gradient-hero text-primary-foreground overflow-x-hidden">
+      <Helmet>
+        <title>AV scanAR — Reality Capture Hardware | C4 Consulting</title>
+        <meta name="description" content="The AV scanAR pairs LiDAR, photogrammetry, and dual RTK in a single wearable rig for fast, accurate reality capture on construction sites." />
+        <link rel="canonical" href="https://scanar.lovable.app/" />
+        <meta property="og:title" content="AV scanAR — Reality Capture Hardware | C4 Consulting" />
+        <meta property="og:description" content="LiDAR, photogrammetry, and dual RTK in one wearable rig for construction-grade reality capture." />
+        <meta property="og:url" content="https://scanar.lovable.app/" />
+      </Helmet>
       {/* Navigation */}
       <nav className="fixed top-0 left-0 right-0 z-50 bg-primary/80 backdrop-blur-xl border-b border-cyan/10">
         <div className="container mx-auto px-6 py-4 flex items-center justify-between">
