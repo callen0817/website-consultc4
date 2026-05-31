@@ -1,8 +1,42 @@
 # C4 Consulting
 
-> Construction-based AECO consultancy and reality capture collective. Provides LiDAR scanning, photogrammetry, drone services, BIM coordination, software training, and the scanAR hardware product.
+> NMSDC-certified reality capture and BIM consultancy. We provide LiDAR scanning, Matterport, photogrammetry, drone services, and 3D modeling for government, data center, industrial, and high-end residential clients across the DMV, NYC, LA, Dallas–Fort Worth, Miami & South Florida, Fort Myers, Cape Coral, Orlando, Portland, Las Vegas, and the Caribbean.
+
+## Services
+
+- LiDAR Scanning — high-accuracy point cloud capture for construction, industrial, and data center environments.
+- Reality Capture — Matterport, photogrammetry, and drone-based capture for as-builts and documentation.
+- BIM (3D Modeling) — scan-to-BIM, construction drawings, and coordination deliverables.
+- AV scanAR — wearable reality capture hardware (LiDAR + photogrammetry + dual RTK).
+- AI & Robotics — SLAM, machine vision, sensor fusion, and autonomy consulting.
+
+## Markets served
+
+- DMV: Washington DC, Maryland, Virginia (including government clients)
+- New York City
+- Los Angeles
+- Las Vegas
+- Portland
+- Chicago
+- Dallas–Fort Worth
+- Houston, New Orleans
+- Miami and South Florida
+- Fort Myers and Cape Coral
+- Orlando
+- Caribbean
+
+## Sectors
+
+- Government and federal projects
+- Data centers
+- Industrial facilities
+- High-end residential
 
 ## Pages
 
-- [Home](/): Overview of C4 Consulting, the scanAR product, and the company's reality capture and BIM services.
-- [Shop](/shop): Browse and request services and hardware including LiDAR scanning, drone services, BIM (3D modeling), AI & Robotics, and the AV scanAR.
+- [Home](/): AV scanAR overview and reality capture capabilities.
+- [Shop](/shop): Book LiDAR scanning, Matterport, drone, BIM, and AV scanAR.
+
+## Credentials
+
+- NMSDC-certified Minority Business Enterprise.

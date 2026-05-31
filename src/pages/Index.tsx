@@ -38,12 +38,27 @@ const Index = () => {
   return (
     <div className="min-h-screen bg-gradient-hero text-primary-foreground overflow-x-hidden">
       <Helmet>
-        <title>AV scanAR — Reality Capture Hardware | C4 Consulting</title>
-        <meta name="description" content="The AV scanAR pairs LiDAR, photogrammetry, and dual RTK in a single wearable rig for fast, accurate reality capture on construction sites." />
+        <title>AV scanAR — LiDAR, Matterport & Reality Capture Hardware</title>
+        <meta name="description" content="The AV scanAR combines LiDAR, photogrammetry, Matterport-grade capture, and dual RTK in one wearable rig. Built for data centers, industrial, government, and high-end residential reality capture across the DMV, NYC, LA, Dallas–Fort Worth, Miami, Orlando, and the Caribbean." />
         <link rel="canonical" href="https://scanar.lovable.app/" />
-        <meta property="og:title" content="AV scanAR — Reality Capture Hardware | C4 Consulting" />
-        <meta property="og:description" content="LiDAR, photogrammetry, and dual RTK in one wearable rig for construction-grade reality capture." />
+        <meta property="og:title" content="AV scanAR — LiDAR, Matterport & Reality Capture Hardware" />
+        <meta property="og:description" content="LiDAR, photogrammetry, Matterport-grade capture, and dual RTK in one wearable rig. NMSDC-certified, serving government, data center, industrial, and high-end residential clients." />
         <meta property="og:url" content="https://scanar.lovable.app/" />
+        <script type="application/ld+json">{`{
+          "@context": "https://schema.org",
+          "@type": "Product",
+          "name": "AV scanAR",
+          "brand": { "@type": "Brand", "name": "C4 Consulting" },
+          "description": "Wearable reality capture rig combining LiDAR, photogrammetry, and dual RTK antennas for construction-grade scanning. An alternative to traditional Matterport workflows for data center, industrial, government, and high-end residential projects.",
+          "category": "Reality Capture Hardware",
+          "offers": {
+            "@type": "Offer",
+            "price": "25000",
+            "priceCurrency": "USD",
+            "availability": "https://schema.org/PreOrder",
+            "url": "https://scanar.lovable.app/shop"
+          }
+        }`}</script>
       </Helmet>
       {/* Navigation */}
       <nav className="fixed top-0 left-0 right-0 z-50 bg-primary/80 backdrop-blur-xl border-b border-cyan/10">

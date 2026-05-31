@@ -166,14 +166,14 @@ const Index = () => {
   return (
     <div className="min-h-screen bg-background">
       <Helmet>
-        <title>Shop Reality Capture Services & Hardware | C4 Consulting</title>
-        <meta name="description" content="Browse and request LiDAR scanning, drone services, BIM (3D modeling), AI & robotics, and the AV scanAR hardware from C4 Consulting." />
+        <title>LiDAR Scanning, Matterport & BIM Services | C4 Consulting Shop</title>
+        <meta name="description" content="Book LiDAR scanning, Matterport, drone reality capture, photogrammetry, BIM (3D modeling), and the AV scanAR. NMSDC-certified, serving government, data centers, industrial, and high-end residential across the DMV, NYC, LA, Dallas–Fort Worth, Miami &amp; South Florida, Fort Myers, Cape Coral, Orlando, Portland, Las Vegas, and the Caribbean." />
         <link rel="canonical" href="https://scanar.lovable.app/shop" />
-        <meta property="og:title" content="Shop Reality Capture Services & Hardware | C4 Consulting" />
-        <meta property="og:description" content="Browse and request LiDAR scanning, drone services, BIM, AI & robotics, and the AV scanAR." />
+        <meta property="og:title" content="LiDAR Scanning, Matterport & BIM Services | C4 Consulting Shop" />
+        <meta property="og:description" content="Book reality capture and BIM services from an NMSDC-certified firm — LiDAR, Matterport, drone, and the AV scanAR for government, data center, industrial, and high-end residential projects." />
         <meta property="og:url" content="https://scanar.lovable.app/shop" />
       </Helmet>
-      <h1 className="sr-only">Reality Capture Services and Hardware Shop</h1>
+      <h1 className="sr-only">LiDAR Scanning, Matterport, Reality Capture & BIM Services Shop</h1>
       {/* Header */}
       <header className="sticky top-0 z-50 bg-background text-foreground border-b border-border">
         <div className="container mx-auto px-4 h-16 flex items-center justify-between gap-4">
