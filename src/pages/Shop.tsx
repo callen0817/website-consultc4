@@ -306,8 +306,9 @@ const Index = () => {
       </section>
 
       {/* Services Section */}
-      <section id="services" className="py-4">
+      <section id="services" className="py-4" aria-labelledby="services-heading">
         <div className="container mx-auto px-4">
+          <h2 id="services-heading" className="sr-only">Services</h2>
           {/* Service Name List */}
           <div className="flex flex-wrap justify-center gap-1 mb-8 border-b border-border">
             {services.map((service, index) => (
