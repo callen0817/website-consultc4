@@ -165,6 +165,15 @@ const Index = () => {
 
   return (
     <div className="min-h-screen bg-background">
+      <Helmet>
+        <title>Shop Reality Capture Services & Hardware | C4 Consulting</title>
+        <meta name="description" content="Browse and request LiDAR scanning, drone services, BIM (3D modeling), AI & robotics, and the AV scanAR hardware from C4 Consulting." />
+        <link rel="canonical" href="https://scanar.lovable.app/shop" />
+        <meta property="og:title" content="Shop Reality Capture Services & Hardware | C4 Consulting" />
+        <meta property="og:description" content="Browse and request LiDAR scanning, drone services, BIM, AI & robotics, and the AV scanAR." />
+        <meta property="og:url" content="https://scanar.lovable.app/shop" />
+      </Helmet>
+      <h1 className="sr-only">Reality Capture Services and Hardware Shop</h1>
       {/* Header */}
       <header className="sticky top-0 z-50 bg-background text-foreground border-b border-border">
         <div className="container mx-auto px-4 h-16 flex items-center justify-between gap-4">
@@ -198,7 +207,8 @@ const Index = () => {
       </header>
 
       {/* Showcase Carousel */}
-      <section className="bg-muted/30 border-b border-border">
+      <section className="bg-muted/30 border-b border-border" aria-labelledby="showcase-heading">
+        <h2 id="showcase-heading" className="sr-only">Featured services</h2>
         <Carousel
             opts={{
               align: "center",
