@@ -385,7 +385,10 @@ const Index = () => {
                 <p>Email: <a href="mailto:chris@consultc4.com" className="hover:text-foreground">chris@consultc4.com</a></p>
                 <p>Phone: <a href="tel:+13012545556" className="hover:text-foreground">+1 301 254 5556</a></p>
                 <p className="text-xs pt-2">
-                  New York | Los Angeles | Las Vegas | Portland | Chicago | Miami | DC | New Orleans | Houston
+                  DMV (DC, Maryland, Virginia) | NYC | Los Angeles | Las Vegas | Portland | Chicago | Dallas–Fort Worth | Houston | New Orleans | Miami &amp; South Florida | Fort Myers | Cape Coral | Orlando | Caribbean
+                </p>
+                <p className="text-xs pt-2 text-muted-foreground/80">
+                  NMSDC-certified minority business serving government, data center, industrial, and high-end residential clients.
                 </p>
                 <div className="flex gap-3 mt-4">
                   <a href="https://www.instagram.com/consultc4/" target="_blank" rel="noopener noreferrer" className="hover:text-foreground transition-colors" aria-label="Instagram">
