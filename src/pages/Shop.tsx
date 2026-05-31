@@ -174,9 +174,12 @@ const Index = () => {
           
           <div className="flex-1 max-w-xl">
             <div className="relative">
+              <label htmlFor="shop-search" className="sr-only">Search services</label>
               <input 
+                id="shop-search"
                 type="text" 
                 placeholder="Search services..." 
+                aria-label="Search services"
                 className="w-full px-4 py-2 rounded-full bg-muted text-foreground placeholder:text-muted-foreground border border-border focus:outline-none focus:border-primary"
               />
             </div>
