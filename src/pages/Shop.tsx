@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { useLocation } from "react-router-dom";
+import { Helmet } from "react-helmet-async";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import ServiceCard from "@/components/ServiceCard";
@@ -164,6 +165,15 @@ const Index = () => {
 
   return (
     <div className="min-h-screen bg-background">
+      <Helmet>
+        <title>Shop Reality Capture Services & Hardware | C4 Consulting</title>
+        <meta name="description" content="Browse and request LiDAR scanning, drone services, BIM (3D modeling), AI & robotics, and the AV scanAR hardware from C4 Consulting." />
+        <link rel="canonical" href="https://scanar.lovable.app/shop" />
+        <meta property="og:title" content="Shop Reality Capture Services & Hardware | C4 Consulting" />
+        <meta property="og:description" content="Browse and request LiDAR scanning, drone services, BIM, AI & robotics, and the AV scanAR." />
+        <meta property="og:url" content="https://scanar.lovable.app/shop" />
+      </Helmet>
+      <h1 className="sr-only">Reality Capture Services and Hardware Shop</h1>
       {/* Header */}
       <header className="sticky top-0 z-50 bg-background text-foreground border-b border-border">
         <div className="container mx-auto px-4 h-16 flex items-center justify-between gap-4">
@@ -174,9 +184,12 @@ const Index = () => {
           
           <div className="flex-1 max-w-xl">
             <div className="relative">
+              <label htmlFor="shop-search" className="sr-only">Search services</label>
               <input 
+                id="shop-search"
                 type="text" 
                 placeholder="Search services..." 
+                aria-label="Search services"
                 className="w-full px-4 py-2 rounded-full bg-muted text-foreground placeholder:text-muted-foreground border border-border focus:outline-none focus:border-primary"
               />
             </div>
@@ -194,7 +207,8 @@ const Index = () => {
       </header>
 
       {/* Showcase Carousel */}
-      <section className="bg-muted/30 border-b border-border">
+      <section className="bg-muted/30 border-b border-border" aria-labelledby="showcase-heading">
+        <h2 id="showcase-heading" className="sr-only">Featured services</h2>
         <Carousel
             opts={{
               align: "center",
@@ -292,8 +306,9 @@ const Index = () => {
       </section>
 
       {/* Services Section */}
-      <section id="services" className="py-4">
+      <section id="services" className="py-4" aria-labelledby="services-heading">
         <div className="container mx-auto px-4">
+          <h2 id="services-heading" className="sr-only">Services</h2>
           {/* Service Name List */}
           <div className="flex flex-wrap justify-center gap-1 mb-8 border-b border-border">
             {services.map((service, index) => (
