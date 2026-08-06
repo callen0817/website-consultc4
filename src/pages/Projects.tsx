@@ -41,6 +41,7 @@ const caseStudies = [
     outcome:
       "A single documentation standard and navigable spatial record per property, used for capital planning and renovation scoping.",
     image: cardPhotogrammetry,
+    contain: true,
     alt: "Photogrammetric model of a hospitality interior",
   },
   {
@@ -52,6 +53,7 @@ const caseStudies = [
     outcome:
       "Complete capture within the approved access window and a deliverable package meeting agency documentation requirements.",
     image: cardConstructionDrawings,
+    contain: true,
     alt: "Construction documentation drawing set",
   },
   {
@@ -74,6 +76,7 @@ const caseStudies = [
     outcome:
       "A non-contact measured record and drawing set supporting preservation review and long-term archival documentation.",
     image: cardCad,
+    contain: true,
     alt: "Measured 2D drafting of a historic structure",
   },
 ];
@@ -121,7 +124,9 @@ const Projects = () => {
               <img
                 src={c.image}
                 alt={c.alt}
-                className="w-full aspect-[4/3] object-cover bg-muted"
+                className={`w-full aspect-[4/3] bg-muted ${
+                  c.contain ? "object-contain p-10" : "object-cover"
+                }`}
                 loading="lazy"
               />
             </div>
