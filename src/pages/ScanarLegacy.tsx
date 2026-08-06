@@ -28,7 +28,7 @@ import logoBlack from "@/assets/logo-black.png";
 import ParticleField from "@/components/ParticleField";
 import React from "react";
 
-const Index = () => {
+const ScanarLegacy = () => {
   const [showVideo, setShowVideo] = React.useState(false);
 
   const scrollToFeatures = () => {
@@ -721,4 +721,4 @@ const Index = () => {
   );
 };
 
-export default Index;
+export default ScanarLegacy;
