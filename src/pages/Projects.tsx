@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { ArrowRight } from "lucide-react";
 import SiteLayout from "@/components/SiteLayout";
-import showcaseLidar from "@/assets/showcase-lidar.jpg";
+import heroPointcloud from "@/assets/hero-pointcloud.jpg";
 import showcaseBim from "@/assets/showcase-bim.jpg";
 import showcaseDrone from "@/assets/showcase-drone.jpg";
 import cardConstructionDrawings from "@/assets/card-construction-drawings.png";
@@ -18,7 +18,7 @@ const caseStudies = [
     technology: "Terrestrial LiDAR scanning, scan-to-BIM, Revit documentation",
     outcome:
       "A measured model accurate to the millwork, with plans, sections, and elevations the architect used directly for permit and fabrication.",
-    image: showcaseLidar,
+    image: heroPointcloud,
     alt: "Point cloud scan data of a residential interior",
   },
   {

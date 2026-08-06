@@ -6,7 +6,7 @@ import cardLidar from "@/assets/card-lidar-scanning.png";
 import cardBim from "@/assets/card-bim-3d-modeling.png";
 import cardCoordination from "@/assets/card-bim-coordination.png";
 import cardAcc from "@/assets/card-autodesk-construction-cloud.png";
-import showcaseLidar from "@/assets/showcase-lidar.jpg";
+import heroPointcloud from "@/assets/hero-pointcloud.jpg";
 
 const categories = [
   {
@@ -153,7 +153,7 @@ const Services = () => {
           </div>
           <div className="lg:col-span-5">
             <img
-              src={showcaseLidar}
+              src={heroPointcloud}
               alt="Point cloud data of a scanned building interior"
               className="w-full aspect-[16/10] object-cover"
               loading="lazy"
@@ -197,7 +197,7 @@ const Services = () => {
                 <img
                   src={c.image}
                   alt={`${c.title} — ${c.caption}`}
-                  className="w-full aspect-[4/3] object-cover bg-muted"
+                  className="w-full aspect-[4/3] object-contain bg-muted p-10"
                   loading="lazy"
                 />
                 <figcaption className="text-xs text-muted-foreground">

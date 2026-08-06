@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { ArrowRight } from "lucide-react";
 import SiteLayout from "@/components/SiteLayout";
-import showcaseLidar from "@/assets/showcase-lidar.jpg";
+import heroPointcloud from "@/assets/hero-pointcloud.jpg";
 import showcaseBim from "@/assets/showcase-bim.jpg";
 import showcaseDrone from "@/assets/showcase-drone.jpg";
 
@@ -75,8 +75,10 @@ const Index = () => {
           <div className="lg:col-span-5">
             <figure className="space-y-3">
               <img
-                src={showcaseLidar}
-                alt="Registered LiDAR point cloud of an existing building interior"
+                src={heroPointcloud}
+                alt="Registered LiDAR point cloud of a historic building interior"
+                width={1024}
+                height={1280}
                 className="w-full aspect-[4/5] object-cover"
                 loading="eager"
               />
