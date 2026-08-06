@@ -5,9 +5,8 @@ import SiteLayout from "@/components/SiteLayout";
 import heroPointcloud from "@/assets/hero-pointcloud.jpg";
 import showcaseBim from "@/assets/showcase-bim.jpg";
 import showcaseDrone from "@/assets/showcase-drone.jpg";
-import cardConstructionDrawings from "@/assets/card-construction-drawings.png";
-import cardPhotogrammetry from "@/assets/card-photogrammetry.png";
-import cardCad from "@/assets/card-2d-cad-drafting.png";
+import serviceDocumentation from "@/assets/service-documentation.jpg";
+import serviceBimModel from "@/assets/service-bim-model.jpg";
 
 const caseStudies = [
   {
@@ -40,8 +39,7 @@ const caseStudies = [
     technology: "Reality capture standards, photogrammetry, digital twin delivery",
     outcome:
       "A single documentation standard and navigable spatial record per property, used for capital planning and renovation scoping.",
-    image: cardPhotogrammetry,
-    contain: true,
+    image: serviceBimModel,
     alt: "Photogrammetric model of a hospitality interior",
   },
   {
@@ -52,8 +50,7 @@ const caseStudies = [
     technology: "Controlled LiDAR capture, survey control, digital delivery package",
     outcome:
       "Complete capture within the approved access window and a deliverable package meeting agency documentation requirements.",
-    image: cardConstructionDrawings,
-    contain: true,
+    image: serviceDocumentation,
     alt: "Construction documentation drawing set",
   },
   {
@@ -75,8 +72,7 @@ const caseStudies = [
     technology: "LiDAR scanning, photogrammetry, measured 2D documentation",
     outcome:
       "A non-contact measured record and drawing set supporting preservation review and long-term archival documentation.",
-    image: cardCad,
-    contain: true,
+    image: serviceDocumentation,
     alt: "Measured 2D drafting of a historic structure",
   },
 ];
@@ -124,9 +120,7 @@ const Projects = () => {
               <img
                 src={c.image}
                 alt={c.alt}
-                className={`w-full aspect-[4/3] bg-muted ${
-                  c.contain ? "object-contain p-10" : "object-cover"
-                }`}
+                className="w-full aspect-[4/3] bg-muted object-cover"
                 loading="lazy"
               />
             </div>

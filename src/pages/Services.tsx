@@ -2,10 +2,10 @@ import { Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { ArrowRight } from "lucide-react";
 import SiteLayout from "@/components/SiteLayout";
-import cardLidar from "@/assets/card-lidar-scanning.png";
-import cardBim from "@/assets/card-bim-3d-modeling.png";
-import cardCoordination from "@/assets/card-bim-coordination.png";
-import cardAcc from "@/assets/card-autodesk-construction-cloud.png";
+import serviceBimModel from "@/assets/service-bim-model.jpg";
+import serviceDocumentation from "@/assets/service-documentation.jpg";
+import showcaseBim from "@/assets/showcase-bim.jpg";
+import showcaseDrone from "@/assets/showcase-drone.jpg";
 import heroPointcloud from "@/assets/hero-pointcloud.jpg";
 
 const categories = [
@@ -33,7 +33,7 @@ const categories = [
         copy: "Point clouds converted to disciplined, tolerance-defined models with clear LOD.",
       },
     ],
-    image: cardLidar,
+    image: heroPointcloud,
     caption: "Terrestrial LiDAR capture",
   },
   {
@@ -60,7 +60,7 @@ const categories = [
         copy: "Field layout, verification, and model-to-site processes the trades will actually use.",
       },
     ],
-    image: cardBim,
+    image: serviceBimModel,
     caption: "Federated coordination model",
   },
   {
@@ -87,7 +87,7 @@ const categories = [
         copy: "Documented standards and governance so improvements survive staff turnover.",
       },
     ],
-    image: cardAcc,
+    image: showcaseBim,
     caption: "Common data environment implementation",
   },
   {
@@ -114,7 +114,7 @@ const categories = [
         copy: "Recapture and update cycles that keep the record trustworthy over time.",
       },
     ],
-    image: cardCoordination,
+    image: serviceDocumentation,
     caption: "Asset information model",
   },
 ];
@@ -153,8 +153,8 @@ const Services = () => {
           </div>
           <div className="lg:col-span-5">
             <img
-              src={heroPointcloud}
-              alt="Point cloud data of a scanned building interior"
+              src={showcaseDrone}
+              alt="Aerial documentation of an active construction site"
               className="w-full aspect-[16/10] object-cover"
               loading="lazy"
             />
@@ -197,7 +197,7 @@ const Services = () => {
                 <img
                   src={c.image}
                   alt={`${c.title} — ${c.caption}`}
-                  className="w-full aspect-[4/3] object-contain bg-muted p-10"
+                  className="w-full aspect-[4/3] object-cover bg-muted"
                   loading="lazy"
                 />
                 <figcaption className="text-xs text-muted-foreground">
