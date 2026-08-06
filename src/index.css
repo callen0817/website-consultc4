@@ -1,58 +1,65 @@
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Work+Sans:wght@300;400;500;600&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
-All colors MUST be HSL.
-*/
+/* C4 Consulting design system — white ground, black type, warm gold accent.
+All colors MUST be HSL. */
 
 @layer base {
   :root {
     --background: 0 0% 100%;
-    --foreground: 0 0% 10%;
+    --foreground: 0 0% 7%;
 
     --card: 0 0% 100%;
-    --card-foreground: 0 0% 10%;
+    --card-foreground: 0 0% 7%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 10%;
+    --popover-foreground: 0 0% 7%;
 
-    --primary: 0 0% 8%;
-    --primary-foreground: 0 0% 98%;
+    --primary: 0 0% 7%;
+    --primary-foreground: 0 0% 99%;
 
-    --secondary: 35 40% 88%;
-    --secondary-foreground: 0 0% 10%;
+    --secondary: 38 22% 95%;
+    --secondary-foreground: 0 0% 12%;
 
-    --muted: 0 0% 96%;
-    --muted-foreground: 0 0% 45%;
+    --muted: 36 14% 96%;
+    --muted-foreground: 0 0% 40%;
 
-    --accent: 45 100% 90%;
-    --accent-foreground: 0 0% 10%;
+    --accent: 38 44% 48%;
+    --accent-foreground: 0 0% 100%;
 
-    --destructive: 0 84.2% 60.2%;
+    --destructive: 0 65% 45%;
     --destructive-foreground: 0 0% 98%;
 
-    --border: 0 0% 90%;
-    --input: 0 0% 90%;
-    --ring: 187 100% 42%;
+    --border: 30 8% 88%;
+    --input: 30 8% 88%;
+    --ring: 38 44% 48%;
 
-    --radius: 0.5rem;
+    --radius: 0.25rem;
 
-    /* Brand colors for scanAR */
+    /* Brand */
+    --gold: 38 44% 48%;
+    --gold-light: 38 52% 66%;
+    --gold-pale: 38 40% 94%;
+    --ink: 0 0% 7%;
+    --ink-soft: 0 0% 28%;
+
     --cyan: 187 100% 42%;
     --cyan-glow: 187 100% 60%;
     --cyan-dark: 187 80% 35%;
-    
-    --gradient-primary: linear-gradient(135deg, hsl(187 100% 42% / 0.9), hsl(187 80% 35% / 0.85));
-    --gradient-accent: linear-gradient(135deg, hsl(187 100% 42%), hsl(187 80% 50%));
+
+    --gradient-primary: linear-gradient(135deg, hsl(38 44% 48%), hsl(38 52% 62%));
+    --gradient-accent: linear-gradient(135deg, hsl(38 44% 48%), hsl(38 52% 62%));
     --gradient-hero: linear-gradient(180deg, hsl(0 0% 4%) 0%, hsl(0 0% 8%) 50%, hsl(187 40% 8%) 100%);
     --gradient-radial-glow: radial-gradient(ellipse at center, hsl(187 100% 42% / 0.15) 0%, transparent 70%);
-    
-    --shadow-card: 0 2px 12px -2px hsl(0 0% 0% / 0.08);
-    --shadow-hover: 0 8px 24px -4px hsl(0 0% 0% / 0.12);
+
+    --shadow-card: 0 1px 2px hsl(0 0% 0% / 0.04);
+    --shadow-hover: 0 12px 32px -12px hsl(0 0% 0% / 0.18);
     --shadow-glow: 0 0 60px hsl(187 100% 42% / 0.3);
     --shadow-glow-sm: 0 0 30px hsl(187 100% 42% / 0.2);
-    
+
     --sidebar-background: 0 0% 98%;
     --sidebar-foreground: 240 5.3% 26.1%;
     --sidebar-primary: 240 5.9% 10%;
@@ -64,34 +71,26 @@ All colors MUST be HSL.
   }
 
   .dark {
-    --background: 0 0% 8%;
+    --background: 0 0% 7%;
     --foreground: 0 0% 98%;
-
-    --card: 0 0% 12%;
+    --card: 0 0% 10%;
     --card-foreground: 0 0% 98%;
-
-    --popover: 0 0% 12%;
+    --popover: 0 0% 10%;
     --popover-foreground: 0 0% 98%;
-
     --primary: 0 0% 98%;
-    --primary-foreground: 0 0% 8%;
-
-    --secondary: 35 40% 88%;
-    --secondary-foreground: 0 0% 10%;
-
-    --muted: 0 0% 15%;
-    --muted-foreground: 0 0% 60%;
-
-    --accent: 45 100% 90%;
-    --accent-foreground: 0 0% 10%;
-
+    --primary-foreground: 0 0% 7%;
+    --secondary: 0 0% 14%;
+    --secondary-foreground: 0 0% 98%;
+    --muted: 0 0% 14%;
+    --muted-foreground: 0 0% 62%;
+    --accent: 38 44% 52%;
+    --accent-foreground: 0 0% 7%;
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 0% 98%;
+    --border: 0 0% 18%;
+    --input: 0 0% 18%;
+    --ring: 38 44% 52%;
 
-    --border: 0 0% 20%;
-    --input: 0 0% 20%;
-    --ring: 187 100% 42%;
-    
     --sidebar-background: 240 5.9% 10%;
     --sidebar-foreground: 240 4.8% 95.9%;
     --sidebar-primary: 224.3 76.3% 48%;
@@ -110,8 +109,23 @@ All colors MUST be HSL.
 
   body {
     @apply bg-background text-foreground;
-    font-family: 'Outfit', system-ui, -apple-system, sans-serif;
+    font-family: 'Work Sans', system-ui, -apple-system, sans-serif;
+    font-weight: 400;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: 'Instrument Serif', Georgia, serif;
+    font-weight: 400;
+    letter-spacing: -0.01em;
   }
 }
 
-@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap');
+@layer components {
+  .eyebrow {
+    @apply text-xs uppercase tracking-[0.18em] text-accent font-medium;
+  }
+  .rule {
+    @apply h-px w-full bg-border;
+  }
+}
