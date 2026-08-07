@@ -27,7 +27,7 @@ const Contact = () => {
   return (
     <SiteLayout>
       <Helmet>
-        <title>Contact — C4 Consulting | Construction Technology Consulting</title>
+        <title>Contact — C4 Consulting | Request a Deployment</title>
         <meta
           name="description"
           content="Contact C4 Consulting to scope reality capture, BIM/VDC, digital delivery, or digital twin work. Email chris@consultc4.com or call (301) 254-5556."
@@ -43,13 +43,13 @@ const Contact = () => {
 
       <section className="container mx-auto px-6 pt-20 pb-14 md:pt-24">
         <div className="max-w-3xl space-y-6">
-          <p className="eyebrow">Contact</p>
+          <p className="label-accent">Deployment Intake</p>
           <h1 className="font-display text-4xl md:text-6xl leading-[1.08]">
-            Start a conversation
+            Request a deployment
           </h1>
           <p className="text-muted-foreground leading-relaxed">
-            Tell us about the site, the schedule, and what the deliverable needs
-            to support. We respond with a scope recommendation, not a brochure.
+            Describe the environment, the schedule, and what the data has to
+            support. We respond with a module set, tolerances, and deliverables.
           </p>
         </div>
       </section>

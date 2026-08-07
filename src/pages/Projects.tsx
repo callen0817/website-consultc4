@@ -8,72 +8,90 @@ import showcaseDrone from "@/assets/showcase-drone.jpg";
 import serviceDocumentation from "@/assets/service-documentation.jpg";
 import serviceBimModel from "@/assets/service-bim-model.jpg";
 
-const caseStudies = [
+const deployments = [
   {
-    type: "Luxury Residential",
-    title: "Estate renovation with no reliable drawings",
+    id: "DPL.01",
+    sector: "Luxury Residential",
+    name: "740 Park Avenue",
+    subtitle: "Luxury residential digital documentation",
     challenge:
-      "A multi-level residence had been altered repeatedly over decades. The design team could not trust any existing documentation, and millwork tolerances left no room for assumptions.",
-    technology: "Terrestrial LiDAR scanning, scan-to-BIM, Revit documentation",
+      "Complex existing conditions in a landmark cooperative with no reliable drawing set and millwork tolerances that left no room for assumption.",
+    stack: "Terrestrial LiDAR + Scan-to-BIM + Revit documentation",
+    modules: ["Reality Capture", "BIM Intelligence"],
     outcome:
-      "A measured model accurate to the millwork, with plans, sections, and elevations the architect used directly for permit and fabrication.",
+      "Measured model accurate to the millwork; plans, sections, and elevations used directly for approvals and fabrication.",
     image: heroPointcloud,
-    alt: "Point cloud scan data of a residential interior",
+    alt: "Point cloud documentation of a luxury residential interior",
   },
   {
-    type: "Commercial",
-    title: "Core-and-shell fit-out coordination",
+    id: "DPL.02",
+    sector: "Historic Preservation",
+    name: "Woolworth Mansion",
+    subtitle: "Non-contact measured record and digital twin",
     challenge:
-      "Tenant improvements were colliding with as-built structure and overhead systems that did not match the base building model.",
-    technology: "LiDAR scanning, federated BIM coordination, clash resolution",
+      "Protected historic fabric required a precise dimensional record without contact or intervention on fragile surfaces.",
+    stack: "LiDAR + photogrammetry + Matterport twin",
+    modules: ["Reality Capture", "Digital Twins"],
     outcome:
-      "Conflicts resolved before mobilization, protecting the ceiling plenum design and avoiding field rework during fit-out.",
+      "Archival measured record and navigable spatial twin supporting preservation review and restoration planning.",
+    image: serviceDocumentation,
+    alt: "Measured documentation of a historic mansion",
+  },
+  {
+    id: "DPL.03",
+    sector: "Commercial",
+    name: "Manhattan West",
+    subtitle: "Enterprise BIM coordination and data pipeline",
+    challenge:
+      "Large-scale commercial development with multi-trade coordination and inconsistent model data across contributors.",
+    stack: "Navisworks + Autodesk Construction Cloud + Power BI reporting",
+    modules: ["BIM Intelligence", "Construction Automation"],
+    outcome:
+      "Standardized federated model process with tracked issues and leadership dashboards on live model health.",
     image: showcaseBim,
-    alt: "Coordinated BIM model of commercial building systems",
+    alt: "Federated BIM coordination model of a commercial development",
   },
   {
-    type: "Hospitality",
-    title: "Multi-property brand standards documentation",
+    id: "DPL.04",
+    sector: "Cultural / Government",
+    name: "Qatar National Theater",
+    subtitle: "Complex geometry capture and asset documentation",
     challenge:
-      "An operator needed consistent, comparable documentation across properties captured by different vendors in different formats.",
-    technology: "Reality capture standards, photogrammetry, digital twin delivery",
+      "Highly articulated architectural geometry requiring verified as-built documentation for operations and future works.",
+    stack: "LiDAR + photogrammetry + asset information model",
+    modules: ["Reality Capture", "Digital Twins"],
     outcome:
-      "A single documentation standard and navigable spatial record per property, used for capital planning and renovation scoping.",
+      "Registered spatial record and asset documentation set delivered to the operating authority.",
     image: serviceBimModel,
-    alt: "Photogrammetric model of a hospitality interior",
+    alt: "Asset information model of a cultural building",
   },
   {
-    type: "Government",
-    title: "Federal facility as-built verification",
+    id: "DPL.05",
+    sector: "Healthcare",
+    name: "Active hospital MEP capture",
+    subtitle: "Above-ceiling conditions in occupied clinical space",
     challenge:
-      "Secure facility work with restricted access windows, strict documentation requirements, and no tolerance for re-visits.",
-    technology: "Controlled LiDAR capture, survey control, digital delivery package",
+      "Renovation planning required accurate above-ceiling MEP conditions with minimal disruption to clinical operations.",
+    stack: "Phased LiDAR + MEP scan-to-BIM + coordination support",
+    modules: ["Reality Capture", "BIM Intelligence"],
     outcome:
-      "Complete capture within the approved access window and a deliverable package meeting agency documentation requirements.",
-    image: serviceDocumentation,
-    alt: "Construction documentation drawing set",
+      "Existing-conditions MEP model that let engineers route new systems without exploratory demolition.",
+    image: serviceBimModel,
+    alt: "MEP existing-conditions model of an above-ceiling zone",
   },
   {
-    type: "Healthcare",
-    title: "Active hospital above-ceiling documentation",
+    id: "DPL.06",
+    sector: "Industrial / Data Center",
+    name: "Site progress verification program",
+    subtitle: "Recurring aerial and terrestrial capture cycle",
     challenge:
-      "Renovation planning required accurate above-ceiling conditions in occupied clinical areas, with minimal disruption to operations.",
-    technology: "Phased LiDAR scanning, MEP scan-to-BIM, coordination support",
+      "Fast-moving site needed verifiable progress and as-built records at defined intervals across large footprints.",
+    stack: "UAV photogrammetry + terrestrial LiDAR + automated reporting",
+    modules: ["Reality Capture", "Construction Automation"],
     outcome:
-      "Accurate MEP existing-conditions model that let the engineering team route new systems without exploratory demolition.",
+      "Scheduled capture cycle with automated progress deliverables and dimensional verification against model.",
     image: showcaseDrone,
-    alt: "Aerial documentation of a healthcare campus site",
-  },
-  {
-    type: "Historic Preservation",
-    title: "Measured record of a protected structure",
-    challenge:
-      "A protected building required a precise dimensional record for restoration review, without contact or intervention on fragile surfaces.",
-    technology: "LiDAR scanning, photogrammetry, measured 2D documentation",
-    outcome:
-      "A non-contact measured record and drawing set supporting preservation review and long-term archival documentation.",
-    image: serviceDocumentation,
-    alt: "Measured 2D drafting of a historic structure",
+    alt: "Aerial progress documentation of an industrial construction site",
   },
 ];
 
@@ -81,78 +99,94 @@ const Projects = () => {
   return (
     <SiteLayout>
       <Helmet>
-        <title>Projects — Selected Case Studies | C4 Consulting</title>
+        <title>Deployments — Reality Capture & BIM Implementations | C4 Consulting</title>
         <meta
           name="description"
-          content="Selected C4 Consulting case studies across luxury residential, commercial, hospitality, government, healthcare, and historic preservation projects."
+          content="Selected C4 Consulting deployments: 740 Park Avenue, Woolworth Mansion, Manhattan West, Qatar National Theater, healthcare, industrial and data center reality capture programs."
         />
         <link rel="canonical" href="https://scanar.lovable.app/projects" />
-        <meta property="og:title" content="Projects — C4 Consulting" />
+        <meta property="og:title" content="Deployments — C4 Consulting" />
         <meta
           property="og:description"
-          content="Curated case studies in reality capture, BIM coordination, and digital delivery."
+          content="Technology implementations across residential, commercial, cultural, healthcare, and industrial environments."
         />
         <meta property="og:url" content="https://scanar.lovable.app/projects" />
       </Helmet>
 
-      <section className="container mx-auto px-6 pt-20 pb-14 md:pt-24">
-        <div className="max-w-3xl space-y-6">
-          <p className="eyebrow">Selected Work</p>
-          <h1 className="font-display text-4xl md:text-6xl leading-[1.08]">
-            Projects where accuracy carried consequence
-          </h1>
-          <p className="text-muted-foreground leading-relaxed">
-            A curated set of engagements rather than a full project list. Client
-            names are withheld where confidentiality applies; scope, method, and
-            outcome are described as delivered.
-          </p>
+      <section className="relative border-b border-border overflow-hidden">
+        <div className="absolute inset-0 grid-field opacity-60 pointer-events-none" aria-hidden="true" />
+        <div className="relative container mx-auto px-6 pt-20 pb-16 md:pt-24">
+          <div className="max-w-3xl space-y-6">
+            <p className="label-accent">Deployments</p>
+            <h1 className="font-display text-4xl md:text-6xl leading-[1.02]">
+              Systems deployed on real environments
+            </h1>
+            <p className="text-lg text-muted-foreground leading-relaxed">
+              Each entry describes the environment, the capability modules
+              deployed, the platform stack, and the measured result. Client names
+              are withheld where confidentiality applies.
+            </p>
+          </div>
         </div>
       </section>
 
-      <section className="container mx-auto px-6 pb-10">
-        <div className="rule" />
-        {caseStudies.map((c) => (
+      <section className="container mx-auto px-6">
+        {deployments.map((d) => (
           <article
-            key={c.title}
+            key={d.id}
             className="grid lg:grid-cols-12 gap-8 lg:gap-14 py-14 border-b border-border"
           >
             <div className="lg:col-span-5">
               <img
-                src={c.image}
-                alt={c.alt}
+                src={d.image}
+                alt={d.alt}
                 className="w-full aspect-[4/3] bg-muted object-cover"
                 loading="lazy"
               />
+              <ul className="mt-4 flex flex-wrap gap-2">
+                {d.modules.map((m) => (
+                  <li
+                    key={m}
+                    className="mono text-[11px] uppercase tracking-[0.12em] border border-border px-3 py-1.5 text-muted-foreground"
+                  >
+                    {m}
+                  </li>
+                ))}
+              </ul>
             </div>
             <div className="lg:col-span-7 space-y-6">
               <div className="space-y-2">
-                <p className="eyebrow">{c.type}</p>
-                <h2 className="font-display text-2xl md:text-3xl">{c.title}</h2>
+                <div className="flex items-center gap-4">
+                  <span className="mono text-[11px] tracking-[0.16em] text-accent">
+                    {d.id}
+                  </span>
+                  <span className="mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
+                    {d.sector}
+                  </span>
+                </div>
+                <h2 className="font-display text-2xl md:text-4xl leading-tight">
+                  {d.name}
+                </h2>
+                <p className="text-muted-foreground">{d.subtitle}</p>
               </div>
               <dl className="divide-y divide-border border-t border-border">
                 <div className="py-4 grid sm:grid-cols-4 gap-2">
-                  <dt className="text-xs uppercase tracking-[0.14em] text-muted-foreground">
+                  <dt className="mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
                     Challenge
                   </dt>
-                  <dd className="sm:col-span-3 text-sm leading-relaxed">
-                    {c.challenge}
-                  </dd>
+                  <dd className="sm:col-span-3 text-sm leading-relaxed">{d.challenge}</dd>
                 </div>
                 <div className="py-4 grid sm:grid-cols-4 gap-2">
-                  <dt className="text-xs uppercase tracking-[0.14em] text-muted-foreground">
-                    Technology
+                  <dt className="mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
+                    Stack
                   </dt>
-                  <dd className="sm:col-span-3 text-sm leading-relaxed">
-                    {c.technology}
-                  </dd>
+                  <dd className="sm:col-span-3 text-sm leading-relaxed">{d.stack}</dd>
                 </div>
                 <div className="py-4 grid sm:grid-cols-4 gap-2">
-                  <dt className="text-xs uppercase tracking-[0.14em] text-muted-foreground">
+                  <dt className="mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
                     Outcome
                   </dt>
-                  <dd className="sm:col-span-3 text-sm leading-relaxed">
-                    {c.outcome}
-                  </dd>
+                  <dd className="sm:col-span-3 text-sm leading-relaxed">{d.outcome}</dd>
                 </div>
               </dl>
             </div>
@@ -161,19 +195,20 @@ const Projects = () => {
       </section>
 
       <section className="container mx-auto px-6 py-14">
-        <div className="border border-border p-10 md:p-16 flex flex-col md:flex-row md:items-center justify-between gap-8">
+        <div className="bg-panel text-panel-foreground p-10 md:p-16 flex flex-col md:flex-row md:items-center justify-between gap-8">
           <div className="space-y-3 max-w-xl">
+            <p className="label-accent">Reference set</p>
             <h2 className="font-display text-3xl md:text-4xl">
-              Want detail on a comparable project?
+              Want detail on a comparable deployment?
             </h2>
-            <p className="text-muted-foreground text-sm leading-relaxed">
-              We can share methodology, deliverable samples, and references for
-              work similar to yours.
+            <p className="text-panel-muted text-sm leading-relaxed">
+              We share methodology, accuracy reporting, deliverable samples, and
+              references for work in the same environment class.
             </p>
           </div>
           <Link
             to="/contact"
-            className="inline-flex items-center gap-2 bg-foreground text-primary-foreground px-8 py-4 text-sm tracking-wide hover:bg-ink-soft transition-colors shrink-0"
+            className="inline-flex items-center gap-2 bg-panel-foreground text-panel px-7 py-3.5 text-sm tracking-wide hover:bg-accent hover:text-accent-foreground transition-colors shrink-0"
           >
             Request references
             <ArrowRight className="w-4 h-4" />

@@ -1,42 +1,48 @@
-# C4 Consulting
+# C4 Consulting — Construction Intelligence Infrastructure
 
-> NMSDC-certified reality capture and BIM consultancy. We provide LiDAR scanning, Matterport, photogrammetry, drone services, and 3D modeling for government, data center, industrial, and high-end residential clients across the DMV, NYC, LA, Dallas–Fort Worth, Miami & South Florida, Fort Myers, Cape Coral, Orlando, Portland, Las Vegas, and the Caribbean.
+C4 Consulting (Creative Coordinated Construction Consulting, LLC) is a construction
+intelligence company. It connects reality capture, BIM, digital twins, data, and
+automation into intelligent workflows for the built environment.
 
-## Services
+Founder: Christopher Allen — construction technology executive, 15+ years leading
+BIM/VDC programs, reality capture initiatives, and digital transformation.
+Certification: SMSDC / NMSDC certified minority business enterprise.
+Affiliation: Artificial Vision (artificialviz.com) is the affiliated product company
+(scanAR spatial capture software). C4 is the systems and implementation practice.
 
-- LiDAR Scanning — high-accuracy point cloud capture for construction, industrial, and data center environments.
-- Reality Capture — Matterport, photogrammetry, and drone-based capture for as-builts and documentation.
-- BIM (3D Modeling) — scan-to-BIM, construction drawings, and coordination deliverables.
-- AV scanAR — wearable reality capture hardware (LiDAR + photogrammetry + dual RTK).
-- AI & Robotics — SLAM, machine vision, sensor fusion, and autonomy consulting.
+Contact: chris@consultc4.com · (301) 254-5556
 
-## Markets served
+## Capability platform
+- Reality Capture — LiDAR scanning, photogrammetry, existing condition documentation,
+  point cloud processing, scan-to-BIM. Platforms: Leica, Matterport, NavVis, ReCap, Agisoft.
+- BIM Intelligence — BIM standards, BIM execution plans, model coordination, Revit
+  workflows, Autodesk Construction Cloud, automation.
+- Digital Twins — digital twin creation, virtual environments, asset documentation,
+  spatial visualization. Platforms: Matterport, Autodesk Tandem, Unreal Engine.
+- Construction Automation — workflow automation, data pipelines, AI integration,
+  process optimization. Python, Dynamo, Autodesk Platform Services, Power BI.
+- Technology Strategy — technology assessments, implementation planning, vendor
+  evaluation, digital transformation.
 
-- DMV: Washington DC, Maryland, Virginia (including government clients)
-- New York City
-- Los Angeles
-- Las Vegas
-- Portland
-- Chicago
-- Dallas–Fort Worth
-- Houston, New Orleans
-- Miami and South Florida
-- Fort Myers and Cape Coral
-- Orlando
-- Caribbean
+## Deployments
+740 Park Avenue, Woolworth Mansion, Manhattan West, Qatar National Theater,
+healthcare MEP capture programs, industrial and data center progress verification.
 
 ## Sectors
+Government, data centers, industrial, healthcare, hospitality, historic preservation,
+high-end residential, luxury residential, commercial.
 
-- Government and federal projects
-- Data centers
-- Industrial facilities
-- High-end residential
+## Markets
+DMV (Washington DC, Maryland, Virginia), New York City, Dallas–Fort Worth, Miami and
+South Florida, Orlando, Fort Myers and Cape Coral, Las Vegas, Los Angeles, Portland,
+Caribbean.
 
 ## Pages
-
-- [Home](/): AV scanAR overview and reality capture capabilities.
-- [Shop](/shop): Book LiDAR scanning, Matterport, drone, BIM, and AV scanAR.
-
-## Credentials
-
-- NMSDC-certified Minority Business Enterprise.
+- / — Construction intelligence infrastructure overview
+- /capabilities — capability platform index
+- /capabilities/reality-capture, /capabilities/bim-intelligence,
+  /capabilities/digital-twins, /capabilities/construction-automation,
+  /capabilities/technology-strategy
+- /projects — deployments
+- /about — founder, certification, affiliations
+- /contact — deployment intake

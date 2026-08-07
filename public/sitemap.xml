@@ -6,9 +6,34 @@
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://scanar.lovable.app/services</loc>
+    <loc>https://scanar.lovable.app/capabilities</loc>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://scanar.lovable.app/capabilities/reality-capture</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://scanar.lovable.app/capabilities/bim-intelligence</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://scanar.lovable.app/capabilities/digital-twins</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://scanar.lovable.app/capabilities/construction-automation</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://scanar.lovable.app/capabilities/technology-strategy</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://scanar.lovable.app/projects</loc>
