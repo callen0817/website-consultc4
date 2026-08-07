@@ -1,7 +1,6 @@
 import heroPointcloud from "@/assets/hero-pointcloud.jpg";
 import showcaseBim from "@/assets/showcase-bim.jpg";
 import showcaseDrone from "@/assets/showcase-drone.jpg";
-import showcaseLidar from "@/assets/showcase-lidar.jpg";
 import serviceBimModel from "@/assets/service-bim-model.jpg";
 import serviceDocumentation from "@/assets/service-documentation.jpg";
 
@@ -201,12 +200,10 @@ export const capabilities: Capability[] = [
       "Training and governance documentation",
     ],
     deployments: ["Enterprise BIM programs", "Government facility programs"],
-    image: showcaseLidar,
-    alt: "Reality capture technology deployed on an active project",
+    image: showcaseDrone,
+    alt: "Aerial site capture supporting a technology deployment",
   },
 ];
-
-export const droneImage = showcaseDrone;
 
 export const getCapability = (slug?: string) =>
   capabilities.find((c) => c.slug === slug);

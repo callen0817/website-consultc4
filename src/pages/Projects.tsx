@@ -5,7 +5,6 @@ import SiteLayout from "@/components/SiteLayout";
 import heroPointcloud from "@/assets/hero-pointcloud.jpg";
 import showcaseBim from "@/assets/showcase-bim.jpg";
 import showcaseDrone from "@/assets/showcase-drone.jpg";
-import showcaseLidar from "@/assets/showcase-lidar.jpg";
 import serviceDocumentation from "@/assets/service-documentation.jpg";
 import serviceBimModel from "@/assets/service-bim-model.jpg";
 
@@ -77,8 +76,8 @@ const deployments = [
     modules: ["Reality Capture", "BIM Intelligence"],
     outcome:
       "Existing-conditions MEP model that let engineers route new systems without exploratory demolition.",
-    image: showcaseLidar,
-    alt: "LiDAR scanner capturing above-ceiling conditions",
+    image: serviceBimModel,
+    alt: "MEP existing-conditions model of an above-ceiling zone",
   },
   {
     id: "DPL.06",

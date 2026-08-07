@@ -6,7 +6,7 @@ import PipelineDiagram from "@/components/PipelineDiagram";
 import { capabilities } from "@/data/capabilities";
 import heroPointcloud from "@/assets/hero-pointcloud.jpg";
 import showcaseBim from "@/assets/showcase-bim.jpg";
-import showcaseLidar from "@/assets/showcase-lidar.jpg";
+import showcaseDrone from "@/assets/showcase-drone.jpg";
 import serviceDocumentation from "@/assets/service-documentation.jpg";
 
 const stack = [
@@ -88,8 +88,8 @@ const Index = () => {
                 loading="eager"
               />
               <img
-                src={showcaseLidar}
-                alt="LiDAR scanner deployed on an active project site"
+                src={showcaseDrone}
+                alt="Aerial photogrammetric capture of an active project site"
                 className="w-full aspect-square object-cover"
                 loading="lazy"
               />
