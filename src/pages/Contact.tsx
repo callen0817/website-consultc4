@@ -74,9 +74,9 @@ const Contact = () => {
             <div className="space-y-3">
               <h2 className="text-xs uppercase tracking-[0.18em]">Coverage</h2>
               <p className="text-sm text-muted-foreground leading-relaxed">
-                Washington DC, Maryland, and Virginia · New York · Dallas–Fort
-                Worth · Miami and South Florida · Orlando · Fort Myers and Cape
-                Coral · Las Vegas · Los Angeles · Portland · Caribbean
+                New York City · Los Angeles · Washington DC, Maryland, and
+                Virginia · Houston · Miami · Orlando · Dallas · Las Vegas ·
+                London · Caribbean
               </p>
             </div>
             <div className="space-y-3">
