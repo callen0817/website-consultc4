@@ -2,17 +2,33 @@ import { Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { ArrowRight } from "lucide-react";
 import SiteLayout from "@/components/SiteLayout";
-import heroPointcloud from "@/assets/hero-pointcloud.jpg";
 import showcaseBim from "@/assets/showcase-bim.jpg";
-import showcaseDrone from "@/assets/showcase-drone.jpg";
-import serviceDocumentation from "@/assets/service-documentation.jpg";
-import serviceBimModel from "@/assets/service-bim-model.jpg";
+import projectFisherIsland from "@/assets/project-fisher-island.jpg";
+import projectWoodwardCamp from "@/assets/project-woodward-camp.jpg";
+import projectHospitalMep from "@/assets/project-hospital-mep.jpg";
+import projectBelAirBayClub from "@/assets/project-bel-air-bay-club.jpg";
 
-const deployments = [
+const logoToken = import.meta.env.VITE_LOVABLE_CONNECTOR_LOGO_DEV_API_KEY;
+
+type Deployment = {
+  id: string;
+  sector: string;
+  name: string;
+  subtitle?: string;
+  challenge?: string;
+  stack?: string;
+  modules: string[];
+  outcome?: string;
+  image?: string;
+  alt?: string;
+  clients?: { name: string; domain: string }[];
+};
+
+const deployments: Deployment[] = [
   {
     id: "DPL.01",
     sector: "Luxury Residential",
-    name: "740 Park Avenue",
+    name: "Fisher Island",
     subtitle: "Luxury residential digital documentation",
     challenge:
       "Complex existing conditions in a landmark cooperative with no reliable drawing set and millwork tolerances that left no room for assumption.",
@@ -20,27 +36,27 @@ const deployments = [
     modules: ["Reality Capture", "BIM Intelligence"],
     outcome:
       "Measured model accurate to the millwork; plans, sections, and elevations used directly for approvals and fabrication.",
-    image: heroPointcloud,
-    alt: "Point cloud documentation of a luxury residential interior",
+    image: projectFisherIsland,
+    alt: "Aerial view of a luxury island residential development",
   },
   {
     id: "DPL.02",
-    sector: "Historic Preservation",
-    name: "Woolworth Mansion",
-    subtitle: "Non-contact measured record and digital twin",
+    sector: "Mixed-Use Entertainment Facilities",
+    name: "Woodward Camp",
+    subtitle: "Campus-scale capture and federated model",
     challenge:
-      "Protected historic fabric required a precise dimensional record without contact or intervention on fragile surfaces.",
+      "Creating a massive model for an extreme sports park spanning two multi-acre campuses with multiple mixed-use and residential buildings along with outdoor sports facilities, separated by a quarter-mile road.",
     stack: "LiDAR + photogrammetry + Matterport twin",
     modules: ["Reality Capture", "Digital Twins"],
     outcome:
       "Archival measured record and navigable spatial twin supporting preservation review and restoration planning.",
-    image: serviceDocumentation,
-    alt: "Measured documentation of a historic mansion",
+    image: projectWoodwardCamp,
+    alt: "Outdoor extreme sports park campus with skate bowls and lodge buildings",
   },
   {
     id: "DPL.03",
     sector: "Commercial",
-    name: "Manhattan West",
+    name: "Bel Air Bay Club",
     subtitle: "Enterprise BIM coordination and data pipeline",
     challenge:
       "Large-scale commercial development with multi-trade coordination and inconsistent model data across contributors.",
@@ -48,27 +64,13 @@ const deployments = [
     modules: ["BIM Intelligence", "Construction Automation"],
     outcome:
       "Standardized federated model process with tracked issues and leadership dashboards on live model health.",
-    image: showcaseBim,
-    alt: "Federated BIM coordination model of a commercial development",
+    image: projectBelAirBayClub,
+    alt: "Oceanfront private club building on the California coastline",
   },
   {
     id: "DPL.04",
-    sector: "Cultural / Government",
-    name: "Qatar National Theater",
-    subtitle: "Complex geometry capture and asset documentation",
-    challenge:
-      "Highly articulated architectural geometry requiring verified as-built documentation for operations and future works.",
-    stack: "LiDAR + photogrammetry + asset information model",
-    modules: ["Reality Capture", "Digital Twins"],
-    outcome:
-      "Registered spatial record and asset documentation set delivered to the operating authority.",
-    image: serviceBimModel,
-    alt: "Asset information model of a cultural building",
-  },
-  {
-    id: "DPL.05",
     sector: "Healthcare",
-    name: "Active hospital MEP capture",
+    name: "Shattuck Hospital",
     subtitle: "Above-ceiling conditions in occupied clinical space",
     challenge:
       "Renovation planning required accurate above-ceiling MEP conditions with minimal disruption to clinical operations.",
@@ -76,22 +78,22 @@ const deployments = [
     modules: ["Reality Capture", "BIM Intelligence"],
     outcome:
       "Existing-conditions MEP model that let engineers route new systems without exploratory demolition.",
-    image: serviceBimModel,
-    alt: "MEP existing-conditions model of an above-ceiling zone",
+    image: projectHospitalMep,
+    alt: "Above-ceiling MEP conditions in a hospital corridor",
   },
   {
-    id: "DPL.06",
-    sector: "Industrial / Data Center",
-    name: "Site progress verification program",
-    subtitle: "Recurring aerial and terrestrial capture cycle",
-    challenge:
-      "Fast-moving site needed verifiable progress and as-built records at defined intervals across large footprints.",
-    stack: "UAV photogrammetry + terrestrial LiDAR + automated reporting",
-    modules: ["Reality Capture", "Construction Automation"],
-    outcome:
-      "Scheduled capture cycle with automated progress deliverables and dimensional verification against model.",
-    image: showcaseDrone,
-    alt: "Aerial progress documentation of an industrial construction site",
+    id: "DPL.05",
+    sector: "Retail",
+    name: "Retail programs",
+    modules: ["Reality Capture", "BIM Intelligence"],
+    clients: [
+      { name: "Gap", domain: "gap.com" },
+      { name: "Williams Sonoma", domain: "williams-sonoma.com" },
+      { name: "Amazon", domain: "amazon.com" },
+      { name: "Sephora", domain: "sephora.com" },
+      { name: "RH", domain: "rh.com" },
+      { name: "TD Bank", domain: "td.com" },
+    ],
   },
 ];
 
@@ -102,13 +104,13 @@ const Projects = () => {
         <title>Deployments — Reality Capture & BIM Implementations | C4 Consulting</title>
         <meta
           name="description"
-          content="Selected C4 Consulting deployments: 740 Park Avenue, Woolworth Mansion, Manhattan West, Qatar National Theater, healthcare, industrial and data center reality capture programs."
+          content="Selected C4 Consulting deployments: Fisher Island, Woodward Camp, Bel Air Bay Club, Shattuck Hospital, and national retail reality capture and BIM programs."
         />
         <link rel="canonical" href="https://scanar.lovable.app/projects" />
         <meta property="og:title" content="Deployments — C4 Consulting" />
         <meta
           property="og:description"
-          content="Technology implementations across residential, commercial, cultural, healthcare, and industrial environments."
+          content="Technology implementations across residential, commercial, retail, healthcare, and mixed-use entertainment environments."
         />
         <meta property="og:url" content="https://scanar.lovable.app/projects" />
       </Helmet>
@@ -138,8 +140,10 @@ const Projects = () => {
           >
             <div className="lg:col-span-5">
               <img
-                src={d.image}
-                alt={d.alt}
+                src={d.image ?? showcaseBim}
+                alt={d.alt ?? `${d.name} documentation`}
+                width={1200}
+                height={900}
                 className="w-full aspect-[4/3] bg-muted object-cover"
                 loading="lazy"
               />
@@ -167,28 +171,52 @@ const Projects = () => {
                 <h2 className="font-display text-2xl md:text-4xl leading-tight">
                   {d.name}
                 </h2>
-                <p className="text-muted-foreground">{d.subtitle}</p>
+                {d.subtitle && <p className="text-muted-foreground">{d.subtitle}</p>}
               </div>
-              <dl className="divide-y divide-border border-t border-border">
-                <div className="py-4 grid sm:grid-cols-4 gap-2">
-                  <dt className="mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
-                    Challenge
-                  </dt>
-                  <dd className="sm:col-span-3 text-sm leading-relaxed">{d.challenge}</dd>
-                </div>
-                <div className="py-4 grid sm:grid-cols-4 gap-2">
-                  <dt className="mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
-                    Stack
-                  </dt>
-                  <dd className="sm:col-span-3 text-sm leading-relaxed">{d.stack}</dd>
-                </div>
-                <div className="py-4 grid sm:grid-cols-4 gap-2">
-                  <dt className="mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
-                    Outcome
-                  </dt>
-                  <dd className="sm:col-span-3 text-sm leading-relaxed">{d.outcome}</dd>
-                </div>
-              </dl>
+
+              {d.clients ? (
+                <ul className="grid grid-cols-2 sm:grid-cols-3 gap-x-8 gap-y-6 border-t border-border pt-8">
+                  {d.clients.map((c) => (
+                    <li key={c.domain} className="flex items-center">
+                      {logoToken ? (
+                        <img
+                          src={`https://img.logo.dev/${c.domain}?token=${logoToken}&size=200&format=png&greyscale=true`}
+                          alt={`${c.name} logo`}
+                          width={120}
+                          height={40}
+                          loading="lazy"
+                          className="h-10 w-auto object-contain opacity-80"
+                        />
+                      ) : (
+                        <span className="mono text-[12px] uppercase tracking-[0.16em] text-muted-foreground">
+                          {c.name}
+                        </span>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <dl className="divide-y divide-border border-t border-border">
+                  <div className="py-4 grid sm:grid-cols-4 gap-2">
+                    <dt className="mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
+                      Challenge
+                    </dt>
+                    <dd className="sm:col-span-3 text-sm leading-relaxed">{d.challenge}</dd>
+                  </div>
+                  <div className="py-4 grid sm:grid-cols-4 gap-2">
+                    <dt className="mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
+                      Stack
+                    </dt>
+                    <dd className="sm:col-span-3 text-sm leading-relaxed">{d.stack}</dd>
+                  </div>
+                  <div className="py-4 grid sm:grid-cols-4 gap-2">
+                    <dt className="mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
+                      Outcome
+                    </dt>
+                    <dd className="sm:col-span-3 text-sm leading-relaxed">{d.outcome}</dd>
+                  </div>
+                </dl>
+              )}
             </div>
           </article>
         ))}

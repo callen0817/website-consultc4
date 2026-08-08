@@ -27,12 +27,12 @@ const record = [
   {
     label: "Sectors",
     value:
-      "Government, data centers, industrial, healthcare, hospitality, historic preservation, high-end residential.",
+      "Government, data centers, industrial, healthcare, hospitality, historic preservation, high-end residential, single-family residential, retail, educational, mixed-use entertainment facilities.",
   },
   {
     label: "Coverage",
     value:
-      "DMV, New York, Dallas–Fort Worth, Miami and South Florida, Orlando, Fort Myers and Cape Coral, Las Vegas, Los Angeles, Portland, Caribbean.",
+      "New York City, Los Angeles, DMV, Houston, Miami, Orlando, Dallas, Las Vegas, London, Caribbean.",
   },
 ];
 
