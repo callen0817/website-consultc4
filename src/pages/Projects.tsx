@@ -84,7 +84,7 @@ const deployments: Deployment[] = [
   {
     id: "DPL.05",
     sector: "Retail",
-    name: "Retail programs",
+    name: "Various",
     modules: ["Reality Capture", "BIM Intelligence"],
     clients: [
       { name: "Gap", domain: "gap.com" },
