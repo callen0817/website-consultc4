@@ -14,9 +14,9 @@ export default {
     },
     extend: {
       fontFamily: {
-        sans: ['IBM Plex Sans', 'system-ui', 'sans-serif'],
-        display: ['Archivo', 'system-ui', 'sans-serif'],
-        mono: ['IBM Plex Mono', 'ui-monospace', 'monospace'],
+        sans: ["'Century Gothic'", "'Futura'", "'Avenir'", "'Montserrat'", "system-ui", "sans-serif"],
+        display: ["'Century Gothic'", "'Futura'", "'Avenir'", "'Montserrat'", "system-ui", "sans-serif"],
+        mono: ["'IBM Plex Mono'", "ui-monospace", "monospace"],
       },
 
       colors: {
