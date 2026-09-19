@@ -49,7 +49,7 @@ const Cta = ({ label = "Scan My Property", to = "/v2/scan" }: { label?: string; 
 
 const V2Home = () => {
   useEffect(() => {
-    captureAttribution("home");
+    captureAttribution({ landingVariant: "home" });
     trackEvent("landing_viewed");
   }, []);
 
@@ -141,7 +141,7 @@ const V2Home = () => {
               <Link
                 key={c}
                 to="/v2/scan"
-                onClick={() => trackEvent("capture_card_clicked", { payload: { card: c } })}
+                onClick={() => trackEvent("cta_clicked", { payload: { card: c, section: "capture" } })}
                 className="flex aspect-[4/3] items-end bg-panel p-5 text-lg tracking-tight transition-colors duration-300 hover:bg-panel-elevated hover:text-accent"
               >
                 {c}
@@ -155,7 +155,7 @@ const V2Home = () => {
               <Link
                 key={c}
                 to="/v2/scan"
-                onClick={() => trackEvent("create_card_clicked", { payload: { card: c } })}
+                onClick={() => trackEvent("cta_clicked", { payload: { card: c, section: "create" } })}
                 className="rounded-full border border-panel-border px-6 py-3 text-sm tracking-tight transition-colors duration-300 hover:border-accent hover:text-accent"
               >
                 {c}
