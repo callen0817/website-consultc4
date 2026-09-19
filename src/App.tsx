@@ -11,6 +11,15 @@ import Contact from "./pages/Contact";
 import Shop from "./pages/Shop";
 import ScanarLegacy from "./pages/ScanarLegacy";
 import NotFound from "./pages/NotFound";
+import V2Home from "./pages/v2/V2Home";
+import Configurator from "./pages/v2/Configurator";
+import AdminLogin from "./pages/admin/AdminLogin";
+import Dashboard from "./pages/admin/Dashboard";
+import Leads from "./pages/admin/Leads";
+import LeadDetail from "./pages/admin/LeadDetail";
+import { Quotes, Active, Issues, Opportunities } from "./pages/admin/AdminLists";
+import ProposalPreview from "./pages/admin/ProposalPreview";
+import InvoicePreview from "./pages/admin/InvoicePreview";
 
 const queryClient = new QueryClient();
 
@@ -29,6 +38,22 @@ const App = () => (
         <Route path="/contact" element={<Contact />} />
         <Route path="/shop" element={<Shop />} />
         <Route path="/scanar" element={<ScanarLegacy />} />
+
+        {/* New experience — under review, not yet replacing the live site */}
+        <Route path="/v2" element={<V2Home />} />
+        <Route path="/v2/scan" element={<Configurator />} />
+
+        {/* Internal admin hub */}
+        <Route path="/admin/login" element={<AdminLogin />} />
+        <Route path="/admin" element={<Dashboard />} />
+        <Route path="/admin/leads" element={<Leads />} />
+        <Route path="/admin/leads/:id" element={<LeadDetail />} />
+        <Route path="/admin/quotes" element={<Quotes />} />
+        <Route path="/admin/active" element={<Active />} />
+        <Route path="/admin/issues" element={<Issues />} />
+        <Route path="/admin/opportunities" element={<Opportunities />} />
+        <Route path="/admin/proposal" element={<ProposalPreview />} />
+        <Route path="/admin/invoice" element={<InvoicePreview />} />
         {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
         <Route path="*" element={<NotFound />} />
       </Routes>
