@@ -206,16 +206,14 @@ const Configurator = () => {
         utm_content: attribution.utm_content,
         utm_term: attribution.utm_term,
         referrer: attribution.referrer,
-      })
-      .select("reference")
-      .single();
+      });
 
     setSaving(false);
     if (error) {
       toast({ title: "We couldn't save your project", description: error.message, variant: "destructive" });
       return;
     }
-    setSavedRef(data.reference);
+    setSavedRef(reference);
     trackEvent("contact_captured");
     trackEvent("estimate_generated", { payload: { low: estimate.low, high: estimate.high } });
     next();
