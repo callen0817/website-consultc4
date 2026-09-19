@@ -103,6 +103,9 @@ const V2Home = () => {
               Explore C4
             </a>
           </div>
+          <p className="mt-5 text-sm text-panel-muted">
+            A few questions. A capture plan and estimate range in about a minute.
+          </p>
         </div>
       </section>
 
