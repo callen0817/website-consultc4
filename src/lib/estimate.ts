@@ -109,7 +109,14 @@ export function buildEstimate(input: ProjectInput, reco: Recommendation): Estima
   const travelCost = market && market !== HOME_MARKET ? INTERNAL.travelEstablishedMarket : 0;
   const bimHours = wantsModeling && sf ? sf / INTERNAL.bimSfPerHour : 0;
   const bimCost = bimHours * INTERNAL.outsourcedBimHourly;
-  const processingHours = sf ? (sf / 10000) * INTERNAL.processingHoursPer10kSf : 0;
+  // Acre-based site work is planned on capture days, not building square footage —
+  // deriving processing hours from converted acreage overstates internal effort.
+  const captureDays = dayRateBasis && ac != null ? Math.max(1, Math.ceil(ac / PRICING.acresPerCaptureDay)) : 0;
+  const processingHours = dayRateBasis
+    ? captureDays * INTERNAL.processingHoursPer10kSf
+    : sf
+      ? (sf / 10000) * INTERNAL.processingHoursPer10kSf
+      : 0;
   const processingCost = processingHours * INTERNAL.outsourcedBimHourly;
   const totalCost = travelCost + bimCost + processingCost;
 

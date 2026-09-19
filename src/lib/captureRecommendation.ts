@@ -82,7 +82,18 @@ export function recommendCapture(input: ProjectInput): Recommendation {
   let equipmentSlug = "rtc360";
   let secondary: string | undefined;
 
-  if (exteriorHeavy || aerialRequested) {
+  const pointCloudOnHand =
+    input.hasExistingData === "yes" &&
+    input.existingFormats.some((f) => ["e57", "rcs", "las", "point-cloud", "matterport"].includes(f.toLowerCase()));
+  const modelFromExisting = pointCloudOnHand && wantsModel && !wantsTour && !exteriorHeavy && !aerialRequested;
+
+  if (modelFromExisting) {
+    method = "Modeling from your existing scan data";
+    equipment = "No new capture required";
+    equipmentSlug = "existing_data";
+    reasons.push("You already have point-cloud data, so the work starts at modeling instead of a new scan.");
+    needsReview.push("C4 reviews your point cloud for coverage and accuracy before confirming no new capture is needed.");
+  } else if (exteriorHeavy || aerialRequested) {
     method = "Aerial capture and photogrammetry";
     equipment = "Drone photogrammetry platform";
     equipmentSlug = "drone";

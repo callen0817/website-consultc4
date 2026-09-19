@@ -411,33 +411,42 @@ export type Database = {
       funnel_events: {
         Row: {
           campaign: string | null
+          campaign_slug: string | null
           created_at: string
           event: string
           id: string
+          landing_page: string | null
           landing_variant: string | null
           lead_id: string | null
+          lead_reference: string | null
           payload: Json
           session_id: string | null
           step: string | null
         }
         Insert: {
           campaign?: string | null
+          campaign_slug?: string | null
           created_at?: string
           event: string
           id?: string
+          landing_page?: string | null
           landing_variant?: string | null
           lead_id?: string | null
+          lead_reference?: string | null
           payload?: Json
           session_id?: string | null
           step?: string | null
         }
         Update: {
           campaign?: string | null
+          campaign_slug?: string | null
           created_at?: string
           event?: string
           id?: string
+          landing_page?: string | null
           landing_variant?: string | null
           lead_id?: string | null
+          lead_reference?: string | null
           payload?: Json
           session_id?: string | null
           step?: string | null
@@ -595,16 +604,21 @@ export type Database = {
           answers: Json
           call_status: string | null
           campaign: string | null
+          campaign_id: string | null
+          campaign_slug: string | null
           city: string | null
           client_name: string | null
           company_name: string | null
+          contact_captured_at: string
           country: string | null
           created_at: string
+          cross_sell: string[]
           deliverables: string[]
           email: string | null
           estimate_breakdown: Json
           estimate_high: number | null
           estimate_low: number | null
+          existing_client: boolean
           existing_formats: string[]
           has_existing_data: string | null
           id: string
@@ -612,12 +626,16 @@ export type Database = {
           internal_gross_margin: number | null
           internal_processing_hours: number | null
           internal_travel_cost: number | null
+          landing_page: string | null
           landing_variant: string | null
           last_activity_at: string
           lead_source: string | null
           location_review_required: boolean
           notes: string | null
           phone: string | null
+          priority: string | null
+          priority_reasons: string[]
+          priority_score: number | null
           project_type: string | null
           recommendation_reasons: string[]
           recommended_deliverables: string[]
@@ -625,6 +643,7 @@ export type Database = {
           recommended_method: string | null
           reference: string
           referrer: string | null
+          session_id: string | null
           size_unit: string | null
           size_unknown: boolean
           size_value: number | null
@@ -644,16 +663,21 @@ export type Database = {
           answers?: Json
           call_status?: string | null
           campaign?: string | null
+          campaign_id?: string | null
+          campaign_slug?: string | null
           city?: string | null
           client_name?: string | null
           company_name?: string | null
+          contact_captured_at?: string
           country?: string | null
           created_at?: string
+          cross_sell?: string[]
           deliverables?: string[]
           email?: string | null
           estimate_breakdown?: Json
           estimate_high?: number | null
           estimate_low?: number | null
+          existing_client?: boolean
           existing_formats?: string[]
           has_existing_data?: string | null
           id?: string
@@ -661,12 +685,16 @@ export type Database = {
           internal_gross_margin?: number | null
           internal_processing_hours?: number | null
           internal_travel_cost?: number | null
+          landing_page?: string | null
           landing_variant?: string | null
           last_activity_at?: string
           lead_source?: string | null
           location_review_required?: boolean
           notes?: string | null
           phone?: string | null
+          priority?: string | null
+          priority_reasons?: string[]
+          priority_score?: number | null
           project_type?: string | null
           recommendation_reasons?: string[]
           recommended_deliverables?: string[]
@@ -674,6 +702,7 @@ export type Database = {
           recommended_method?: string | null
           reference?: string
           referrer?: string | null
+          session_id?: string | null
           size_unit?: string | null
           size_unknown?: boolean
           size_value?: number | null
@@ -693,16 +722,21 @@ export type Database = {
           answers?: Json
           call_status?: string | null
           campaign?: string | null
+          campaign_id?: string | null
+          campaign_slug?: string | null
           city?: string | null
           client_name?: string | null
           company_name?: string | null
+          contact_captured_at?: string
           country?: string | null
           created_at?: string
+          cross_sell?: string[]
           deliverables?: string[]
           email?: string | null
           estimate_breakdown?: Json
           estimate_high?: number | null
           estimate_low?: number | null
+          existing_client?: boolean
           existing_formats?: string[]
           has_existing_data?: string | null
           id?: string
@@ -710,12 +744,16 @@ export type Database = {
           internal_gross_margin?: number | null
           internal_processing_hours?: number | null
           internal_travel_cost?: number | null
+          landing_page?: string | null
           landing_variant?: string | null
           last_activity_at?: string
           lead_source?: string | null
           location_review_required?: boolean
           notes?: string | null
           phone?: string | null
+          priority?: string | null
+          priority_reasons?: string[]
+          priority_score?: number | null
           project_type?: string | null
           recommendation_reasons?: string[]
           recommended_deliverables?: string[]
@@ -723,6 +761,7 @@ export type Database = {
           recommended_method?: string | null
           reference?: string
           referrer?: string | null
+          session_id?: string | null
           size_unit?: string | null
           size_unknown?: boolean
           size_value?: number | null

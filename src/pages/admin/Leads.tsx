@@ -28,6 +28,8 @@ interface Row {
   estimate_low: number | null;
   estimate_high: number | null;
   location_review_required: boolean;
+  priority: string | null;
+  campaign_slug: string | null;
   created_at: string;
 }
 
@@ -39,7 +41,7 @@ export const LeadTable = ({ statuses, title }: { statuses?: string[]; title: str
     (async () => {
       let q = supabase
         .from("leads")
-        .select("id,reference,status,client_name,company_name,city,project_type,estimate_low,estimate_high,location_review_required,created_at")
+        .select("id,reference,status,client_name,company_name,city,project_type,estimate_low,estimate_high,location_review_required,priority,campaign_slug,created_at")
         .order("created_at", { ascending: false });
       if (statuses) q = q.in("status", statuses);
       const { data } = await q;
@@ -78,7 +80,10 @@ export const LeadTable = ({ statuses, title }: { statuses?: string[]; title: str
               {r.client_name ?? "—"}
               {r.company_name && <span className="block text-xs text-muted-foreground">{r.company_name}</span>}
             </span>
-            <span className="col-span-4 sm:col-span-2 text-muted-foreground">{r.project_type ?? "—"}</span>
+            <span className="col-span-4 sm:col-span-2 text-muted-foreground">
+              {r.project_type ?? "—"}
+              {r.campaign_slug && <span className="block mono text-[10px] uppercase tracking-[0.1em]">{r.campaign_slug}</span>}
+            </span>
             <span className="col-span-4 sm:col-span-2 text-muted-foreground">
               {r.city ?? "—"}
               {r.location_review_required && <span className="block mono text-[10px] uppercase tracking-[0.1em] text-accent">Location review</span>}
@@ -88,6 +93,7 @@ export const LeadTable = ({ statuses, title }: { statuses?: string[]; title: str
             </span>
             <span className="hidden sm:col-span-1 sm:block mono text-[10px] uppercase tracking-[0.1em] text-muted-foreground">
               {r.status.replace(/_/g, " ")}
+              {r.priority && <span className="block text-foreground">{r.priority}</span>}
             </span>
           </Link>
         ))}

@@ -20,16 +20,40 @@ const Row = ({ label, children }: { label: string; children: React.ReactNode }) 
 const LeadDetail = () => {
   const { id } = useParams();
   const [lead, setLead] = useState<Lead | null>(null);
+  const [events, setEvents] = useState<{ event: string; created_at: string }[]>([]);
 
   useEffect(() => {
     if (!id) return;
-    supabase.from("leads").select("*").eq("id", id).maybeSingle().then(({ data }) => setLead(data));
+    supabase
+      .from("leads")
+      .select("*")
+      .eq("id", id)
+      .maybeSingle()
+      .then(async ({ data }) => {
+        setLead(data);
+        if (data?.reference) {
+          const { data: ev } = await supabase
+            .from("funnel_events")
+            .select("event,created_at")
+            .eq("lead_reference", data.reference)
+            .order("created_at", { ascending: true });
+          setEvents(ev ?? []);
+        }
+      });
   }, [id]);
 
   const update = async (patch: Partial<Lead>) => {
     if (!lead) return;
     const { error } = await supabase.from("leads").update(patch).eq("id", lead.id);
     if (error) return toast({ title: "Update failed", description: error.message, variant: "destructive" });
+    if (patch.call_status === "SCHEDULED") {
+      await supabase.from("funnel_events").insert({
+        session_id: lead.session_id ?? "admin",
+        event: "call_scheduled",
+        lead_reference: lead.reference,
+        campaign_slug: lead.campaign_slug,
+      });
+    }
     setLead({ ...lead, ...patch } as Lead);
     toast({ title: "Lead updated" });
   };
@@ -48,6 +72,12 @@ const LeadDetail = () => {
     Number(lead.internal_bim_cost ?? 0) +
     Number(lead.internal_processing_hours ?? 0) * INTERNAL.outsourcedBimHourly;
   const breakdown = (lead.estimate_breakdown as unknown as { label: string; basis: string; amount: number }[]) ?? [];
+  const callClicked = events.some((e) => e.event === "call_clicked" || e.event === "call_scheduled");
+  const abandonedAfterContact =
+    !callClicked &&
+    (lead.call_status ?? "NOT_SCHEDULED") === "NOT_SCHEDULED" &&
+    ["NEW", "QUALIFIED"].includes(lead.status) &&
+    Date.now() - new Date(lead.created_at).getTime() > 3600000;
 
   return (
     <AdminShell>
@@ -60,6 +90,21 @@ const LeadDetail = () => {
           <p className="mono text-[11px] tracking-[0.16em] text-accent">{lead.reference}</p>
           <h1 className="mt-2 font-display text-4xl">{lead.client_name ?? "Unnamed lead"}</h1>
           <p className="mt-1 text-sm text-muted-foreground">{lead.company_name ?? "—"}</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {lead.priority && (
+              <span className="border border-border px-3 py-1 mono text-[10px] uppercase tracking-[0.12em]">
+                Priority {lead.priority} · internal
+              </span>
+            )}
+            {lead.existing_client && (
+              <span className="border border-border px-3 py-1 mono text-[10px] uppercase tracking-[0.12em]">Existing client</span>
+            )}
+            {abandonedAfterContact && (
+              <span className="border border-accent px-3 py-1 mono text-[10px] uppercase tracking-[0.12em] text-accent">
+                Abandoned after contact
+              </span>
+            )}
+          </div>
         </div>
         <div className="flex flex-wrap gap-3">
           <label className="sr-only" htmlFor="status">Status</label>
@@ -108,18 +153,22 @@ const LeadDetail = () => {
               {lead.has_existing_data ?? "—"}
               {lead.existing_formats.length > 0 && ` · ${lead.existing_formats.join(", ")}`}
             </Row>
+            <Row label="Added from suggestions">{lead.cross_sell.join(", ") || "—"}</Row>
+            <Row label="Existing client">{lead.existing_client ? "Yes — worked with C4 before" : "No"}</Row>
             <Row label="Notes">{lead.notes ?? "—"}</Row>
           </dl>
 
           <h2 className="label mt-12">Attribution</h2>
           <dl className="mt-4 border-t border-border">
             <Row label="Lead source">{lead.lead_source ?? "—"}</Row>
-            <Row label="Campaign">{lead.campaign ?? "—"}</Row>
-            <Row label="Landing variant">{lead.landing_variant ?? "—"}</Row>
+            <Row label="Campaign">{lead.campaign_slug ?? lead.campaign ?? "—"}</Row>
+            <Row label="Campaign id">{lead.campaign_id ?? "—"}</Row>
+            <Row label="Landing page">{lead.landing_page ?? lead.landing_variant ?? "—"}</Row>
             <Row label="UTM">
               {[lead.utm_source, lead.utm_medium, lead.utm_campaign, lead.utm_content, lead.utm_term].filter(Boolean).join(" / ") || "—"}
             </Row>
             <Row label="Referrer">{lead.referrer ?? "—"}</Row>
+            <Row label="Session">{lead.session_id ?? "—"}</Row>
           </dl>
         </section>
 
@@ -163,6 +212,32 @@ const LeadDetail = () => {
                 {money(lead.internal_gross_margin)}
                 {mid > 0 && <span className="text-muted-foreground"> · {(((mid - internalCost) / mid) * 100).toFixed(0)}%</span>}
               </Row>
+            </dl>
+          </div>
+
+          <div className="mt-12 border border-border bg-muted/40 p-6">
+            <h2 className="label">Internal lead priority — never shown to clients</h2>
+            <dl className="mt-4 border-t border-border">
+              <Row label="Priority">{lead.priority ?? "—"} · score {lead.priority_score ?? "—"}</Row>
+              <Row label="Signals">
+                <ul className="space-y-1">
+                  {lead.priority_reasons.map((r) => <li key={r}>{r}</li>)}
+                  {lead.priority_reasons.length === 0 && "—"}
+                </ul>
+              </Row>
+              <Row label="Note">Operational priority only. C4 still reviews and approves every project.</Row>
+            </dl>
+          </div>
+
+          <div className="mt-12">
+            <h2 className="label">Acquisition activity</h2>
+            <dl className="mt-4 border-t border-border">
+              {events.map((e) => (
+                <Row key={`${e.event}-${e.created_at}`} label={e.event.replace(/_/g, " ")}>
+                  {new Date(e.created_at).toLocaleString()}
+                </Row>
+              ))}
+              {events.length === 0 && <Row label="Events">No tracked events for this reference.</Row>}
             </dl>
           </div>
 

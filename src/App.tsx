@@ -13,6 +13,8 @@ import ScanarLegacy from "./pages/ScanarLegacy";
 import NotFound from "./pages/NotFound";
 import V2Home from "./pages/v2/V2Home";
 import Configurator from "./pages/v2/Configurator";
+import CampaignLanding from "./pages/v2/CampaignLanding";
+import { CAMPAIGNS } from "./config/campaigns";
 import AdminLogin from "./pages/admin/AdminLogin";
 import Dashboard from "./pages/admin/Dashboard";
 import Leads from "./pages/admin/Leads";
@@ -42,6 +44,11 @@ const App = () => (
         {/* New experience — under review, not yet replacing the live site */}
         <Route path="/v2" element={<V2Home />} />
         <Route path="/v2/scan" element={<Configurator />} />
+
+        {/* Campaign landing pages — one shared template driven by campaign config */}
+        {CAMPAIGNS.map((c) => (
+          <Route key={c.slug} path={`/${c.slug}`} element={<CampaignLanding campaign={c} />} />
+        ))}
 
         {/* Internal admin hub */}
         <Route path="/admin/login" element={<AdminLogin />} />
