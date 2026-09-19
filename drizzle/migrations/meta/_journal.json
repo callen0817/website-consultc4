@@ -36,6 +36,13 @@
       "when": 1789795090747,
       "tag": "0004_acquisition_attribution_and_lead_priority",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1789797473710,
+      "tag": "0005_lead_pricing_basis_audit_fields",
+      "breakpoints": true
     }
   ]
 }
