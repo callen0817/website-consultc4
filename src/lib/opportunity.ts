@@ -447,7 +447,13 @@ export function draftOutreach(
     return { subject, body, landing: match.landing, url: link.url, relationship: false };
   }
 
-  const subject = place ? `Existing conditions for ${place}` : `Existing conditions for your ${match.trigger.label.toLowerCase()}`;
+  const topic =
+    match.landing === "drone"
+      ? "Aerial capture"
+      : match.landing === "matterport"
+        ? "Property documentation"
+        : "Existing conditions";
+  const subject = place ? `${topic} for ${place}` : `${topic} for your ${match.trigger.label.toLowerCase()}`;
   const body = [
     `Hi ${firstName(input.contactName)},`,
     "",
