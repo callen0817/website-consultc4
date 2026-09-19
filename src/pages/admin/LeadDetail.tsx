@@ -1,0 +1,179 @@
+import { useEffect, useState } from "react";
+import { Link, useParams } from "react-router-dom";
+import AdminShell from "./AdminShell";
+import { PIPELINE } from "./Leads";
+import { supabase } from "@/integrations/supabase/client";
+import { money } from "@/lib/estimate";
+import { COMMERCIAL, INTERNAL } from "@/config/businessRules";
+import { toast } from "@/hooks/use-toast";
+import type { Tables } from "@/integrations/supabase/types";
+
+type Lead = Tables<"leads">;
+
+const Row = ({ label, children }: { label: string; children: React.ReactNode }) => (
+  <div className="grid gap-1 border-b border-border py-4 sm:grid-cols-3">
+    <dt className="label normal-case tracking-[0.06em]">{label}</dt>
+    <dd className="sm:col-span-2 text-sm leading-relaxed">{children}</dd>
+  </div>
+);
+
+const LeadDetail = () => {
+  const { id } = useParams();
+  const [lead, setLead] = useState<Lead | null>(null);
+
+  useEffect(() => {
+    if (!id) return;
+    supabase.from("leads").select("*").eq("id", id).maybeSingle().then(({ data }) => setLead(data));
+  }, [id]);
+
+  const update = async (patch: Partial<Lead>) => {
+    if (!lead) return;
+    const { error } = await supabase.from("leads").update(patch).eq("id", lead.id);
+    if (error) return toast({ title: "Update failed", description: error.message, variant: "destructive" });
+    setLead({ ...lead, ...patch } as Lead);
+    toast({ title: "Lead updated" });
+  };
+
+  if (!lead) {
+    return (
+      <AdminShell>
+        <p className="text-sm text-muted-foreground">Loading lead…</p>
+      </AdminShell>
+    );
+  }
+
+  const mid = ((Number(lead.estimate_low ?? 0)) + Number(lead.estimate_high ?? 0)) / 2;
+  const internalCost =
+    Number(lead.internal_travel_cost ?? 0) +
+    Number(lead.internal_bim_cost ?? 0) +
+    Number(lead.internal_processing_hours ?? 0) * INTERNAL.outsourcedBimHourly;
+  const breakdown = (lead.estimate_breakdown as unknown as { label: string; basis: string; amount: number }[]) ?? [];
+
+  return (
+    <AdminShell>
+      <Link to="/admin/leads" className="mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground hover:text-foreground">
+        ← All leads
+      </Link>
+
+      <div className="mt-6 flex flex-wrap items-end justify-between gap-6">
+        <div>
+          <p className="mono text-[11px] tracking-[0.16em] text-accent">{lead.reference}</p>
+          <h1 className="mt-2 font-display text-4xl">{lead.client_name ?? "Unnamed lead"}</h1>
+          <p className="mt-1 text-sm text-muted-foreground">{lead.company_name ?? "—"}</p>
+        </div>
+        <div className="flex flex-wrap gap-3">
+          <label className="sr-only" htmlFor="status">Status</label>
+          <select
+            id="status"
+            value={lead.status}
+            onChange={(e) => update({ status: e.target.value })}
+            className="border border-border bg-background px-4 py-2 mono text-[11px] uppercase tracking-[0.12em]"
+          >
+            {PIPELINE.map((s) => <option key={s} value={s}>{s.replace(/_/g, " ")}</option>)}
+          </select>
+          <label className="sr-only" htmlFor="call">Call status</label>
+          <select
+            id="call"
+            value={lead.call_status ?? "NOT_SCHEDULED"}
+            onChange={(e) => update({ call_status: e.target.value })}
+            className="border border-border bg-background px-4 py-2 mono text-[11px] uppercase tracking-[0.12em]"
+          >
+            {["NOT_SCHEDULED", "SCHEDULED", "COMPLETED", "NO_RESPONSE"].map((s) => (
+              <option key={s} value={s}>{s.replace(/_/g, " ")}</option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      <div className="mt-12 grid gap-16 lg:grid-cols-2">
+        <section>
+          <h2 className="label">Contact</h2>
+          <dl className="mt-4 border-t border-border">
+            <Row label="Email">{lead.email ?? "—"}</Row>
+            <Row label="Phone">{lead.phone ?? "—"}</Row>
+            <Row label="Project address">{[lead.address, lead.city, lead.state, lead.country].filter(Boolean).join(", ") || "—"}</Row>
+            <Row label="Created">{new Date(lead.created_at).toLocaleString()}</Row>
+            <Row label="Last activity">{new Date(lead.last_activity_at).toLocaleString()}</Row>
+          </dl>
+
+          <h2 className="label mt-12">Project</h2>
+          <dl className="mt-4 border-t border-border">
+            <Row label="Project type">{lead.project_type ?? "—"}</Row>
+            <Row label="Requested deliverables">{lead.deliverables.join(", ") || "—"}</Row>
+            <Row label="Size">
+              {lead.size_unknown ? "Unknown — confirm on call" : lead.size_value ? `${Number(lead.size_value).toLocaleString()} ${lead.size_unit}` : "—"}
+            </Row>
+            <Row label="Timeline">{lead.timeline ?? "—"}{lead.target_date ? ` · ${lead.target_date}` : ""}</Row>
+            <Row label="Existing input data">
+              {lead.has_existing_data ?? "—"}
+              {lead.existing_formats.length > 0 && ` · ${lead.existing_formats.join(", ")}`}
+            </Row>
+            <Row label="Notes">{lead.notes ?? "—"}</Row>
+          </dl>
+
+          <h2 className="label mt-12">Attribution</h2>
+          <dl className="mt-4 border-t border-border">
+            <Row label="Lead source">{lead.lead_source ?? "—"}</Row>
+            <Row label="Campaign">{lead.campaign ?? "—"}</Row>
+            <Row label="Landing variant">{lead.landing_variant ?? "—"}</Row>
+            <Row label="UTM">
+              {[lead.utm_source, lead.utm_medium, lead.utm_campaign, lead.utm_content, lead.utm_term].filter(Boolean).join(" / ") || "—"}
+            </Row>
+            <Row label="Referrer">{lead.referrer ?? "—"}</Row>
+          </dl>
+        </section>
+
+        <section>
+          <h2 className="label">Recommendation</h2>
+          <dl className="mt-4 border-t border-border">
+            <Row label="Capture method">{lead.recommended_method ?? "—"}</Row>
+            <Row label="Equipment">{lead.recommended_equipment ?? "—"}</Row>
+            <Row label="Deliverables">{lead.recommended_deliverables.join(" · ") || "—"}</Row>
+            <Row label="Rationale">
+              <ul className="space-y-1">{lead.recommendation_reasons.map((r) => <li key={r}>{r}</li>)}</ul>
+            </Row>
+          </dl>
+
+          <h2 className="label mt-12">Customer estimate</h2>
+          <dl className="mt-4 border-t border-border">
+            <Row label="Range">{lead.estimate_low != null ? `${money(lead.estimate_low)} – ${money(lead.estimate_high)}` : "Review required"}</Row>
+            <Row label="Breakdown">
+              <ul className="space-y-1">
+                {breakdown.map((b) => (
+                  <li key={b.label} className="flex justify-between gap-6">
+                    <span>{b.label}<span className="block text-xs text-muted-foreground">{b.basis}</span></span>
+                    <span>{money(b.amount)}</span>
+                  </li>
+                ))}
+                {breakdown.length === 0 && "—"}
+              </ul>
+            </Row>
+            <Row label="Location">{lead.location_review_required ? "CUSTOM LOCATION REVIEW REQUIRED" : "Established coverage"}</Row>
+            <Row label="Retainer">{COMMERCIAL.retainerPercent}% · card fee {COMMERCIAL.creditCardFeePercent}%</Row>
+          </dl>
+
+          <div className="mt-12 border border-border bg-muted/40 p-6">
+            <h2 className="label">Internal only — never shown to clients</h2>
+            <dl className="mt-4 border-t border-border">
+              <Row label="Travel / contractor cost">{money(lead.internal_travel_cost)}</Row>
+              <Row label="Outsourced BIM cost">{money(lead.internal_bim_cost)} @ ${INTERNAL.outsourcedBimHourly}/hr</Row>
+              <Row label="Processing effort">{Number(lead.internal_processing_hours ?? 0).toFixed(1)} hrs</Row>
+              <Row label="Total internal cost">{money(internalCost)}</Row>
+              <Row label="Estimated gross contribution">
+                {money(lead.internal_gross_margin)}
+                {mid > 0 && <span className="text-muted-foreground"> · {(((mid - internalCost) / mid) * 100).toFixed(0)}%</span>}
+              </Row>
+            </dl>
+          </div>
+
+          <div className="mt-10 flex flex-wrap gap-3">
+            <Link to="/admin/proposal" className="btn-outline">Proposal preview</Link>
+            <Link to="/admin/invoice" className="btn-outline">Invoice preview</Link>
+          </div>
+        </section>
+      </div>
+    </AdminShell>
+  );
+};
+
+export default LeadDetail;
