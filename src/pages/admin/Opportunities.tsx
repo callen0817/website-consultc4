@@ -5,6 +5,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { money } from "@/lib/estimate";
 import { OUTREACH_STATUSES } from "@/config/opportunityRules";
 import { NOT_ENOUGH_INFORMATION } from "@/lib/opportunity";
+import { processNewSignals } from "@/lib/opportunityStore";
+import { toast } from "sonner";
 
 export interface OpportunityRow {
   id: string;
@@ -129,6 +131,16 @@ const Opportunities = () => {
           </p>
         </div>
         <div className="flex gap-3">
+          <button
+            onClick={async () => {
+              const { processed } = await processNewSignals();
+              toast.success(processed ? `${processed} new signal(s) researched` : "No unprocessed signals");
+              if (processed) window.location.reload();
+            }}
+            className="btn-outline"
+          >
+            Process new signals
+          </button>
           <Link to="/admin/opportunities/import" className="btn-outline">Import CSV</Link>
           <Link to="/admin/outreach" className="btn-solid">Outreach queue</Link>
         </div>
