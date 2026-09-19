@@ -26,6 +26,7 @@ import Opportunities from "./pages/admin/Opportunities";
 import OpportunityDetail from "./pages/admin/OpportunityDetail";
 import OpportunityImport from "./pages/admin/OpportunityImport";
 import OpportunityOutreach from "./pages/admin/OpportunityOutreach";
+import PermitIntelligence from "./pages/admin/PermitIntelligence";
 
 const queryClient = new QueryClient();
 
@@ -66,6 +67,7 @@ const App = () => (
         <Route path="/admin/opportunities/import" element={<OpportunityImport />} />
         <Route path="/admin/opportunities/:id" element={<OpportunityDetail />} />
         <Route path="/admin/outreach" element={<OpportunityOutreach />} />
+        <Route path="/admin/permits" element={<PermitIntelligence />} />
         <Route path="/admin/proposal" element={<ProposalPreview />} />
         <Route path="/admin/invoice" element={<InvoicePreview />} />
         {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}

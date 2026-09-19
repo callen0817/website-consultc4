@@ -8,6 +8,14 @@ import { NOT_ENOUGH_INFORMATION } from "@/lib/opportunity";
 import { promoteToLead } from "@/lib/opportunityStore";
 import { toast } from "sonner";
 
+interface Participant {
+  id: string;
+  role: string;
+  name: string;
+  source_field: string | null;
+  confidence: string | null;
+}
+
 interface Signal {
   id: string;
   source: string;
@@ -39,6 +47,7 @@ const OpportunityDetail = () => {
   const navigate = useNavigate();
   const [o, setO] = useState<any>(null);
   const [signals, setSignals] = useState<Signal[]>([]);
+  const [participants, setParticipants] = useState<Participant[]>([]);
   const [subject, setSubject] = useState("");
   const [body, setBody] = useState("");
   const [saving, setSaving] = useState(false);
@@ -55,6 +64,12 @@ const OpportunityDetail = () => {
         .eq("opportunity_id", id)
         .order("detected_at", { ascending: false });
       setSignals((sig as Signal[]) ?? []);
+      const { data: parts } = await supabase
+        .from("opportunity_participants")
+        .select("id,role,name,source_field,confidence")
+        .eq("opportunity_id", id)
+        .order("role");
+      setParticipants((parts as Participant[]) ?? []);
     })();
   }, [id]);
 
@@ -134,6 +149,78 @@ const OpportunityDetail = () => {
           ))}
         </div>
       </Section>
+
+      {o.permit_number && (
+        <Section title="Source record (verifiable)">
+          <Row label="Agency" value={o.source_agency} />
+          <Row label="Dataset" value={o.source_dataset} />
+          <Row label="Record" value={o.permit_number ?? o.source_record_id} />
+          <Row label="Market" value={o.source_market} />
+          <Row
+            label="Retrieved"
+            value={o.source_retrieved_at ? new Date(o.source_retrieved_at).toLocaleString() : "—"}
+          />
+          <Row
+            label="Official source"
+            value={
+              o.source_url ? (
+                <a href={o.source_url} target="_blank" rel="noreferrer" className="break-all text-accent underline">
+                  {o.source_url}
+                </a>
+              ) : (
+                "The agency publishes no per-record URL"
+              )
+            }
+          />
+        </Section>
+      )}
+
+      {o.permit_relevance && (
+        <Section title="Permit facts">
+          <Row label="Permit type" value={o.permit_type} />
+          <Row label="Permit status" value={o.permit_status ?? "Not published"} />
+          <Row label="Work category" value={o.permit_category?.replace(/-/g, " ") ?? "Unclassified"} />
+          <Row label="Likely C4 relevance" value={o.permit_relevance} />
+          <Row
+            label="Permit construction value"
+            value={
+              o.permit_valuation != null ? (
+                <>
+                  {money(o.permit_valuation)}
+                  <span className="block mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
+                    Public permit value — not C4 revenue
+                  </span>
+                </>
+              ) : (
+                "Not published"
+              )
+            }
+          />
+          <Row label="Applied" value={o.permit_applied_date ?? "—"} />
+          <Row label="Filed" value={o.permit_filed_date ?? "—"} />
+          <Row label="Issued" value={o.permit_issued_date ?? "—"} />
+          <Row label="Last source update" value={o.permit_last_update ?? "—"} />
+        </Section>
+      )}
+
+      {participants.length > 0 && (
+        <Section title="Project participants named in the record">
+          {participants.map((p) => (
+            <Row
+              key={p.id}
+              label={p.role}
+              value={
+                <>
+                  {p.name}
+                  <span className="block mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
+                    field {p.source_field ?? "—"} · match confidence {p.confidence ?? "—"}
+                  </span>
+                </>
+              }
+            />
+          ))}
+        </Section>
+      )}
 
       <Section title="Project / property">
         <Row label="Company" value={o.company} />

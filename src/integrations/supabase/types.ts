@@ -867,6 +867,16 @@ export type Database = {
           outreach_status: string
           outreach_subject: string | null
           outreach_url: string | null
+          permit_applied_date: string | null
+          permit_category: string | null
+          permit_filed_date: string | null
+          permit_issued_date: string | null
+          permit_last_update: string | null
+          permit_number: string | null
+          permit_relevance: string | null
+          permit_status: string | null
+          permit_type: string | null
+          permit_valuation: number | null
           phone: string | null
           potential_value_basis: string | null
           potential_value_high: number | null
@@ -883,6 +893,11 @@ export type Database = {
           recommended_services: string[]
           signal_count: number
           source: string | null
+          source_agency: string | null
+          source_dataset: string | null
+          source_market: string | null
+          source_record_id: string | null
+          source_retrieved_at: string | null
           source_url: string | null
           square_feet: number | null
           stage: string
@@ -932,6 +947,16 @@ export type Database = {
           outreach_status?: string
           outreach_subject?: string | null
           outreach_url?: string | null
+          permit_applied_date?: string | null
+          permit_category?: string | null
+          permit_filed_date?: string | null
+          permit_issued_date?: string | null
+          permit_last_update?: string | null
+          permit_number?: string | null
+          permit_relevance?: string | null
+          permit_status?: string | null
+          permit_type?: string | null
+          permit_valuation?: number | null
           phone?: string | null
           potential_value_basis?: string | null
           potential_value_high?: number | null
@@ -948,6 +973,11 @@ export type Database = {
           recommended_services?: string[]
           signal_count?: number
           source?: string | null
+          source_agency?: string | null
+          source_dataset?: string | null
+          source_market?: string | null
+          source_record_id?: string | null
+          source_retrieved_at?: string | null
           source_url?: string | null
           square_feet?: number | null
           stage?: string
@@ -997,6 +1027,16 @@ export type Database = {
           outreach_status?: string
           outreach_subject?: string | null
           outreach_url?: string | null
+          permit_applied_date?: string | null
+          permit_category?: string | null
+          permit_filed_date?: string | null
+          permit_issued_date?: string | null
+          permit_last_update?: string | null
+          permit_number?: string | null
+          permit_relevance?: string | null
+          permit_status?: string | null
+          permit_type?: string | null
+          permit_valuation?: number | null
           phone?: string | null
           potential_value_basis?: string | null
           potential_value_high?: number | null
@@ -1013,6 +1053,11 @@ export type Database = {
           recommended_services?: string[]
           signal_count?: number
           source?: string | null
+          source_agency?: string | null
+          source_dataset?: string | null
+          source_market?: string | null
+          source_record_id?: string | null
+          source_retrieved_at?: string | null
           source_url?: string | null
           square_feet?: number | null
           stage?: string
@@ -1049,6 +1094,50 @@ export type Database = {
           },
         ]
       }
+      opportunity_participants: {
+        Row: {
+          confidence: string
+          created_at: string
+          id: string
+          name: string
+          normalized_name: string
+          opportunity_id: string | null
+          role: string
+          source: string | null
+          source_field: string | null
+        }
+        Insert: {
+          confidence?: string
+          created_at?: string
+          id?: string
+          name: string
+          normalized_name: string
+          opportunity_id?: string | null
+          role: string
+          source?: string | null
+          source_field?: string | null
+        }
+        Update: {
+          confidence?: string
+          created_at?: string
+          id?: string
+          name?: string
+          normalized_name?: string
+          opportunity_id?: string | null
+          role?: string
+          source?: string | null
+          source_field?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "opportunity_participants_opportunity_id_fkey"
+            columns: ["opportunity_id"]
+            isOneToOne: false
+            referencedRelation: "opportunities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       opportunity_signals: {
         Row: {
           created_at: string
@@ -1057,7 +1146,13 @@ export type Database = {
           is_demo: boolean
           metadata: Json
           opportunity_id: string
+          permit_status: string | null
+          permit_valuation: number | null
+          relevance: string | null
+          retrieved_at: string | null
           source: string
+          source_agency: string | null
+          source_dataset: string | null
           source_record_id: string | null
           source_url: string | null
           summary: string | null
@@ -1072,7 +1167,13 @@ export type Database = {
           is_demo?: boolean
           metadata?: Json
           opportunity_id: string
+          permit_status?: string | null
+          permit_valuation?: number | null
+          relevance?: string | null
+          retrieved_at?: string | null
           source: string
+          source_agency?: string | null
+          source_dataset?: string | null
           source_record_id?: string | null
           source_url?: string | null
           summary?: string | null
@@ -1087,7 +1188,13 @@ export type Database = {
           is_demo?: boolean
           metadata?: Json
           opportunity_id?: string
+          permit_status?: string | null
+          permit_valuation?: number | null
+          relevance?: string | null
+          retrieved_at?: string | null
           source?: string
+          source_agency?: string | null
+          source_dataset?: string | null
           source_record_id?: string | null
           source_url?: string | null
           summary?: string | null
@@ -1107,40 +1214,151 @@ export type Database = {
       }
       opportunity_sources: {
         Row: {
+          access_limits: string | null
+          adapter: string | null
+          agency: string | null
           category: string
           config: Json
           created_at: string
+          cursor_field: string | null
+          data_quality: Json
+          dataset: string | null
+          endpoint: string | null
+          field_availability: Json
+          historical_depth: string | null
           id: string
+          last_cursor: string | null
+          last_run_at: string | null
+          last_run_summary: Json
+          market: string | null
           name: string
           notes: string | null
           provider_kind: string
+          record_url_template: string | null
           requires_paid_plan: boolean
           slug: string
           status: string
+          update_frequency: string | null
         }
         Insert: {
+          access_limits?: string | null
+          adapter?: string | null
+          agency?: string | null
           category: string
           config?: Json
           created_at?: string
+          cursor_field?: string | null
+          data_quality?: Json
+          dataset?: string | null
+          endpoint?: string | null
+          field_availability?: Json
+          historical_depth?: string | null
           id?: string
+          last_cursor?: string | null
+          last_run_at?: string | null
+          last_run_summary?: Json
+          market?: string | null
           name: string
           notes?: string | null
           provider_kind: string
+          record_url_template?: string | null
           requires_paid_plan?: boolean
           slug: string
           status?: string
+          update_frequency?: string | null
         }
         Update: {
+          access_limits?: string | null
+          adapter?: string | null
+          agency?: string | null
           category?: string
           config?: Json
           created_at?: string
+          cursor_field?: string | null
+          data_quality?: Json
+          dataset?: string | null
+          endpoint?: string | null
+          field_availability?: Json
+          historical_depth?: string | null
           id?: string
+          last_cursor?: string | null
+          last_run_at?: string | null
+          last_run_summary?: Json
+          market?: string | null
           name?: string
           notes?: string | null
           provider_kind?: string
+          record_url_template?: string | null
           requires_paid_plan?: boolean
           slug?: string
           status?: string
+          update_frequency?: string | null
+        }
+        Relationships: []
+      }
+      permit_sync_runs: {
+        Row: {
+          agency: string | null
+          created: number
+          dataset: string | null
+          dry_run: boolean
+          enriched: number
+          error: string | null
+          finished_at: string | null
+          high: number
+          id: string
+          low: number
+          market: string | null
+          medium: number
+          not_relevant: number
+          quality: Json
+          records_examined: number
+          relevant: number
+          source_slug: string
+          started_at: string
+          window_days: number | null
+        }
+        Insert: {
+          agency?: string | null
+          created?: number
+          dataset?: string | null
+          dry_run?: boolean
+          enriched?: number
+          error?: string | null
+          finished_at?: string | null
+          high?: number
+          id?: string
+          low?: number
+          market?: string | null
+          medium?: number
+          not_relevant?: number
+          quality?: Json
+          records_examined?: number
+          relevant?: number
+          source_slug: string
+          started_at?: string
+          window_days?: number | null
+        }
+        Update: {
+          agency?: string | null
+          created?: number
+          dataset?: string | null
+          dry_run?: boolean
+          enriched?: number
+          error?: string | null
+          finished_at?: string | null
+          high?: number
+          id?: string
+          low?: number
+          market?: string | null
+          medium?: number
+          not_relevant?: number
+          quality?: Json
+          records_examined?: number
+          relevant?: number
+          source_slug?: string
+          started_at?: string
+          window_days?: number | null
         }
         Relationships: []
       }

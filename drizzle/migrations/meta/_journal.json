@@ -50,6 +50,13 @@
       "when": 1789810421608,
       "tag": "0006_opportunity_engine",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1789857482416,
+      "tag": "0007_permit_intelligence",
+      "breakpoints": true
     }
   ]
 }
