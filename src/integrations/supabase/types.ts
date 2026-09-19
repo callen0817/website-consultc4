@@ -14,16 +14,1162 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      activities: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          detail: string | null
+          id: string
+          kind: string
+          lead_id: string | null
+          payload: Json
+          project_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          detail?: string | null
+          id?: string
+          kind: string
+          lead_id?: string | null
+          payload?: Json
+          project_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          detail?: string | null
+          id?: string
+          kind?: string
+          lead_id?: string | null
+          payload?: Json
+          project_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "activities_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "activities_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      campaigns: {
+        Row: {
+          active: boolean
+          channel: string | null
+          created_at: string
+          id: string
+          landing_variant: string | null
+          name: string
+          slug: string
+        }
+        Insert: {
+          active?: boolean
+          channel?: string | null
+          created_at?: string
+          id?: string
+          landing_variant?: string | null
+          name: string
+          slug: string
+        }
+        Update: {
+          active?: boolean
+          channel?: string | null
+          created_at?: string
+          id?: string
+          landing_variant?: string | null
+          name?: string
+          slug?: string
+        }
+        Relationships: []
+      }
+      capture_recommendations: {
+        Row: {
+          accuracy_note: string | null
+          created_at: string
+          equipment: string | null
+          id: string
+          lead_id: string | null
+          method: string
+          rationale: string[]
+        }
+        Insert: {
+          accuracy_note?: string | null
+          created_at?: string
+          equipment?: string | null
+          id?: string
+          lead_id?: string | null
+          method: string
+          rationale?: string[]
+        }
+        Update: {
+          accuracy_note?: string | null
+          created_at?: string
+          equipment?: string | null
+          id?: string
+          lead_id?: string | null
+          method?: string
+          rationale?: string[]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "capture_recommendations_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      clients: {
+        Row: {
+          company_id: string | null
+          created_at: string
+          email: string | null
+          full_name: string
+          id: string
+          phone: string | null
+          title: string | null
+          updated_at: string
+        }
+        Insert: {
+          company_id?: string | null
+          created_at?: string
+          email?: string | null
+          full_name: string
+          id?: string
+          phone?: string | null
+          title?: string | null
+          updated_at?: string
+        }
+        Update: {
+          company_id?: string | null
+          created_at?: string
+          email?: string | null
+          full_name?: string
+          id?: string
+          phone?: string | null
+          title?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "clients_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      companies: {
+        Row: {
+          address: string | null
+          created_at: string
+          id: string
+          name: string
+          updated_at: string
+          website: string | null
+        }
+        Insert: {
+          address?: string | null
+          created_at?: string
+          id?: string
+          name: string
+          updated_at?: string
+          website?: string | null
+        }
+        Update: {
+          address?: string | null
+          created_at?: string
+          id?: string
+          name?: string
+          updated_at?: string
+          website?: string | null
+        }
+        Relationships: []
+      }
+      contractor_capabilities: {
+        Row: {
+          contractor_id: string | null
+          equipment_slug: string
+          id: string
+          notes: string | null
+        }
+        Insert: {
+          contractor_id?: string | null
+          equipment_slug: string
+          id?: string
+          notes?: string | null
+        }
+        Update: {
+          contractor_id?: string | null
+          equipment_slug?: string
+          id?: string
+          notes?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contractor_capabilities_contractor_id_fkey"
+            columns: ["contractor_id"]
+            isOneToOne: false
+            referencedRelation: "contractors"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      contractors: {
+        Row: {
+          active: boolean
+          created_at: string
+          day_rate: number | null
+          email: string | null
+          id: string
+          market: string | null
+          name: string
+          notes: string | null
+          phone: string | null
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          day_rate?: number | null
+          email?: string | null
+          id?: string
+          market?: string | null
+          name: string
+          notes?: string | null
+          phone?: string | null
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          day_rate?: number | null
+          email?: string | null
+          id?: string
+          market?: string | null
+          name?: string
+          notes?: string | null
+          phone?: string | null
+        }
+        Relationships: []
+      }
+      document_templates: {
+        Row: {
+          active: boolean
+          blocks: Json
+          created_at: string
+          id: string
+          kind: string
+          name: string
+        }
+        Insert: {
+          active?: boolean
+          blocks?: Json
+          created_at?: string
+          id?: string
+          kind: string
+          name: string
+        }
+        Update: {
+          active?: boolean
+          blocks?: Json
+          created_at?: string
+          id?: string
+          kind?: string
+          name?: string
+        }
+        Relationships: []
+      }
+      equipment_types: {
+        Row: {
+          active: boolean
+          id: string
+          manufacturer: string | null
+          method: string
+          name: string
+          notes: string | null
+          slug: string
+        }
+        Insert: {
+          active?: boolean
+          id?: string
+          manufacturer?: string | null
+          method: string
+          name: string
+          notes?: string | null
+          slug: string
+        }
+        Update: {
+          active?: boolean
+          id?: string
+          manufacturer?: string | null
+          method?: string
+          name?: string
+          notes?: string | null
+          slug?: string
+        }
+        Relationships: []
+      }
+      estimate_line_items: {
+        Row: {
+          basis: string | null
+          estimate_id: string | null
+          high_amount: number | null
+          id: string
+          internal_only: boolean
+          label: string
+          low_amount: number | null
+          quantity: number | null
+          rate: number | null
+          sort_order: number
+        }
+        Insert: {
+          basis?: string | null
+          estimate_id?: string | null
+          high_amount?: number | null
+          id?: string
+          internal_only?: boolean
+          label: string
+          low_amount?: number | null
+          quantity?: number | null
+          rate?: number | null
+          sort_order?: number
+        }
+        Update: {
+          basis?: string | null
+          estimate_id?: string | null
+          high_amount?: number | null
+          id?: string
+          internal_only?: boolean
+          label?: string
+          low_amount?: number | null
+          quantity?: number | null
+          rate?: number | null
+          sort_order?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "estimate_line_items_estimate_id_fkey"
+            columns: ["estimate_id"]
+            isOneToOne: false
+            referencedRelation: "estimates"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      estimates: {
+        Row: {
+          created_at: string
+          high_total: number | null
+          id: string
+          internal_cost_total: number | null
+          lead_id: string | null
+          low_total: number | null
+          margin_estimate: number | null
+          version: number
+        }
+        Insert: {
+          created_at?: string
+          high_total?: number | null
+          id?: string
+          internal_cost_total?: number | null
+          lead_id?: string | null
+          low_total?: number | null
+          margin_estimate?: number | null
+          version?: number
+        }
+        Update: {
+          created_at?: string
+          high_total?: number | null
+          id?: string
+          internal_cost_total?: number | null
+          lead_id?: string | null
+          low_total?: number | null
+          margin_estimate?: number | null
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "estimates_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      funnel_events: {
+        Row: {
+          campaign: string | null
+          created_at: string
+          event: string
+          id: string
+          landing_variant: string | null
+          lead_id: string | null
+          payload: Json
+          session_id: string | null
+          step: string | null
+        }
+        Insert: {
+          campaign?: string | null
+          created_at?: string
+          event: string
+          id?: string
+          landing_variant?: string | null
+          lead_id?: string | null
+          payload?: Json
+          session_id?: string | null
+          step?: string | null
+        }
+        Update: {
+          campaign?: string | null
+          created_at?: string
+          event?: string
+          id?: string
+          landing_variant?: string | null
+          lead_id?: string | null
+          payload?: Json
+          session_id?: string | null
+          step?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "funnel_events_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      invoice_records: {
+        Row: {
+          address: string | null
+          client_name: string | null
+          company_name: string | null
+          created_at: string
+          email: string | null
+          id: string
+          invoice_date: string | null
+          invoice_number: string | null
+          line_items: Json
+          phone: string | null
+          project_id: string | null
+          status: string
+          subtotal: number | null
+          tax: number | null
+          total: number | null
+          updated_at: string
+        }
+        Insert: {
+          address?: string | null
+          client_name?: string | null
+          company_name?: string | null
+          created_at?: string
+          email?: string | null
+          id?: string
+          invoice_date?: string | null
+          invoice_number?: string | null
+          line_items?: Json
+          phone?: string | null
+          project_id?: string | null
+          status?: string
+          subtotal?: number | null
+          tax?: number | null
+          total?: number | null
+          updated_at?: string
+        }
+        Update: {
+          address?: string | null
+          client_name?: string | null
+          company_name?: string | null
+          created_at?: string
+          email?: string | null
+          id?: string
+          invoice_date?: string | null
+          invoice_number?: string | null
+          line_items?: Json
+          phone?: string | null
+          project_id?: string | null
+          status?: string
+          subtotal?: number | null
+          tax?: number | null
+          total?: number | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "invoice_records_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      issues: {
+        Row: {
+          created_at: string
+          detail: string | null
+          id: string
+          lead_id: string | null
+          project_id: string | null
+          severity: string
+          status: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          detail?: string | null
+          id?: string
+          lead_id?: string | null
+          project_id?: string | null
+          severity?: string
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          detail?: string | null
+          id?: string
+          lead_id?: string | null
+          project_id?: string | null
+          severity?: string
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "issues_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "issues_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      lead_sources: {
+        Row: {
+          active: boolean
+          id: string
+          name: string
+          slug: string
+        }
+        Insert: {
+          active?: boolean
+          id?: string
+          name: string
+          slug: string
+        }
+        Update: {
+          active?: boolean
+          id?: string
+          name?: string
+          slug?: string
+        }
+        Relationships: []
+      }
+      leads: {
+        Row: {
+          address: string | null
+          answers: Json
+          call_status: string | null
+          campaign: string | null
+          city: string | null
+          client_name: string | null
+          company_name: string | null
+          country: string | null
+          created_at: string
+          deliverables: string[]
+          email: string | null
+          estimate_breakdown: Json
+          estimate_high: number | null
+          estimate_low: number | null
+          existing_formats: string[]
+          has_existing_data: string | null
+          id: string
+          internal_bim_cost: number | null
+          internal_gross_margin: number | null
+          internal_processing_hours: number | null
+          internal_travel_cost: number | null
+          landing_variant: string | null
+          last_activity_at: string
+          lead_source: string | null
+          location_review_required: boolean
+          notes: string | null
+          phone: string | null
+          project_type: string | null
+          recommendation_reasons: string[]
+          recommended_deliverables: string[]
+          recommended_equipment: string | null
+          recommended_method: string | null
+          reference: string
+          referrer: string | null
+          size_unit: string | null
+          size_unknown: boolean
+          size_value: number | null
+          state: string | null
+          status: string
+          target_date: string | null
+          timeline: string | null
+          updated_at: string
+          utm_campaign: string | null
+          utm_content: string | null
+          utm_medium: string | null
+          utm_source: string | null
+          utm_term: string | null
+        }
+        Insert: {
+          address?: string | null
+          answers?: Json
+          call_status?: string | null
+          campaign?: string | null
+          city?: string | null
+          client_name?: string | null
+          company_name?: string | null
+          country?: string | null
+          created_at?: string
+          deliverables?: string[]
+          email?: string | null
+          estimate_breakdown?: Json
+          estimate_high?: number | null
+          estimate_low?: number | null
+          existing_formats?: string[]
+          has_existing_data?: string | null
+          id?: string
+          internal_bim_cost?: number | null
+          internal_gross_margin?: number | null
+          internal_processing_hours?: number | null
+          internal_travel_cost?: number | null
+          landing_variant?: string | null
+          last_activity_at?: string
+          lead_source?: string | null
+          location_review_required?: boolean
+          notes?: string | null
+          phone?: string | null
+          project_type?: string | null
+          recommendation_reasons?: string[]
+          recommended_deliverables?: string[]
+          recommended_equipment?: string | null
+          recommended_method?: string | null
+          reference?: string
+          referrer?: string | null
+          size_unit?: string | null
+          size_unknown?: boolean
+          size_value?: number | null
+          state?: string | null
+          status?: string
+          target_date?: string | null
+          timeline?: string | null
+          updated_at?: string
+          utm_campaign?: string | null
+          utm_content?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+          utm_term?: string | null
+        }
+        Update: {
+          address?: string | null
+          answers?: Json
+          call_status?: string | null
+          campaign?: string | null
+          city?: string | null
+          client_name?: string | null
+          company_name?: string | null
+          country?: string | null
+          created_at?: string
+          deliverables?: string[]
+          email?: string | null
+          estimate_breakdown?: Json
+          estimate_high?: number | null
+          estimate_low?: number | null
+          existing_formats?: string[]
+          has_existing_data?: string | null
+          id?: string
+          internal_bim_cost?: number | null
+          internal_gross_margin?: number | null
+          internal_processing_hours?: number | null
+          internal_travel_cost?: number | null
+          landing_variant?: string | null
+          last_activity_at?: string
+          lead_source?: string | null
+          location_review_required?: boolean
+          notes?: string | null
+          phone?: string | null
+          project_type?: string | null
+          recommendation_reasons?: string[]
+          recommended_deliverables?: string[]
+          recommended_equipment?: string | null
+          recommended_method?: string | null
+          reference?: string
+          referrer?: string | null
+          size_unit?: string | null
+          size_unknown?: boolean
+          size_value?: number | null
+          state?: string | null
+          status?: string
+          target_date?: string | null
+          timeline?: string | null
+          updated_at?: string
+          utm_campaign?: string | null
+          utm_content?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+          utm_term?: string | null
+        }
+        Relationships: []
+      }
+      legal_templates: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          is_active: boolean
+          locked: boolean
+          name: string
+          version: string
+        }
+        Insert: {
+          body: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          locked?: boolean
+          name: string
+          version: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          locked?: boolean
+          name?: string
+          version?: string
+        }
+        Relationships: []
+      }
+      opportunities: {
+        Row: {
+          created_at: string
+          detail: string | null
+          estimated_value: number | null
+          id: string
+          lead_id: string | null
+          stage: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          detail?: string | null
+          estimated_value?: number | null
+          id?: string
+          lead_id?: string | null
+          stage?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          detail?: string | null
+          estimated_value?: number | null
+          id?: string
+          lead_id?: string | null
+          stage?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "opportunities_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pricing_rules: {
+        Row: {
+          active: boolean
+          amount: number
+          id: string
+          internal_only: boolean
+          key: string
+          label: string
+          notes: string | null
+          unit: string
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          amount: number
+          id?: string
+          internal_only?: boolean
+          key: string
+          label: string
+          notes?: string | null
+          unit: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          amount?: number
+          id?: string
+          internal_only?: boolean
+          key?: string
+          label?: string
+          notes?: string | null
+          unit?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      project_requirements: {
+        Row: {
+          created_at: string
+          discipline: string | null
+          exclusions: string[]
+          id: string
+          inclusions: string[]
+          lead_id: string | null
+          lod: string | null
+          notes: string | null
+          project_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          discipline?: string | null
+          exclusions?: string[]
+          id?: string
+          inclusions?: string[]
+          lead_id?: string | null
+          lod?: string | null
+          notes?: string | null
+          project_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          discipline?: string | null
+          exclusions?: string[]
+          id?: string
+          inclusions?: string[]
+          lead_id?: string | null
+          lod?: string | null
+          notes?: string | null
+          project_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "project_requirements_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "project_requirements_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      projects: {
+        Row: {
+          client_id: string | null
+          contract_value: number | null
+          created_at: string
+          drive_folder_created: boolean
+          drive_folder_url: string | null
+          id: string
+          lead_id: string | null
+          name: string
+          percent_complete: number | null
+          project_number: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          client_id?: string | null
+          contract_value?: number | null
+          created_at?: string
+          drive_folder_created?: boolean
+          drive_folder_url?: string | null
+          id?: string
+          lead_id?: string | null
+          name: string
+          percent_complete?: number | null
+          project_number?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          client_id?: string | null
+          contract_value?: number | null
+          created_at?: string
+          drive_folder_created?: boolean
+          drive_folder_url?: string | null
+          id?: string
+          lead_id?: string | null
+          name?: string
+          percent_complete?: number | null
+          project_number?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "projects_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "projects_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      proposal_records: {
+        Row: {
+          assumptions: Json
+          created_at: string
+          exclusions: Json
+          id: string
+          lead_id: string | null
+          legal_template_id: string | null
+          notes: Json
+          prepared_for: string | null
+          pricing_lines: Json
+          project_id: string | null
+          proposal_date: string | null
+          proposal_number: string | null
+          reference: string | null
+          scope_blocks: Json
+          status: string
+          subtotal: number | null
+          tax: number | null
+          total: number | null
+          updated_at: string
+        }
+        Insert: {
+          assumptions?: Json
+          created_at?: string
+          exclusions?: Json
+          id?: string
+          lead_id?: string | null
+          legal_template_id?: string | null
+          notes?: Json
+          prepared_for?: string | null
+          pricing_lines?: Json
+          project_id?: string | null
+          proposal_date?: string | null
+          proposal_number?: string | null
+          reference?: string | null
+          scope_blocks?: Json
+          status?: string
+          subtotal?: number | null
+          tax?: number | null
+          total?: number | null
+          updated_at?: string
+        }
+        Update: {
+          assumptions?: Json
+          created_at?: string
+          exclusions?: Json
+          id?: string
+          lead_id?: string | null
+          legal_template_id?: string | null
+          notes?: Json
+          prepared_for?: string | null
+          pricing_lines?: Json
+          project_id?: string | null
+          proposal_date?: string | null
+          proposal_number?: string | null
+          reference?: string | null
+          scope_blocks?: Json
+          status?: string
+          subtotal?: number | null
+          tax?: number | null
+          total?: number | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "proposal_records_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "proposal_records_legal_template_id_fkey"
+            columns: ["legal_template_id"]
+            isOneToOne: false
+            referencedRelation: "legal_templates"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "proposal_records_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      quotes: {
+        Row: {
+          created_at: string
+          id: string
+          lead_id: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+          total: number | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          lead_id?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          total?: number | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          lead_id?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          total?: number | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quotes_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      service_types: {
+        Row: {
+          active: boolean
+          category: string | null
+          id: string
+          name: string
+          slug: string
+          sort_order: number
+        }
+        Insert: {
+          active?: boolean
+          category?: string | null
+          id?: string
+          name: string
+          slug: string
+          sort_order?: number
+        }
+        Update: {
+          active?: boolean
+          category?: string | null
+          id?: string
+          name?: string
+          slug?: string
+          sort_order?: number
+        }
+        Relationships: []
+      }
+      settings: {
+        Row: {
+          description: string | null
+          key: string
+          updated_at: string
+          value: Json
+        }
+        Insert: {
+          description?: string | null
+          key: string
+          updated_at?: string
+          value: Json
+        }
+        Update: {
+          description?: string | null
+          key?: string
+          updated_at?: string
+          value?: Json
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "staff"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +1296,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "staff"],
+    },
   },
 } as const
