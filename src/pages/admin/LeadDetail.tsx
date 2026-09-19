@@ -215,6 +215,32 @@ const LeadDetail = () => {
             </dl>
           </div>
 
+          <div className="mt-12 border border-border bg-muted/40 p-6">
+            <h2 className="label">Internal lead priority — never shown to clients</h2>
+            <dl className="mt-4 border-t border-border">
+              <Row label="Priority">{lead.priority ?? "—"} · score {lead.priority_score ?? "—"}</Row>
+              <Row label="Signals">
+                <ul className="space-y-1">
+                  {lead.priority_reasons.map((r) => <li key={r}>{r}</li>)}
+                  {lead.priority_reasons.length === 0 && "—"}
+                </ul>
+              </Row>
+              <Row label="Note">Operational priority only. C4 still reviews and approves every project.</Row>
+            </dl>
+          </div>
+
+          <div className="mt-12">
+            <h2 className="label">Acquisition activity</h2>
+            <dl className="mt-4 border-t border-border">
+              {events.map((e) => (
+                <Row key={`${e.event}-${e.created_at}`} label={e.event.replace(/_/g, " ")}>
+                  {new Date(e.created_at).toLocaleString()}
+                </Row>
+              ))}
+              {events.length === 0 && <Row label="Events">No tracked events for this reference.</Row>}
+            </dl>
+          </div>
+
           <div className="mt-10 flex flex-wrap gap-3">
             <Link to="/admin/proposal" className="btn-outline">Proposal preview</Link>
             <Link to="/admin/invoice" className="btn-outline">Invoice preview</Link>
