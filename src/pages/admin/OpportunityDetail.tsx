@@ -1,0 +1,280 @@
+import { useEffect, useState } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import AdminShell from "./AdminShell";
+import { supabase } from "@/integrations/supabase/client";
+import { money } from "@/lib/estimate";
+import { OUTREACH_STATUSES } from "@/config/opportunityRules";
+import { NOT_ENOUGH_INFORMATION } from "@/lib/opportunity";
+import { promoteToLead } from "@/lib/opportunityStore";
+import { toast } from "sonner";
+
+interface Signal {
+  id: string;
+  source: string;
+  source_url: string | null;
+  source_record_id: string | null;
+  trigger: string | null;
+  trigger_date: string | null;
+  detected_at: string;
+  summary: string | null;
+  is_demo: boolean;
+}
+
+const Row = ({ label, value }: { label: string; value: React.ReactNode }) => (
+  <div className="grid grid-cols-3 gap-4 border-b border-border py-3 text-sm">
+    <span className="mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">{label}</span>
+    <span className="col-span-2">{value ?? "—"}</span>
+  </div>
+);
+
+const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
+  <section className="mt-12">
+    <h2 className="mono text-[11px] uppercase tracking-[0.18em] text-accent">{title}</h2>
+    <div className="mt-4 border-t border-border">{children}</div>
+  </section>
+);
+
+const OpportunityDetail = () => {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const [o, setO] = useState<any>(null);
+  const [signals, setSignals] = useState<Signal[]>([]);
+  const [subject, setSubject] = useState("");
+  const [body, setBody] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    (async () => {
+      const { data } = await supabase.from("opportunities").select("*").eq("id", id).single();
+      setO(data);
+      setSubject(data?.outreach_subject ?? "");
+      setBody(data?.outreach_body ?? "");
+      const { data: sig } = await supabase
+        .from("opportunity_signals")
+        .select("id,source,source_url,source_record_id,trigger,trigger_date,detected_at,summary,is_demo")
+        .eq("opportunity_id", id)
+        .order("detected_at", { ascending: false });
+      setSignals((sig as Signal[]) ?? []);
+    })();
+  }, [id]);
+
+  const patch = async (fields: Record<string, unknown>, message: string) => {
+    setSaving(true);
+    const { error } = await supabase
+      .from("opportunities")
+      .update({ ...fields, last_activity_at: new Date().toISOString() })
+      .eq("id", id);
+    setSaving(false);
+    if (error) return toast.error(error.message);
+    setO({ ...o, ...fields });
+    toast.success(message);
+  };
+
+  if (!o) {
+    return (
+      <AdminShell>
+        <p className="text-sm text-muted-foreground">Loading opportunity…</p>
+      </AdminShell>
+    );
+  }
+
+  return (
+    <AdminShell>
+      <Link to="/admin/opportunities" className="mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground hover:text-foreground">
+        ← Opportunities
+      </Link>
+
+      <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="font-display text-4xl">{o.company ?? o.title}</h1>
+          <p className="mt-2 text-sm text-muted-foreground">{o.title}</p>
+        </div>
+        <div className="flex flex-wrap gap-3">
+          <span className={`mono text-[10px] uppercase tracking-[0.12em] ${o.priority === "HIGH" ? "text-accent" : "text-muted-foreground"}`}>
+            {o.priority} priority · score {Math.round(o.priority_score ?? 0)}
+          </span>
+          <span className="mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">{o.kind}</span>
+          {o.existing_client && <span className="mono text-[10px] uppercase tracking-[0.12em] text-accent">Existing client</span>}
+          {o.is_demo && <span className="mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">Demo record</span>}
+        </div>
+      </div>
+
+      <Section title="Why this exists">
+        <Row label="Source" value={o.source} />
+        <Row label="Trigger" value={o.trigger} />
+        <Row label="Trigger date" value={o.trigger_date} />
+        <Row
+          label="Evidence"
+          value={
+            o.source_url ? (
+              <a href={o.source_url} target="_blank" rel="noreferrer" className="text-accent underline">
+                {o.source_url}
+              </a>
+            ) : (
+              "No source link supplied"
+            )
+          }
+        />
+        <Row label="Signals" value={`${o.signal_count} recorded`} />
+        <div className="py-3">
+          {signals.map((s) => (
+            <div key={s.id} className="border-b border-border/60 py-3 text-sm">
+              <span className="mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
+                {new Date(s.detected_at).toLocaleDateString()} · {s.source}
+                {s.source_record_id ? ` · ${s.source_record_id}` : ""}
+                {s.is_demo ? " · DEMO" : ""}
+              </span>
+              <p className="mt-1">{s.trigger ?? s.summary ?? "—"}</p>
+              {s.source_url && (
+                <a href={s.source_url} target="_blank" rel="noreferrer" className="mono text-[10px] text-accent underline">
+                  {s.source_url}
+                </a>
+              )}
+            </div>
+          ))}
+        </div>
+      </Section>
+
+      <Section title="Project / property">
+        <Row label="Company" value={o.company} />
+        <Row label="Organization" value={o.organization_type} />
+        <Row label="Website" value={o.website} />
+        <Row label="Property" value={o.property_name} />
+        <Row label="Address" value={[o.address, o.city, o.state, o.country].filter(Boolean).join(", ") || "—"} />
+        <Row label="Project type" value={o.detected_project_type} />
+        <Row
+          label="Known size"
+          value={
+            o.square_feet
+              ? `${Number(o.square_feet).toLocaleString()} sq ft`
+              : o.acres
+                ? `${Number(o.acres).toLocaleString()} acres`
+                : "Not supplied"
+          }
+        />
+      </Section>
+
+      <Section title="C4 fit">
+        <Row label="Suggested service" value={(o.recommended_services ?? []).join(", ") || o.recommended_service} />
+        <Row label="Suggested equipment" value={o.recommended_equipment ?? "Determined on review"} />
+        <Row
+          label="Potential value"
+          value={
+            o.potential_value_low != null ? (
+              `${money(o.potential_value_low)} – ${money(o.potential_value_high)}`
+            ) : (
+              <span className="mono text-[11px] uppercase tracking-[0.12em]">{NOT_ENOUGH_INFORMATION}</span>
+            )
+          }
+        />
+        <Row label="Pricing basis" value={o.potential_value_basis} />
+        <Row
+          label="Coverage"
+          value={o.coverage_status === "COVERED" ? `Established coverage — ${o.coverage_market}` : "Location review required"}
+        />
+        <Row label="Confidence" value={o.confidence} />
+        <div className="py-4">
+          <span className="mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">Priority reasons</span>
+          <ul className="mt-2 space-y-1 text-sm">
+            {(o.priority_reasons ?? []).map((r: string) => (
+              <li key={r} className="text-muted-foreground">{r}</li>
+            ))}
+          </ul>
+        </div>
+      </Section>
+
+      <Section title="Contact">
+        <Row label="Name" value={o.contact_name} />
+        <Row label="Role" value={o.contact_title ? `${o.contact_title} · ${o.contact_role_match}` : "Not identified"} />
+        <Row label="Email" value={o.email} />
+        <Row label="Phone" value={o.phone} />
+        <Row label="Source / confidence" value={[o.contact_source, o.confidence].filter(Boolean).join(" · ") || "—"} />
+      </Section>
+
+      <Section title="Outreach">
+        <Row label="Status" value={o.outreach_status.replace(/_/g, " ")} />
+        <Row label="Landing page" value={o.outreach_landing_page} />
+        <Row
+          label="Attributed link"
+          value={o.outreach_url ? <span className="break-all text-xs">{o.outreach_url}</span> : "—"}
+        />
+        <div className="space-y-3 py-4">
+          <input
+            value={subject}
+            onChange={(e) => setSubject(e.target.value)}
+            aria-label="Outreach subject"
+            className="w-full border border-border bg-background px-4 py-3 text-sm outline-none focus:border-foreground"
+          />
+          <textarea
+            value={body}
+            onChange={(e) => setBody(e.target.value)}
+            rows={14}
+            aria-label="Outreach message"
+            className="w-full border border-border bg-background px-4 py-3 text-sm outline-none focus:border-foreground"
+          />
+          <div className="flex flex-wrap gap-3">
+            <button
+              disabled={saving}
+              onClick={() => patch({ outreach_subject: subject, outreach_body: body, outreach_status: "DRAFT_READY" }, "Draft saved")}
+              className="btn-outline"
+            >
+              Save edit
+            </button>
+            <button
+              disabled={saving}
+              onClick={() =>
+                patch(
+                  {
+                    outreach_subject: subject,
+                    outreach_body: body,
+                    outreach_status: "READY_TO_SEND",
+                    outreach_approved_at: new Date().toISOString(),
+                  },
+                  "Approved — ready to send",
+                )
+              }
+              className="btn-solid"
+            >
+              Approve
+            </button>
+            <button disabled={saving} onClick={() => patch({ outreach_status: "NOT_INTERESTED" }, "Rejected")} className="btn-outline">
+              Reject
+            </button>
+            <button
+              disabled={saving || Boolean(o.promoted_lead_id)}
+              onClick={async () => {
+                try {
+                  const leadId = await promoteToLead(o.id);
+                  toast.success("Promoted to lead");
+                  navigate(`/admin/leads/${leadId}`);
+                } catch (e: any) {
+                  toast.error(e.message ?? "Could not promote");
+                }
+              }}
+              className="btn-solid"
+            >
+              {o.promoted_lead_id ? "Already a lead" : "Promote to lead"}
+            </button>
+          </div>
+          <label className="block">
+            <span className="mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">Set status</span>
+            <select
+              value={o.outreach_status}
+              onChange={(e) => patch({ outreach_status: e.target.value }, "Status updated")}
+              className="mt-2 block border border-border bg-background px-3 py-2 text-xs"
+            >
+              {OUTREACH_STATUSES.map((s) => (
+                <option key={s} value={s}>{s.replace(/_/g, " ")}</option>
+              ))}
+            </select>
+          </label>
+          <p className="mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
+            Sending is not automated — approved messages are sent by C4.
+          </p>
+        </div>
+      </Section>
+    </AdminShell>
+  );
+};
+
+export default OpportunityDetail;
