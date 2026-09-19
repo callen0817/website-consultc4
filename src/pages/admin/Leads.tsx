@@ -1,0 +1,101 @@
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import AdminShell from "./AdminShell";
+import { supabase } from "@/integrations/supabase/client";
+import { money } from "@/lib/estimate";
+
+export const PIPELINE = [
+  "NEW",
+  "QUALIFIED",
+  "CALL_REQUIRED",
+  "QUOTE_PREPARATION",
+  "QUOTE_REVIEW",
+  "PROPOSAL_SENT",
+  "WON",
+  "LOST",
+  "ACTIVE",
+  "COMPLETE",
+] as const;
+
+interface Row {
+  id: string;
+  reference: string;
+  status: string;
+  client_name: string | null;
+  company_name: string | null
+  city: string | null;
+  project_type: string | null;
+  estimate_low: number | null;
+  estimate_high: number | null;
+  location_review_required: boolean;
+  created_at: string;
+}
+
+export const LeadTable = ({ statuses, title }: { statuses?: string[]; title: string }) => {
+  const [rows, setRows] = useState<Row[]>([]);
+  const [filter, setFilter] = useState<string>("ALL");
+
+  useEffect(() => {
+    (async () => {
+      let q = supabase
+        .from("leads")
+        .select("id,reference,status,client_name,company_name,city,project_type,estimate_low,estimate_high,location_review_required,created_at")
+        .order("created_at", { ascending: false });
+      if (statuses) q = q.in("status", statuses);
+      const { data } = await q;
+      setRows(data ?? []);
+    })();
+  }, [statuses]);
+
+  const visible = filter === "ALL" ? rows : rows.filter((r) => r.status === filter);
+
+  return (
+    <AdminShell>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <h1 className="font-display text-4xl">{title}</h1>
+        {!statuses && (
+          <div className="flex flex-wrap gap-2">
+            {["ALL", ...PIPELINE].map((s) => (
+              <button
+                key={s}
+                onClick={() => setFilter(s)}
+                className={`border px-3 py-1.5 mono text-[10px] uppercase tracking-[0.12em] ${
+                  filter === s ? "border-foreground" : "border-border text-muted-foreground hover:border-foreground"
+                }`}
+              >
+                {s.replace(/_/g, " ")}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <div className="mt-10 border-t border-border">
+        {visible.map((r) => (
+          <Link key={r.id} to={`/admin/leads/${r.id}`} className="grid grid-cols-12 gap-3 border-b border-border py-5 text-sm hover:bg-muted/60">
+            <span className="col-span-6 sm:col-span-2 mono text-[11px] tracking-[0.12em] text-accent">{r.reference}</span>
+            <span className="col-span-6 sm:col-span-3">
+              {r.client_name ?? "—"}
+              {r.company_name && <span className="block text-xs text-muted-foreground">{r.company_name}</span>}
+            </span>
+            <span className="col-span-4 sm:col-span-2 text-muted-foreground">{r.project_type ?? "—"}</span>
+            <span className="col-span-4 sm:col-span-2 text-muted-foreground">
+              {r.city ?? "—"}
+              {r.location_review_required && <span className="block mono text-[10px] uppercase tracking-[0.1em] text-accent">Location review</span>}
+            </span>
+            <span className="col-span-4 sm:col-span-2 text-right sm:text-left">
+              {r.estimate_low != null ? `${money(r.estimate_low)}–${money(r.estimate_high)}` : "—"}
+            </span>
+            <span className="hidden sm:col-span-1 sm:block mono text-[10px] uppercase tracking-[0.1em] text-muted-foreground">
+              {r.status.replace(/_/g, " ")}
+            </span>
+          </Link>
+        ))}
+        {visible.length === 0 && <p className="py-8 text-sm text-muted-foreground">Nothing here yet.</p>}
+      </div>
+    </AdminShell>
+  );
+};
+
+const Leads = () => <LeadTable title="Leads" />;
+export default Leads;
