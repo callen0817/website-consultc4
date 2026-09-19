@@ -35,7 +35,7 @@ const demo = {
     { label: "LiDAR capture and registration", amount: 5000 },
     { label: "Revit existing-conditions model", amount: 12500 },
   ],
-  taxRate: 0,
+  taxRate: null as number | null,
   notes: [
     `Standard retainer of ${COMMERCIAL.retainerPercent}% due at award.`,
     `Credit card transactions are subject to a ${COMMERCIAL.creditCardFeePercent}% processing fee.`,
@@ -53,7 +53,7 @@ const ProposalPreview = () => {
   const [d] = useState(demo);
   const [legalTerms, setLegalTerms] = useState("Loading approved terms…");
   const subtotal = d.pricing.reduce((s, p) => s + p.amount, 0);
-  const tax = subtotal * d.taxRate;
+  const tax = d.taxRate == null ? null : subtotal * d.taxRate;
 
   useEffect(() => {
     let active = true;
@@ -119,7 +119,7 @@ const ProposalPreview = () => {
               <tr><td className="py-1">Tax</td><td className="py-1 text-right">{money(tax)}</td></tr>
               <tr className="border-t border-border">
                 <td className="pt-3 font-display text-lg">Proposal total</td>
-                <td className="pt-3 text-right font-display text-lg">{money(subtotal + tax)}</td>
+                <td className="pt-3 text-right font-display text-lg">{money(subtotal + (tax ?? 0))}</td>
               </tr>
             </tbody>
           </table>

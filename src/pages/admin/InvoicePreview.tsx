@@ -24,13 +24,13 @@ const demo = {
       percentComplete: 40,
     },
   ],
-  taxRate: 0,
+  taxRate: null as number | null,
 };
 
 const InvoicePreview = () => {
   const lines = demo.lines.map((l) => ({ ...l, current: l.contractValue * (l.percentComplete / 100) }));
   const subtotal = lines.reduce((s, l) => s + l.current, 0);
-  const tax = subtotal * demo.taxRate;
+  const tax = demo.taxRate == null ? null : subtotal * demo.taxRate;
 
   return (
     <AdminShell>
@@ -86,7 +86,7 @@ const InvoicePreview = () => {
               <tr><td colSpan={3} className="py-1">Tax</td><td className="py-1 text-right">{money(tax)}</td></tr>
               <tr className="border-t border-border">
                 <td colSpan={3} className="pt-3 font-display text-lg">Total</td>
-                <td className="pt-3 text-right font-display text-lg">{money(subtotal + tax)}</td>
+                <td className="pt-3 text-right font-display text-lg">{money(subtotal + (tax ?? 0))}</td>
               </tr>
             </tbody>
           </table>
@@ -94,9 +94,7 @@ const InvoicePreview = () => {
 
         <section className="mt-12 border-t border-border pt-6 text-sm leading-relaxed">
           <h2 className="mono text-[11px] uppercase tracking-[0.2em]">Payment</h2>
-          <p className="mt-4 text-muted-foreground">
-            Credit card transactions are subject to a {COMMERCIAL.creditCardFeePercent}% processing fee.
-          </p>
+          <p className="mt-4 text-muted-foreground">—</p>
           <p className="mt-6">Thank you for your business.</p>
         </section>
       </article>
