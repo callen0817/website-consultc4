@@ -108,18 +108,22 @@ const LeadDetail = () => {
               {lead.has_existing_data ?? "—"}
               {lead.existing_formats.length > 0 && ` · ${lead.existing_formats.join(", ")}`}
             </Row>
+            <Row label="Added from suggestions">{lead.cross_sell.join(", ") || "—"}</Row>
+            <Row label="Existing client">{lead.existing_client ? "Yes — worked with C4 before" : "No"}</Row>
             <Row label="Notes">{lead.notes ?? "—"}</Row>
           </dl>
 
           <h2 className="label mt-12">Attribution</h2>
           <dl className="mt-4 border-t border-border">
             <Row label="Lead source">{lead.lead_source ?? "—"}</Row>
-            <Row label="Campaign">{lead.campaign ?? "—"}</Row>
-            <Row label="Landing variant">{lead.landing_variant ?? "—"}</Row>
+            <Row label="Campaign">{lead.campaign_slug ?? lead.campaign ?? "—"}</Row>
+            <Row label="Campaign id">{lead.campaign_id ?? "—"}</Row>
+            <Row label="Landing page">{lead.landing_page ?? lead.landing_variant ?? "—"}</Row>
             <Row label="UTM">
               {[lead.utm_source, lead.utm_medium, lead.utm_campaign, lead.utm_content, lead.utm_term].filter(Boolean).join(" / ") || "—"}
             </Row>
             <Row label="Referrer">{lead.referrer ?? "—"}</Row>
+            <Row label="Session">{lead.session_id ?? "—"}</Row>
           </dl>
         </section>
 
