@@ -41,6 +41,10 @@ export interface OpportunityInput {
   trigger?: string | null;
   triggerDate?: string | null;
   squareFeet?: number | null;
+  /** Public-permit classification, when the record came from a permit feed. */
+  permitRelevance?: "HIGH" | "MEDIUM" | "LOW" | null;
+  /** The permit's published construction value — a project signal, never C4 revenue. */
+  permitValuation?: number | null;
   acres?: number | null;
   notes?: string | null;
   existingClient?: boolean;
@@ -344,13 +348,27 @@ export function scoreOpportunity(
   if (org && RECURRING_DEMAND_ORGS.includes(org)) add(S.recurringDemand.points, S.recurringDemand.reason);
   if (input.alreadyUnderway) add(S.alreadyUnderway.points, S.alreadyUnderway.reason);
 
-  const priority = score >= S.thresholds.high ? "HIGH" : score >= S.thresholds.medium ? "MEDIUM" : "LOW";
+  if (input.permitRelevance) {
+    const band = S.permitRelevance[input.permitRelevance];
+    add(band.points, band.reason);
+  }
+  if (input.permitValuation != null) {
+    const band = S.permitValuation.find((b) => input.permitValuation! >= b.atLeast)!;
+    if (band.points) add(band.points, `${band.reason}`);
+  }
+
+  let priority = score >= S.thresholds.high ? "HIGH" : score >= S.thresholds.medium ? "MEDIUM" : "LOW";
+  // A permit describing minor work never reaches HIGH on market and service fit alone.
+  if (input.permitRelevance === "LOW" && priority === "HIGH") {
+    priority = "MEDIUM";
+    reasons.push("Capped at medium — permit scope reads as minor work");
+  }
 
   // Confidence reflects how much of the record is factually known, not enthusiasm.
   const known = [match.trigger != null, sf != null, input.contactName != null, input.email != null, input.sourceUrl != null].filter(Boolean).length;
   const confidence = known >= 4 ? "HIGH" : known >= 2 ? "MEDIUM" : "LOW";
 
-  return { priority, score, reasons, confidence };
+  return { priority: priority as OpportunityScore["priority"], score, reasons, confidence };
 }
 
 /* --------------------------------------------------------------- attribution */

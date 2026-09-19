@@ -410,4 +410,20 @@ export const OPPORTUNITY_SCORING = {
   recurringDemand: { points: 8, reason: "Organization likely to generate repeat work" },
   alreadyUnderway: { points: -10, reason: "Project appears already underway — capture window may have passed" },
   accountOpportunity: { points: -6, reason: "Account-level interest, no confirmed project" },
+  /**
+   * Public-permit relevance, from the permit's own scope of work. A permit that
+   * reads like minor trade work is pushed down even when the market and service
+   * match; a large or clearly documented renovation is pushed up.
+   */
+  permitRelevance: {
+    HIGH: { points: 12, reason: "Permit scope strongly indicates a reality-capture need" },
+    MEDIUM: { points: 4, reason: "Permit scope plausibly indicates a capture need" },
+    LOW: { points: -22, reason: "Permit scope reads as minor work — capped below high priority" },
+  },
+  permitValuation: [
+    { atLeast: 5_000_000, points: 14, reason: "Permit construction value above $5M" },
+    { atLeast: 1_000_000, points: 9, reason: "Permit construction value above $1M" },
+    { atLeast: 250_000, points: 5, reason: "Permit construction value above $250K" },
+    { atLeast: 0, points: 0, reason: "Permit construction value modest or not published" },
+  ],
 } as const;

@@ -1,0 +1,191 @@
+/**
+ * Permit relevance classification for C4.
+ *
+ * Nothing here invents facts. It only reads the text and numbers a public record
+ * actually provides, and decides how likely the work is to need reality capture.
+ *
+ * Relevance:
+ *   HIGH         — high-value work type AND a real size / valuation signal
+ *   MEDIUM       — high-value work type, size unknown
+ *   LOW          — plausibly commercial but the record is too thin to judge
+ *   NOT_RELEVANT — clearly a micro-permit or non-construction permit
+ *
+ * LOW records are still ingested (never silently discarded); NOT_RELEVANT records
+ * are counted in the run report but not turned into opportunities.
+ */
+
+export type Relevance = "HIGH" | "MEDIUM" | "LOW" | "NOT_RELEVANT";
+
+export interface PermitCategory {
+  slug: string;
+  label: string;
+  keywords: string[];
+  /** Internal service suggestion shown to C4 — editable, never promised to a client. */
+  services: string[];
+  equipmentHint?: string;
+}
+
+/** High-value work types, strongest first. */
+export const PERMIT_CATEGORIES: PermitCategory[] = [
+  { slug: "hotel-renovation", label: "Hotel / hospitality renovation", keywords: ["hotel", "motel", "resort", "guestroom", "guest room", "hospitality"], services: ["LiDAR Scanning", "Scan-to-BIM", "Matterport"], equipmentHint: "NavVis VLX / Leica RTC360" },
+  { slug: "hospital-renovation", label: "Hospital / medical renovation", keywords: ["hospital", "medical center", "medical office", "clinic", "surgery center", "patient tower", "healthcare"], services: ["Existing Conditions", "LiDAR Scanning", "Scan-to-BIM"], equipmentHint: "Leica RTC360" },
+  { slug: "data-center", label: "Data-center work", keywords: ["data center", "data centre", "colocation", "server room", "server hall"], services: ["LiDAR Scanning", "Scan-to-BIM"], equipmentHint: "Leica RTC360" },
+  { slug: "adaptive-reuse", label: "Adaptive reuse / change of use", keywords: ["adaptive reuse", "change of use", "conversion", "convert existing", "redevelopment"], services: ["Existing Conditions", "LiDAR Scanning", "Scan-to-BIM"] },
+  { slug: "interior-renovation", label: "Interior renovation / alteration", keywords: ["interior renovation", "interior alteration", "interior remodel", "alteration", "alt-1", "alt 1", "alt-2", "remodel", "renovation", "renovate", "refurbish", "interior build"], services: ["Existing Conditions", "LiDAR Scanning", "Scan-to-CAD", "Scan-to-BIM"] },
+  { slug: "tenant-improvement", label: "Tenant improvement / fit-out", keywords: ["tenant improvement", "tenant build", "tenant space", "fit-out", "fit out", "buildout", "build-out", "white box", "shell and core"], services: ["Existing Conditions", "Scan-to-CAD", "Floor Plans"] },
+  { slug: "office-renovation", label: "Office renovation", keywords: ["office renovation", "office remodel", "office alteration", "office build"], services: ["Existing Conditions", "Scan-to-CAD", "Scan-to-BIM"] },
+  { slug: "retail-renovation", label: "Retail renovation", keywords: ["retail", "restaurant", "store remodel", "storefront", "mercantile"], services: ["Existing Conditions", "Floor Plans", "Scan-to-CAD"] },
+  { slug: "school-renovation", label: "School / university renovation", keywords: ["school", "university", "college", "campus", "classroom", "educational"], services: ["Existing Conditions", "LiDAR Scanning", "Scan-to-BIM"] },
+  { slug: "multifamily-renovation", label: "Multifamily renovation", keywords: ["multifamily", "multi-family", "apartment building", "apartment renovation", "condominium", "dormitory"], services: ["Existing Conditions", "Floor Plans", "Matterport"] },
+  { slug: "industrial-renovation", label: "Industrial / warehouse renovation", keywords: ["industrial", "warehouse", "manufacturing", "distribution center", "plant"], services: ["Existing Conditions", "LiDAR Scanning", "Scan-to-BIM"] },
+  { slug: "facade-envelope", label: "Facade / building envelope", keywords: ["facade", "façade", "curtain wall", "cladding", "envelope", "exterior wall", "stucco", "waterproofing", "local law 11", "fisp", "40 year recertification", "40-year recertification", "restoration of exterior"], services: ["Terrestrial LiDAR", "Existing Conditions", "Scan-to-BIM"], equipmentHint: "Leica RTC360" },
+  { slug: "roof", label: "Roof replacement / roofing", keywords: ["roof", "reroof", "re-roof", "roofing"], services: ["Drone Capture", "Photogrammetry"], equipmentHint: "Drone photogrammetry platform" },
+  { slug: "historic-renovation", label: "Historic renovation", keywords: ["historic", "landmark", "preservation", "certificate of appropriateness"], services: ["Existing Conditions", "Terrestrial LiDAR", "Scan-to-BIM"], equipmentHint: "Leica RTC360" },
+  { slug: "structural-renovation", label: "Structural renovation", keywords: ["structural", "shoring", "foundation repair", "seismic retrofit", "soft story", "reinforcement"], services: ["Existing Conditions", "LiDAR Scanning", "Scan-to-BIM"] },
+  { slug: "mep-renovation", label: "Major MEP renovation", keywords: ["mechanical upgrade", "hvac replacement", "chiller", "air handler", "electrical service upgrade", "riser replacement", "mep upgrade", "central plant", "sprinkler system"], services: ["Existing Conditions", "LiDAR Scanning", "Scan-to-BIM"] },
+  { slug: "major-addition", label: "Major addition", keywords: ["addition", "expansion", "new floor", "vertical extension", "enlargement"], services: ["Existing Conditions", "LiDAR Scanning", "Scan-to-BIM"] },
+  { slug: "facility-modernization", label: "Facility modernization / capital upgrade", keywords: ["modernization", "capital improvement", "facility upgrade", "infrastructure upgrade", "renovation program"], services: ["Existing Conditions", "LiDAR Scanning"] },
+  { slug: "demolition-redevelopment", label: "Demolition tied to redevelopment", keywords: ["interior demolition", "partial demolition", "demolition of interior", "selective demolition", "demo permit"], services: ["Existing Conditions", "LiDAR Scanning"] },
+];
+
+/** Clearly irrelevant micro-permits. */
+export const EXCLUSION_KEYWORDS = [
+  "water heater", "fixture replacement", "plumbing repair", "sewer lateral", "backflow",
+  "electrical repair", "outlet", "light fixture replace", "ev charger", "generator residential",
+  "fence", "gate manual", "driveway", "sidewalk repair", "shed", "carport", "awning residential",
+  "pool", "spa", "hot tub", "deck residential", "window replacement residential",
+  "sign permit", "signage face change", "banner", "temporary sign", "canopy sign",
+  "smoke detector", "water softener", "irrigation", "landscape residential", "tree removal",
+  "mechanical replacement residential", "a/c changeout", "ac changeout", "furnace replacement",
+  "re-roof residential single family", "solar panel residential", "garage door", "burglar alarm",
+  "food truck", "special event", "parking permit", "right of way", "row notification",
+  "underground fiber", "utility connection", "gas test", "elevator inspection",
+];
+
+/** Permit descriptions that read as small residential work. */
+const RESIDENTIAL_HINTS = ["single family", "single-family", "sfr", "duplex", "townhome interior", "residence", "residential"];
+
+const norm = (s: unknown) => String(s ?? "").toLowerCase();
+
+export interface Classification {
+  relevance: Relevance;
+  category: PermitCategory | null;
+  services: string[];
+  equipmentHint: string | null;
+  reasons: string[];
+}
+
+export interface ClassifyInput {
+  description?: string | null;
+  permitType?: string | null;
+  propertyType?: string | null;
+  squareFeet?: number | null;
+  valuation?: number | null;
+}
+
+/** Deterministic relevance + service fit from the record's own text and numbers. */
+export function classifyPermit(input: ClassifyInput): Classification {
+  const hay = [input.description, input.permitType, input.propertyType].map(norm).join(" ");
+  const reasons: string[] = [];
+
+  const category = PERMIT_CATEGORIES.find((c) => c.keywords.some((k) => hay.includes(k))) ?? null;
+  const excluded = EXCLUSION_KEYWORDS.find((k) => hay.includes(k)) ?? null;
+  const residential =
+    RESIDENTIAL_HINTS.some((k) => hay.includes(k)) &&
+    (input.squareFeet == null || input.squareFeet < 6000) &&
+    (input.valuation == null || input.valuation < 500_000);
+
+  if (excluded && !category) {
+    return { relevance: "NOT_RELEVANT", category: null, services: [], equipmentHint: null, reasons: [`Micro-permit signal ("${excluded}") and no high-value work type.`] };
+  }
+  if (residential && !category) {
+    return { relevance: "NOT_RELEVANT", category: null, services: [], equipmentHint: null, reasons: ["Small residential work with no commercial work type."] };
+  }
+  if (!category) {
+    return {
+      relevance: "LOW",
+      category: null,
+      services: [],
+      equipmentHint: null,
+      reasons: ["No high-value work type detected in the record text — kept for review, not discarded."],
+    };
+  }
+
+  reasons.push(`${category.label} detected in the permit record.`);
+  let relevance: Relevance = "MEDIUM";
+
+  if (input.squareFeet != null && input.squareFeet >= 5000) {
+    relevance = "HIGH";
+    reasons.push(`Square footage reported by the source (${Math.round(input.squareFeet).toLocaleString()} sq ft).`);
+  } else if (input.valuation != null && input.valuation >= 500_000) {
+    relevance = "HIGH";
+    reasons.push(`Reported construction valuation ${formatUsd(input.valuation)}.`);
+  } else if (input.squareFeet != null || input.valuation != null) {
+    reasons.push("Size or valuation present but below the high-relevance threshold.");
+  } else {
+    reasons.push("No square footage or valuation in the record — size unknown.");
+  }
+
+  if (residential) {
+    relevance = relevance === "HIGH" ? "MEDIUM" : "LOW";
+    reasons.push("Residential property type — down-ranked.");
+  }
+  if (excluded) {
+    relevance = relevance === "HIGH" ? "MEDIUM" : "LOW";
+    reasons.push(`Minor-work wording also present ("${excluded}") — down-ranked.`);
+  }
+
+  return { relevance, category, services: category.services, equipmentHint: category.equipmentHint ?? null, reasons };
+}
+
+export const formatUsd = (n: number) =>
+  `$${Math.round(n).toLocaleString("en-US")}`;
+
+/* ------------------------------------------------- organization normalization */
+
+const ORG_NOISE =
+  /\b(llc|l\.l\.c|inc|incorporated|corp|corporation|co|company|ltd|limited|lp|llp|pllc|plc|group|holdings|associates|architects|architecture|architect|engineering|engineers|construction|builders|contracting|contractors|development|developers|properties|property|management|the|and)\b/g;
+
+export const normalizeOrg = (name?: string | null) =>
+  String(name ?? "")
+    .toLowerCase()
+    .replace(/&/g, " and ")
+    .replace(ORG_NOISE, " ")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim()
+    .replace(/\s+/g, "-");
+
+/**
+ * Conservative organization matching. Identical normalized stems are treated as a
+ * likely match (HIGH); a stem that merely contains the other is a possible match
+ * (LOW) and is never merged automatically.
+ */
+export function orgMatchConfidence(a?: string | null, b?: string | null): "HIGH" | "LOW" | "NONE" {
+  const na = normalizeOrg(a);
+  const nb = normalizeOrg(b);
+  if (!na || !nb) return "NONE";
+  if (na === nb) return "HIGH";
+  if (na.length >= 4 && nb.length >= 4 && (na.startsWith(nb) || nb.startsWith(na))) return "LOW";
+  return "NONE";
+}
+
+export type ParticipantRole =
+  | "owner" | "applicant" | "architect" | "engineer" | "contractor" | "expeditor" | "developer" | "other";
+
+export interface Participant {
+  role: ParticipantRole;
+  name: string;
+  sourceField: string;
+  confidence: "HIGH" | "MEDIUM" | "LOW";
+}
+
+/** Organization type inferred only from an explicit role, never guessed from a name. */
+export function orgTypeForRole(role: ParticipantRole): string | null {
+  switch (role) {
+    case "architect": return "architecture-firm";
+    case "contractor": return "general-contractor";
+    case "developer": return "developer";
+    case "owner": return "property-owner";
+    default: return null;
+  }
+}

@@ -152,7 +152,7 @@ export async function upsertOpportunity(input: OpportunityInput): Promise<Upsert
 export async function processNewSignals(): Promise<{ processed: number }> {
   const { data } = await supabase
     .from("opportunities")
-    .select("id,company,organization_type,website,property_name,address,city,state,country,contact_name,contact_title,email,phone,source,source_url,trigger,trigger_date,square_feet,acres,notes,existing_client,is_demo,kind")
+    .select("id,company,organization_type,website,property_name,address,city,state,country,contact_name,contact_title,email,phone,source,source_url,trigger,trigger_date,square_feet,acres,notes,existing_client,is_demo,kind,permit_relevance,permit_valuation")
     .eq("outreach_status", "NOT_RESEARCHED");
 
   let processed = 0;
@@ -180,6 +180,8 @@ export async function processNewSignals(): Promise<{ processed: number }> {
       notes: r.notes,
       existingClient: r.existing_client,
       isDemo: r.is_demo,
+      permitRelevance: (r.permit_relevance as "HIGH" | "MEDIUM" | "LOW" | null) ?? null,
+      permitValuation: r.permit_valuation == null ? null : Number(r.permit_valuation),
     };
     const built = buildOpportunity(input);
     const { error } = await supabase

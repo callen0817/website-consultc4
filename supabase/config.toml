@@ -4,3 +4,8 @@ project_id = "tuacybvbnqxojbgpqdns"
 # a user JWT, since the caller is a machine, not a signed-in staff member.
 [functions.ingest-opportunity]
 verify_jwt = false
+
+# Daily permit sync: called by n8n with the OPPORTUNITY_INGEST_TOKEN header, not a
+# user JWT. Validated in code; there is no unauthenticated path.
+[functions.permit-sync]
+verify_jwt = false
