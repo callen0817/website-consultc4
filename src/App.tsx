@@ -19,9 +19,13 @@ import AdminLogin from "./pages/admin/AdminLogin";
 import Dashboard from "./pages/admin/Dashboard";
 import Leads from "./pages/admin/Leads";
 import LeadDetail from "./pages/admin/LeadDetail";
-import { Quotes, Active, Issues, Opportunities } from "./pages/admin/AdminLists";
+import { Quotes, Active, Issues } from "./pages/admin/AdminLists";
 import ProposalPreview from "./pages/admin/ProposalPreview";
 import InvoicePreview from "./pages/admin/InvoicePreview";
+import Opportunities from "./pages/admin/Opportunities";
+import OpportunityDetail from "./pages/admin/OpportunityDetail";
+import OpportunityImport from "./pages/admin/OpportunityImport";
+import OpportunityOutreach from "./pages/admin/OpportunityOutreach";
 
 const queryClient = new QueryClient();
 
@@ -59,6 +63,9 @@ const App = () => (
         <Route path="/admin/active" element={<Active />} />
         <Route path="/admin/issues" element={<Issues />} />
         <Route path="/admin/opportunities" element={<Opportunities />} />
+        <Route path="/admin/opportunities/import" element={<OpportunityImport />} />
+        <Route path="/admin/opportunities/:id" element={<OpportunityDetail />} />
+        <Route path="/admin/outreach" element={<OpportunityOutreach />} />
         <Route path="/admin/proposal" element={<ProposalPreview />} />
         <Route path="/admin/invoice" element={<InvoicePreview />} />
         {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
