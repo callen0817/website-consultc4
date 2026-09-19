@@ -6,6 +6,18 @@
 
 export const PRICING = {
   minInvoice: 750,
+  /**
+   * Geographic capture minimum / mobilization charge. CUSTOMER-FACING and always
+   * ADDITIVE to production pricing ($0.25/SF, $1.25/SF, $206.25/hr, day rates do
+   * NOT include it). Drone doubles the tier. Not charged when no new capture is
+   * performed (BIM from existing usable data).
+   */
+  geoMinimum: {
+    captureTechPresent: 500,
+    captureNoTech: 1000,
+    droneTechPresent: 1000,
+    droneNoTech: 2000,
+  },
   lidarBase: 500,
   lidarPerSf: 0.25,
   matterportBase: 500,

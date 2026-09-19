@@ -633,6 +633,13 @@ export type Database = {
           location_review_required: boolean
           notes: string | null
           phone: string | null
+          pricing_calculated: number | null
+          pricing_formula: string | null
+          pricing_geo_minimum: number | null
+          pricing_mode: string | null
+          pricing_processing: number | null
+          pricing_production: number | null
+          pricing_review_flags: string[]
           priority: string | null
           priority_reasons: string[]
           priority_score: number | null
@@ -692,6 +699,13 @@ export type Database = {
           location_review_required?: boolean
           notes?: string | null
           phone?: string | null
+          pricing_calculated?: number | null
+          pricing_formula?: string | null
+          pricing_geo_minimum?: number | null
+          pricing_mode?: string | null
+          pricing_processing?: number | null
+          pricing_production?: number | null
+          pricing_review_flags?: string[]
           priority?: string | null
           priority_reasons?: string[]
           priority_score?: number | null
@@ -751,6 +765,13 @@ export type Database = {
           location_review_required?: boolean
           notes?: string | null
           phone?: string | null
+          pricing_calculated?: number | null
+          pricing_formula?: string | null
+          pricing_geo_minimum?: number | null
+          pricing_mode?: string | null
+          pricing_processing?: number | null
+          pricing_production?: number | null
+          pricing_review_flags?: string[]
           priority?: string | null
           priority_reasons?: string[]
           priority_score?: number | null

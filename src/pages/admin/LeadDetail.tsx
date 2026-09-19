@@ -3,7 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import AdminShell from "./AdminShell";
 import { PIPELINE } from "./Leads";
 import { supabase } from "@/integrations/supabase/client";
-import { money } from "@/lib/estimate";
+import { MODE_LABELS, money, type PricingMode } from "@/lib/estimate";
 import { COMMERCIAL, INTERNAL } from "@/config/businessRules";
 import { toast } from "@/hooks/use-toast";
 import type { Tables } from "@/integrations/supabase/types";
@@ -200,6 +200,31 @@ const LeadDetail = () => {
             <Row label="Location">{lead.location_review_required ? "CUSTOM LOCATION REVIEW REQUIRED" : "Established coverage"}</Row>
             <Row label="Retainer">{COMMERCIAL.retainerPercent}% · card fee {COMMERCIAL.creditCardFeePercent}%</Row>
           </dl>
+
+          <div className="mt-12 border border-border bg-muted/40 p-6">
+            <h2 className="label">Pricing basis — admin only</h2>
+            <dl className="mt-4 border-t border-border">
+              <Row label="Mode">{lead.pricing_mode ? MODE_LABELS[lead.pricing_mode as PricingMode] ?? lead.pricing_mode : "—"}</Row>
+              <Row label="Geographic minimum">{money(lead.pricing_geo_minimum)}</Row>
+              <Row label="Production">{money(lead.pricing_production)}</Row>
+              <Row label="Processing">{Number(lead.pricing_processing ?? 0) > 0 ? money(lead.pricing_processing) : "Included / $0"}</Row>
+              <Row label="Formula">{lead.pricing_formula ?? "—"}</Row>
+              <Row label="Calculated price">{money(lead.pricing_calculated)}</Row>
+              <Row label="Customer estimate">
+                {lead.estimate_low != null ? `${money(lead.estimate_low)} – ${money(lead.estimate_high)}` : "Review required"}
+                <span className="block text-xs text-muted-foreground">−10% / +20% of the calculated price</span>
+              </Row>
+              <Row label="Internal location cost">
+                {lead.internal_travel_cost == null ? "Not established — custom location review" : money(lead.internal_travel_cost)}
+              </Row>
+              <Row label="Additional scope review">
+                <ul className="space-y-1">
+                  {(lead.pricing_review_flags ?? []).map((f) => <li key={f}>{f}</li>)}
+                  {(lead.pricing_review_flags ?? []).length === 0 && "None"}
+                </ul>
+              </Row>
+            </dl>
+          </div>
 
           <div className="mt-12 border border-border bg-muted/40 p-6">
             <h2 className="label">Internal only — never shown to clients</h2>
