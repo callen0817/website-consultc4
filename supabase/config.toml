@@ -1,1 +1,6 @@
 project_id = "tuacybvbnqxojbgpqdns"
+
+# n8n ingestion: authenticated with the OPPORTUNITY_INGEST_TOKEN header instead of
+# a user JWT, since the caller is a machine, not a signed-in staff member.
+[functions.ingest-opportunity]
+verify_jwt = false
