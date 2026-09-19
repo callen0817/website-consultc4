@@ -41,7 +41,7 @@ export const LeadTable = ({ statuses, title }: { statuses?: string[]; title: str
     (async () => {
       let q = supabase
         .from("leads")
-        .select("id,reference,status,client_name,company_name,city,project_type,estimate_low,estimate_high,location_review_required,created_at")
+        .select("id,reference,status,client_name,company_name,city,project_type,estimate_low,estimate_high,location_review_required,priority,campaign_slug,created_at")
         .order("created_at", { ascending: false });
       if (statuses) q = q.in("status", statuses);
       const { data } = await q;
