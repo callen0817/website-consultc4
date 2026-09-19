@@ -831,36 +831,208 @@ export type Database = {
       }
       opportunities: {
         Row: {
+          acres: number | null
+          address: string | null
+          campaign_slug: string | null
+          city: string | null
+          company: string | null
+          company_id: string | null
+          confidence: string | null
+          contact_confidence: string | null
+          contact_name: string | null
+          contact_role_match: string | null
+          contact_source: string | null
+          contact_title: string | null
+          country: string | null
+          coverage_market: string | null
+          coverage_status: string | null
           created_at: string
+          dedupe_key: string | null
           detail: string | null
+          detected_project_type: string | null
+          email: string | null
           estimated_value: number | null
+          existing_client: boolean
           id: string
+          is_demo: boolean
+          kind: string
+          last_activity_at: string
           lead_id: string | null
+          notes: string | null
+          organization_type: string | null
+          outreach_approved_at: string | null
+          outreach_approved_by: string | null
+          outreach_body: string | null
+          outreach_landing_page: string | null
+          outreach_status: string
+          outreach_subject: string | null
+          outreach_url: string | null
+          phone: string | null
+          potential_value_basis: string | null
+          potential_value_high: number | null
+          potential_value_low: number | null
+          pricing_mode: string | null
+          priority: string | null
+          priority_reasons: string[]
+          priority_score: number | null
+          promoted_at: string | null
+          promoted_lead_id: string | null
+          property_name: string | null
+          recommended_equipment: string | null
+          recommended_service: string | null
+          recommended_services: string[]
+          signal_count: number
+          source: string | null
+          source_url: string | null
+          square_feet: number | null
           stage: string
+          state: string | null
           title: string
+          trigger: string | null
+          trigger_date: string | null
+          trigger_slug: string | null
           updated_at: string
+          utm_content: string | null
+          website: string | null
         }
         Insert: {
+          acres?: number | null
+          address?: string | null
+          campaign_slug?: string | null
+          city?: string | null
+          company?: string | null
+          company_id?: string | null
+          confidence?: string | null
+          contact_confidence?: string | null
+          contact_name?: string | null
+          contact_role_match?: string | null
+          contact_source?: string | null
+          contact_title?: string | null
+          country?: string | null
+          coverage_market?: string | null
+          coverage_status?: string | null
           created_at?: string
+          dedupe_key?: string | null
           detail?: string | null
+          detected_project_type?: string | null
+          email?: string | null
           estimated_value?: number | null
+          existing_client?: boolean
           id?: string
+          is_demo?: boolean
+          kind?: string
+          last_activity_at?: string
           lead_id?: string | null
+          notes?: string | null
+          organization_type?: string | null
+          outreach_approved_at?: string | null
+          outreach_approved_by?: string | null
+          outreach_body?: string | null
+          outreach_landing_page?: string | null
+          outreach_status?: string
+          outreach_subject?: string | null
+          outreach_url?: string | null
+          phone?: string | null
+          potential_value_basis?: string | null
+          potential_value_high?: number | null
+          potential_value_low?: number | null
+          pricing_mode?: string | null
+          priority?: string | null
+          priority_reasons?: string[]
+          priority_score?: number | null
+          promoted_at?: string | null
+          promoted_lead_id?: string | null
+          property_name?: string | null
+          recommended_equipment?: string | null
+          recommended_service?: string | null
+          recommended_services?: string[]
+          signal_count?: number
+          source?: string | null
+          source_url?: string | null
+          square_feet?: number | null
           stage?: string
+          state?: string | null
           title: string
+          trigger?: string | null
+          trigger_date?: string | null
+          trigger_slug?: string | null
           updated_at?: string
+          utm_content?: string | null
+          website?: string | null
         }
         Update: {
+          acres?: number | null
+          address?: string | null
+          campaign_slug?: string | null
+          city?: string | null
+          company?: string | null
+          company_id?: string | null
+          confidence?: string | null
+          contact_confidence?: string | null
+          contact_name?: string | null
+          contact_role_match?: string | null
+          contact_source?: string | null
+          contact_title?: string | null
+          country?: string | null
+          coverage_market?: string | null
+          coverage_status?: string | null
           created_at?: string
+          dedupe_key?: string | null
           detail?: string | null
+          detected_project_type?: string | null
+          email?: string | null
           estimated_value?: number | null
+          existing_client?: boolean
           id?: string
+          is_demo?: boolean
+          kind?: string
+          last_activity_at?: string
           lead_id?: string | null
+          notes?: string | null
+          organization_type?: string | null
+          outreach_approved_at?: string | null
+          outreach_approved_by?: string | null
+          outreach_body?: string | null
+          outreach_landing_page?: string | null
+          outreach_status?: string
+          outreach_subject?: string | null
+          outreach_url?: string | null
+          phone?: string | null
+          potential_value_basis?: string | null
+          potential_value_high?: number | null
+          potential_value_low?: number | null
+          pricing_mode?: string | null
+          priority?: string | null
+          priority_reasons?: string[]
+          priority_score?: number | null
+          promoted_at?: string | null
+          promoted_lead_id?: string | null
+          property_name?: string | null
+          recommended_equipment?: string | null
+          recommended_service?: string | null
+          recommended_services?: string[]
+          signal_count?: number
+          source?: string | null
+          source_url?: string | null
+          square_feet?: number | null
           stage?: string
+          state?: string | null
           title?: string
+          trigger?: string | null
+          trigger_date?: string | null
+          trigger_slug?: string | null
           updated_at?: string
+          utm_content?: string | null
+          website?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "opportunities_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "opportunities_lead_id_fkey"
             columns: ["lead_id"]
@@ -868,7 +1040,109 @@ export type Database = {
             referencedRelation: "leads"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "opportunities_promoted_lead_id_fkey"
+            columns: ["promoted_lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
         ]
+      }
+      opportunity_signals: {
+        Row: {
+          created_at: string
+          detected_at: string
+          id: string
+          is_demo: boolean
+          metadata: Json
+          opportunity_id: string
+          source: string
+          source_record_id: string | null
+          source_url: string | null
+          summary: string | null
+          trigger: string | null
+          trigger_date: string | null
+          trigger_slug: string | null
+        }
+        Insert: {
+          created_at?: string
+          detected_at?: string
+          id?: string
+          is_demo?: boolean
+          metadata?: Json
+          opportunity_id: string
+          source: string
+          source_record_id?: string | null
+          source_url?: string | null
+          summary?: string | null
+          trigger?: string | null
+          trigger_date?: string | null
+          trigger_slug?: string | null
+        }
+        Update: {
+          created_at?: string
+          detected_at?: string
+          id?: string
+          is_demo?: boolean
+          metadata?: Json
+          opportunity_id?: string
+          source?: string
+          source_record_id?: string | null
+          source_url?: string | null
+          summary?: string | null
+          trigger?: string | null
+          trigger_date?: string | null
+          trigger_slug?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "opportunity_signals_opportunity_id_fkey"
+            columns: ["opportunity_id"]
+            isOneToOne: false
+            referencedRelation: "opportunities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      opportunity_sources: {
+        Row: {
+          category: string
+          config: Json
+          created_at: string
+          id: string
+          name: string
+          notes: string | null
+          provider_kind: string
+          requires_paid_plan: boolean
+          slug: string
+          status: string
+        }
+        Insert: {
+          category: string
+          config?: Json
+          created_at?: string
+          id?: string
+          name: string
+          notes?: string | null
+          provider_kind: string
+          requires_paid_plan?: boolean
+          slug: string
+          status?: string
+        }
+        Update: {
+          category?: string
+          config?: Json
+          created_at?: string
+          id?: string
+          name?: string
+          notes?: string | null
+          provider_kind?: string
+          requires_paid_plan?: boolean
+          slug?: string
+          status?: string
+        }
+        Relationships: []
       }
       pricing_rules: {
         Row: {
