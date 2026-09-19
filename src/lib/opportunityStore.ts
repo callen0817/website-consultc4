@@ -113,7 +113,10 @@ export async function upsertOpportunity(input: OpportunityInput): Promise<Upsert
       ].includes(k);
       if (derived || current == null || current === "") patch[k] = v;
     }
-    const { error } = await supabase.from("opportunities").update(patch).eq("id", existing.id);
+    const { error } = await supabase
+      .from("opportunities")
+      .update(patch as Partial<typeof record>)
+      .eq("id", existing.id);
     if (error) throw error;
     id = existing.id;
     action = "enriched";
