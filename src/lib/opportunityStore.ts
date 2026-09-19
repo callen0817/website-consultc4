@@ -142,6 +142,78 @@ export async function upsertOpportunity(input: OpportunityInput): Promise<Upsert
   return { id, action, priority: built.score.priority, reason };
 }
 
+/**
+ * Runs classification, scoring and drafting over records that arrived raw from an
+ * ingestion source (n8n / webhook) and have not been researched yet.
+ */
+export async function processNewSignals(): Promise<{ processed: number }> {
+  const { data } = await supabase
+    .from("opportunities")
+    .select("id,company,organization_type,website,property_name,address,city,state,country,contact_name,contact_title,email,phone,source,source_url,trigger,trigger_date,square_feet,acres,notes,existing_client,is_demo,kind")
+    .eq("outreach_status", "NOT_RESEARCHED");
+
+  let processed = 0;
+  for (const r of data ?? []) {
+    const input: OpportunityInput = {
+      kind: r.kind === "ACCOUNT" ? "ACCOUNT" : undefined,
+      company: r.company ?? "",
+      organizationType: (r.organization_type ?? null) as OpportunityInput["organizationType"],
+      website: r.website,
+      propertyName: r.property_name,
+      address: r.address,
+      city: r.city,
+      state: r.state,
+      country: r.country,
+      contactName: r.contact_name,
+      contactTitle: r.contact_title,
+      email: r.email,
+      phone: r.phone,
+      source: r.source,
+      sourceUrl: r.source_url,
+      trigger: r.trigger,
+      triggerDate: r.trigger_date,
+      squareFeet: r.square_feet == null ? null : Number(r.square_feet),
+      acres: r.acres == null ? null : Number(r.acres),
+      notes: r.notes,
+      existingClient: r.existing_client,
+      isDemo: r.is_demo,
+    };
+    const built = buildOpportunity(input);
+    const { error } = await supabase
+      .from("opportunities")
+      .update({
+        kind: built.kind,
+        trigger_slug: built.match.trigger?.slug ?? null,
+        detected_project_type: built.match.projectType,
+        recommended_service: built.match.services[0] ?? null,
+        recommended_services: built.match.services,
+        recommended_equipment: built.match.equipment,
+        potential_value_low: built.value.low,
+        potential_value_high: built.value.high,
+        potential_value_basis: built.value.basis,
+        pricing_mode: built.value.pricingMode,
+        estimated_value: built.value.high,
+        coverage_market: built.coverage.market,
+        coverage_status: built.coverage.status,
+        confidence: built.score.confidence,
+        priority: built.score.priority,
+        priority_score: built.score.score,
+        priority_reasons: built.score.reasons,
+        contact_role_match: built.role,
+        outreach_subject: built.draft.subject,
+        outreach_body: built.draft.body,
+        outreach_landing_page: `/${built.draft.landing}`,
+        outreach_url: built.draft.url,
+        campaign_slug: built.draft.landing,
+        outreach_status: built.outreachStatus,
+        last_activity_at: new Date().toISOString(),
+      })
+      .eq("id", r.id);
+    if (!error) processed++;
+  }
+  return { processed };
+}
+
 /** Promote to a lead without duplicating the opportunity data. */
 export async function promoteToLead(opportunityId: string) {
   const { data: o, error } = await supabase.from("opportunities").select("*").eq("id", opportunityId).single();
