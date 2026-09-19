@@ -204,7 +204,7 @@ export function buildEstimate(input: ProjectInput, reco: Recommendation): Estima
     reviewFlags.push("CUSTOM LOCATION REVIEW REQUIRED — outside established C4 coverage.");
   }
 
-  const rawTotal = geoMinimum + production + processing;
+  const rawTotal = geoMinimum + production + processing + cadSupplemental;
   const insufficientData = rawTotal === 0;
   const minimumApplied = !insufficientData && rawTotal < PRICING.minInvoice;
   const calculated = insufficientData ? 0 : Math.max(rawTotal, PRICING.minInvoice);
@@ -213,6 +213,8 @@ export function buildEstimate(input: ProjectInput, reco: Recommendation): Estima
   if (geoMinimum > 0) lines.push({ label: "Capture mobilization", basis: geoMinimumReason, amount: geoMinimum });
   if (production > 0) lines.push({ label: MODE_LABELS[mode], basis: productionBasis, amount: production });
   if (processing > 0) lines.push({ label: "Processing allowance", basis: processingBasis, amount: processing });
+  if (cadSupplemental > 0)
+    lines.push({ label: "CAD deliverable alongside BIM", basis: "Flat supplemental rate", amount: cadSupplemental });
 
   const formula = insufficientData
     ? "Insufficient input for calculation"
