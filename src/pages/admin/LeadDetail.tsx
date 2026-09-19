@@ -72,6 +72,12 @@ const LeadDetail = () => {
     Number(lead.internal_bim_cost ?? 0) +
     Number(lead.internal_processing_hours ?? 0) * INTERNAL.outsourcedBimHourly;
   const breakdown = (lead.estimate_breakdown as unknown as { label: string; basis: string; amount: number }[]) ?? [];
+  const callClicked = events.some((e) => e.event === "call_clicked" || e.event === "call_scheduled");
+  const abandonedAfterContact =
+    !callClicked &&
+    (lead.call_status ?? "NOT_SCHEDULED") === "NOT_SCHEDULED" &&
+    ["NEW", "QUALIFIED"].includes(lead.status) &&
+    Date.now() - new Date(lead.created_at).getTime() > 3600000;
 
   return (
     <AdminShell>
