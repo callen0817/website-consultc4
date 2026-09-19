@@ -28,6 +28,8 @@ interface Row {
   estimate_low: number | null;
   estimate_high: number | null;
   location_review_required: boolean;
+  priority: string | null;
+  campaign_slug: string | null;
   created_at: string;
 }
 
