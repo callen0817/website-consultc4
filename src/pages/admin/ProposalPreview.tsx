@@ -1,17 +1,17 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import AdminShell from "./AdminShell";
 import logoBlack from "@/assets/logo-black.png";
 import { COMMERCIAL } from "@/config/businessRules";
 import { money } from "@/lib/estimate";
+import { supabase } from "@/integrations/supabase/client";
 
 /**
  * DEMO DATA — structured proposal model with an editable preview.
- * Legal terms are intentionally NOT authored here; they come from the locked
- * legal_templates record once C4 loads the authoritative text.
+ * Legal terms are loaded from the active, locked legal_templates record.
  */
 const demo = {
-  legalCompanyName: "C4 Consulting",
-  proposalNumber: "DEMO-0001",
+  legalCompanyName: COMMERCIAL.legalCompanyName,
+  proposalNumber: "001",
   proposalDate: new Date().toISOString().slice(0, 10),
   preparedFor: "Sample Client / Sample Company",
   reference: "Sample Project — Existing Conditions Capture",
@@ -51,8 +51,26 @@ const Section = ({ title, children }: { title: string; children: React.ReactNode
 
 const ProposalPreview = () => {
   const [d] = useState(demo);
+  const [legalTerms, setLegalTerms] = useState("Loading approved terms…");
   const subtotal = d.pricing.reduce((s, p) => s + p.amount, 0);
   const tax = subtotal * d.taxRate;
+
+  useEffect(() => {
+    let active = true;
+    supabase
+      .from("legal_templates")
+      .select("body")
+      .eq("is_active", true)
+      .eq("locked", true)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle()
+      .then(({ data, error }) => {
+        if (!active) return;
+        setLegalTerms(error || !data?.body ? "Approved terms are unavailable." : data.body);
+      });
+    return () => { active = false; };
+  }, []);
 
   return (
     <AdminShell>
@@ -112,10 +130,7 @@ const ProposalPreview = () => {
         </Section>
 
         <Section title="General terms and conditions for services">
-          <p className="text-muted-foreground">
-            The authoritative C4 General Terms and Conditions have not been loaded yet. They are stored
-            as a locked, versioned legal template and inserted verbatim — no text is generated here.
-          </p>
+          <div className="whitespace-pre-wrap text-xs leading-relaxed text-muted-foreground">{legalTerms}</div>
         </Section>
 
         <Section title="Customer acceptance of proposal">
@@ -143,8 +158,8 @@ const ProposalPreview = () => {
       </article>
 
       <p className="mx-auto mt-6 max-w-3xl text-xs text-muted-foreground">
-        Mock/demo: content above is sample data. Legal terms, proposal numbering and the authoritative
-        legal company name all require C4 confirmation before any proposal is issued. PDF export is not built yet.
+        Mock/demo: client, project, scope and pricing content above is sample data. The legal identity,
+        numbering format and locked terms are approved. PDF export is not built yet.
       </p>
     </AdminShell>
   );

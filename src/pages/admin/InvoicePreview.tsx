@@ -5,8 +5,8 @@ import { COMMERCIAL } from "@/config/businessRules";
 
 /** DEMO DATA — structured invoice model with preview. */
 const demo = {
-  legalCompanyName: "C4 Consulting",
-  invoiceNumber: "DEMO-INV-0001",
+  legalCompanyName: COMMERCIAL.legalCompanyName,
+  invoiceNumber: "001",
   invoiceDate: new Date().toISOString().slice(0, 10),
   client: {
     name: "Sample Client",
@@ -95,15 +95,15 @@ const InvoicePreview = () => {
         <section className="mt-12 border-t border-border pt-6 text-sm leading-relaxed">
           <h2 className="mono text-[11px] uppercase tracking-[0.2em]">Payment</h2>
           <p className="mt-4 text-muted-foreground">
-            Payment instructions and check/mail details are configurable settings and have not been
-            filled in yet. Credit card transactions are subject to a {COMMERCIAL.creditCardFeePercent}% processing fee.
+            Credit card transactions are subject to a {COMMERCIAL.creditCardFeePercent}% processing fee.
           </p>
           <p className="mt-6">Thank you for your business.</p>
         </section>
       </article>
 
       <p className="mx-auto mt-6 max-w-3xl text-xs text-muted-foreground">
-        Mock/demo data. Payment instructions, tax handling, invoice numbering and PDF export still need C4 input.
+        Mock/demo: client, project and pricing content is sample data. Tax and payment instructions are intentionally blank.
+        The legal identity and numbering format are approved. PDF export is not built yet.
       </p>
     </AdminShell>
   );
