@@ -187,10 +187,13 @@ export function buildEstimate(input: ProjectInput, reco: Recommendation): Estima
       break;
   }
 
-  // ---- 4. deliverables with no approved supplemental rate ----
-  if (wantsCad && wantsBim && (mode === "SCAN_TO_BIM_SF" || mode === "EXISTING_SCAN_TO_BIM_SF")) {
-    reviewFlags.push("ADDITIONAL SCOPE REVIEW — CAD deliverable alongside BIM; no approved supplemental CAD rate.");
-  }
+  // ---- 4. CAD alongside BIM — approved flat supplemental ----
+  const cadSupplemental =
+    wantsCad && wantsBim && (mode === "SCAN_TO_BIM_SF" || mode === "EXISTING_SCAN_TO_BIM_SF")
+      ? PRICING.cadWithBimSupplemental
+      : 0;
+
+  // ---- 5. deliverables with no approved supplemental rate ----
   if (wantsModeling && (mode === "LANDSCAPE_DAY_RATE" || mode === "DRONE_BASE")) {
     reviewFlags.push("ADDITIONAL SCOPE REVIEW — modeling scope on an aerial/landscape project priced separately.");
   }
@@ -201,7 +204,7 @@ export function buildEstimate(input: ProjectInput, reco: Recommendation): Estima
     reviewFlags.push("CUSTOM LOCATION REVIEW REQUIRED — outside established C4 coverage.");
   }
 
-  const rawTotal = geoMinimum + production + processing;
+  const rawTotal = geoMinimum + production + processing + cadSupplemental;
   const insufficientData = rawTotal === 0;
   const minimumApplied = !insufficientData && rawTotal < PRICING.minInvoice;
   const calculated = insufficientData ? 0 : Math.max(rawTotal, PRICING.minInvoice);
@@ -210,6 +213,8 @@ export function buildEstimate(input: ProjectInput, reco: Recommendation): Estima
   if (geoMinimum > 0) lines.push({ label: "Capture mobilization", basis: geoMinimumReason, amount: geoMinimum });
   if (production > 0) lines.push({ label: MODE_LABELS[mode], basis: productionBasis, amount: production });
   if (processing > 0) lines.push({ label: "Processing allowance", basis: processingBasis, amount: processing });
+  if (cadSupplemental > 0)
+    lines.push({ label: "CAD deliverable alongside BIM", basis: "Flat supplemental rate", amount: cadSupplemental });
 
   const formula = insufficientData
     ? "Insufficient input for calculation"
@@ -217,6 +222,7 @@ export function buildEstimate(input: ProjectInput, reco: Recommendation): Estima
         geoMinimum > 0 ? `${usd(geoMinimum)} geographic minimum` : null,
         productionFormula || null,
         processing > 0 ? `${usd(Math.round(processing))} processing` : null,
+        cadSupplemental > 0 ? `${usd(cadSupplemental)} CAD alongside BIM` : null,
         minimumApplied ? `resolved to the ${usd(PRICING.minInvoice)} project minimum` : null,
       ]
         .filter(Boolean)

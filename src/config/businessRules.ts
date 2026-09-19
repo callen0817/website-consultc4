@@ -24,6 +24,8 @@ export const PRICING = {
   matterportPerSf: 0.25,
   scanPlusBimPerSf: 1.25,
   bimFromScanPerSf: 1.0,
+  /** Customer-facing flat supplement when CAD drawings are requested alongside BIM. */
+  cadWithBimSupplemental: 1000,
   nonstandardBimHourly: 50,
   captureHourly: 206.25,
   droneBase: 2000,
