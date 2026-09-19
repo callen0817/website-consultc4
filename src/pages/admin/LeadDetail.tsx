@@ -20,16 +20,40 @@ const Row = ({ label, children }: { label: string; children: React.ReactNode }) 
 const LeadDetail = () => {
   const { id } = useParams();
   const [lead, setLead] = useState<Lead | null>(null);
+  const [events, setEvents] = useState<{ event: string; created_at: string }[]>([]);
 
   useEffect(() => {
     if (!id) return;
-    supabase.from("leads").select("*").eq("id", id).maybeSingle().then(({ data }) => setLead(data));
+    supabase
+      .from("leads")
+      .select("*")
+      .eq("id", id)
+      .maybeSingle()
+      .then(async ({ data }) => {
+        setLead(data);
+        if (data?.reference) {
+          const { data: ev } = await supabase
+            .from("funnel_events")
+            .select("event,created_at")
+            .eq("lead_reference", data.reference)
+            .order("created_at", { ascending: true });
+          setEvents(ev ?? []);
+        }
+      });
   }, [id]);
 
   const update = async (patch: Partial<Lead>) => {
     if (!lead) return;
     const { error } = await supabase.from("leads").update(patch).eq("id", lead.id);
     if (error) return toast({ title: "Update failed", description: error.message, variant: "destructive" });
+    if (patch.call_status === "SCHEDULED") {
+      await supabase.from("funnel_events").insert({
+        session_id: lead.session_id ?? "admin",
+        event: "call_scheduled",
+        lead_reference: lead.reference,
+        campaign_slug: lead.campaign_slug,
+      });
+    }
     setLead({ ...lead, ...patch } as Lead);
     toast({ title: "Lead updated" });
   };
