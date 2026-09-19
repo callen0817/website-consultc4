@@ -194,11 +194,17 @@ export function buildEstimate(input: ProjectInput, reco: Recommendation): Estima
       : 0;
 
   // ---- 5. deliverables with no approved supplemental rate ----
-  if (wantsModeling && (mode === "LANDSCAPE_DAY_RATE" || mode === "DRONE_BASE")) {
-    reviewFlags.push("ADDITIONAL SCOPE REVIEW — modeling scope on an aerial/landscape project priced separately.");
+  // Aerial review is raised only when the project selections actually indicate
+  // aerial capture (drone mapping requested, or a roof project). Acreage alone on
+  // a walked / mobile landscape job never implies drone scope.
+  if (wantsModeling && mode === "DRONE_BASE") {
+    reviewFlags.push("ADDITIONAL SCOPE REVIEW — modeling scope on an aerial project priced separately.");
   }
-  if (mode === "LANDSCAPE_DAY_RATE" && isAerial) {
-    reviewFlags.push("ADDITIONAL SCOPE REVIEW — recommended approach includes aerial capture; aerial mobilization priced on review.");
+  if (wantsModeling && mode === "LANDSCAPE_DAY_RATE") {
+    reviewFlags.push("ADDITIONAL SCOPE REVIEW — modeling scope on a landscape capture project priced separately.");
+  }
+  if (mode === "LANDSCAPE_DAY_RATE" && aerialScope) {
+    reviewFlags.push("ADDITIONAL SCOPE REVIEW — aerial capture indicated alongside walked capture; aerial mobilization priced on review.");
   }
   if (!techPresent) {
     reviewFlags.push("CUSTOM LOCATION REVIEW REQUIRED — outside established C4 coverage.");
