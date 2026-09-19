@@ -5,8 +5,8 @@ import { COMMERCIAL } from "@/config/businessRules";
 
 /** DEMO DATA — structured invoice model with preview. */
 const demo = {
-  legalCompanyName: "C4 Consulting",
-  invoiceNumber: "DEMO-INV-0001",
+  legalCompanyName: COMMERCIAL.legalCompanyName,
+  invoiceNumber: "001",
   invoiceDate: new Date().toISOString().slice(0, 10),
   client: {
     name: "Sample Client",
@@ -24,13 +24,13 @@ const demo = {
       percentComplete: 40,
     },
   ],
-  taxRate: 0,
+  taxRate: null as number | null,
 };
 
 const InvoicePreview = () => {
   const lines = demo.lines.map((l) => ({ ...l, current: l.contractValue * (l.percentComplete / 100) }));
   const subtotal = lines.reduce((s, l) => s + l.current, 0);
-  const tax = subtotal * demo.taxRate;
+  const tax = demo.taxRate == null ? null : subtotal * demo.taxRate;
 
   return (
     <AdminShell>
@@ -86,7 +86,7 @@ const InvoicePreview = () => {
               <tr><td colSpan={3} className="py-1">Tax</td><td className="py-1 text-right">{money(tax)}</td></tr>
               <tr className="border-t border-border">
                 <td colSpan={3} className="pt-3 font-display text-lg">Total</td>
-                <td className="pt-3 text-right font-display text-lg">{money(subtotal + tax)}</td>
+                <td className="pt-3 text-right font-display text-lg">{money(subtotal + (tax ?? 0))}</td>
               </tr>
             </tbody>
           </table>
@@ -94,16 +94,14 @@ const InvoicePreview = () => {
 
         <section className="mt-12 border-t border-border pt-6 text-sm leading-relaxed">
           <h2 className="mono text-[11px] uppercase tracking-[0.2em]">Payment</h2>
-          <p className="mt-4 text-muted-foreground">
-            Payment instructions and check/mail details are configurable settings and have not been
-            filled in yet. Credit card transactions are subject to a {COMMERCIAL.creditCardFeePercent}% processing fee.
-          </p>
+          <p className="mt-4 text-muted-foreground">—</p>
           <p className="mt-6">Thank you for your business.</p>
         </section>
       </article>
 
       <p className="mx-auto mt-6 max-w-3xl text-xs text-muted-foreground">
-        Mock/demo data. Payment instructions, tax handling, invoice numbering and PDF export still need C4 input.
+        Mock/demo: client, project and pricing content is sample data. Tax and payment instructions are intentionally blank.
+        The legal identity and numbering format are approved. PDF export is not built yet.
       </p>
     </AdminShell>
   );

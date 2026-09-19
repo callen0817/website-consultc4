@@ -8,6 +8,27 @@
       "when": 1789791132045,
       "tag": "0000_c4_v2_core_schema",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1789793081564,
+      "tag": "0001_add_document_number_sequences",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1789793172343,
+      "tag": "0002_harden_document_number_functions",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1789793200139,
+      "tag": "0003_leave_document_tax_blank",
+      "breakpoints": true
     }
   ]
 }

@@ -28,11 +28,12 @@ export const INTERNAL = {
   outsourcedBimHourly: 20,
   travelEstablishedMarket: 1000,
   processingHoursPer10kSf: 4,
-  /** ASSUMPTION pending C4 approval: outsourced modeling throughput. */
+  /** Internal production-planning throughput; customer pricing normally follows the per-SF rule. */
   bimSfPerHour: 500,
 } as const;
 
 export const COMMERCIAL = {
+  legalCompanyName: "Creative Coordinated Construction Consulting LLC",
   retainerPercent: 15,
   creditCardFeePercent: 4.5,
   defaultLod: "LOD 300+",
