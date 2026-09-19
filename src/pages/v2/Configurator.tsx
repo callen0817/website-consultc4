@@ -154,9 +154,17 @@ const Configurator = () => {
   const submit = async () => {
     setSaving(true);
     const attribution = captureAttribution();
-    const { data, error } = await supabase
+    // Reference is generated client-side: public visitors can create a request but
+    // cannot read the leads table back.
+    const reference = `C4-${new Date().toISOString().slice(2, 4)}${new Date().toISOString().slice(5, 7)}-${crypto
+      .randomUUID()
+      .replace(/-/g, "")
+      .slice(0, 5)
+      .toUpperCase()}`;
+    const { error } = await supabase
       .from("leads")
       .insert({
+        reference,
         status: "NEW",
         client_name: contact.name,
         company_name: contact.company || null,
