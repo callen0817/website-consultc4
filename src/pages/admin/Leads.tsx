@@ -80,7 +80,10 @@ export const LeadTable = ({ statuses, title }: { statuses?: string[]; title: str
               {r.client_name ?? "—"}
               {r.company_name && <span className="block text-xs text-muted-foreground">{r.company_name}</span>}
             </span>
-            <span className="col-span-4 sm:col-span-2 text-muted-foreground">{r.project_type ?? "—"}</span>
+            <span className="col-span-4 sm:col-span-2 text-muted-foreground">
+              {r.project_type ?? "—"}
+              {r.campaign_slug && <span className="block mono text-[10px] uppercase tracking-[0.1em]">{r.campaign_slug}</span>}
+            </span>
             <span className="col-span-4 sm:col-span-2 text-muted-foreground">
               {r.city ?? "—"}
               {r.location_review_required && <span className="block mono text-[10px] uppercase tracking-[0.1em] text-accent">Location review</span>}
@@ -90,6 +93,7 @@ export const LeadTable = ({ statuses, title }: { statuses?: string[]; title: str
             </span>
             <span className="hidden sm:col-span-1 sm:block mono text-[10px] uppercase tracking-[0.1em] text-muted-foreground">
               {r.status.replace(/_/g, " ")}
+              {r.priority && <span className="block text-foreground">{r.priority}</span>}
             </span>
           </Link>
         ))}
