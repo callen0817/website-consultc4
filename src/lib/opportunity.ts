@@ -461,7 +461,9 @@ export function draftOutreach(
       ? `I saw the ${match.trigger.label.toLowerCase()} at ${place}.`
       : `I saw the ${match.trigger.label.toLowerCase()}.`,
     "",
-    "C4 captures existing buildings and delivers the resulting point cloud, CAD, BIM or virtual documentation for design teams.",
+    match.landing === "drone"
+      ? "C4 captures roofs and sites from the air and delivers the resulting orthomosaic, site model or measured documentation."
+      : "C4 captures existing buildings and delivers the resulting point cloud, CAD, BIM or virtual documentation for design teams.",
     "",
     `If your team still needs ${services || "existing conditions"} for the project, I can put together a capture plan from the project information.`,
     "",
