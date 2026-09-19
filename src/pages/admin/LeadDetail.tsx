@@ -84,6 +84,21 @@ const LeadDetail = () => {
           <p className="mono text-[11px] tracking-[0.16em] text-accent">{lead.reference}</p>
           <h1 className="mt-2 font-display text-4xl">{lead.client_name ?? "Unnamed lead"}</h1>
           <p className="mt-1 text-sm text-muted-foreground">{lead.company_name ?? "—"}</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {lead.priority && (
+              <span className="border border-border px-3 py-1 mono text-[10px] uppercase tracking-[0.12em]">
+                Priority {lead.priority} · internal
+              </span>
+            )}
+            {lead.existing_client && (
+              <span className="border border-border px-3 py-1 mono text-[10px] uppercase tracking-[0.12em]">Existing client</span>
+            )}
+            {abandonedAfterContact && (
+              <span className="border border-accent px-3 py-1 mono text-[10px] uppercase tracking-[0.12em] text-accent">
+                Abandoned after contact
+              </span>
+            )}
+          </div>
         </div>
         <div className="flex flex-wrap gap-3">
           <label className="sr-only" htmlFor="status">Status</label>
