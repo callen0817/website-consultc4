@@ -222,6 +222,7 @@ export function buildEstimate(input: ProjectInput, reco: Recommendation): Estima
         geoMinimum > 0 ? `${usd(geoMinimum)} geographic minimum` : null,
         productionFormula || null,
         processing > 0 ? `${usd(Math.round(processing))} processing` : null,
+        cadSupplemental > 0 ? `${usd(cadSupplemental)} CAD alongside BIM` : null,
         minimumApplied ? `resolved to the ${usd(PRICING.minInvoice)} project minimum` : null,
       ]
         .filter(Boolean)
