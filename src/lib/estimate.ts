@@ -187,10 +187,13 @@ export function buildEstimate(input: ProjectInput, reco: Recommendation): Estima
       break;
   }
 
-  // ---- 4. deliverables with no approved supplemental rate ----
-  if (wantsCad && wantsBim && (mode === "SCAN_TO_BIM_SF" || mode === "EXISTING_SCAN_TO_BIM_SF")) {
-    reviewFlags.push("ADDITIONAL SCOPE REVIEW — CAD deliverable alongside BIM; no approved supplemental CAD rate.");
-  }
+  // ---- 4. CAD alongside BIM — approved flat supplemental ----
+  const cadSupplemental =
+    wantsCad && wantsBim && (mode === "SCAN_TO_BIM_SF" || mode === "EXISTING_SCAN_TO_BIM_SF")
+      ? PRICING.cadWithBimSupplemental
+      : 0;
+
+  // ---- 5. deliverables with no approved supplemental rate ----
   if (wantsModeling && (mode === "LANDSCAPE_DAY_RATE" || mode === "DRONE_BASE")) {
     reviewFlags.push("ADDITIONAL SCOPE REVIEW — modeling scope on an aerial/landscape project priced separately.");
   }
