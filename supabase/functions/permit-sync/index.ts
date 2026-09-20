@@ -18,6 +18,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { fetchSource, type PermitRecord, type SourceConfig } from "../_shared/permit-adapters.ts";
 import { classifyPermit, normalizeOrg, orgTypeForRole } from "../_shared/permit-classify.ts";
+import { upsertPermitEntities } from "../_shared/permit-entities.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -137,6 +138,7 @@ Deno.serve(async (req) => {
     const startedAt = new Date().toISOString();
     const quality: Quality = { address: 0, description: 0, square_feet: 0, valuation: 0, owner: 0, architect: 0, contractor: 0, status: 0 };
     const counts = { examined: 0, relevant: 0, high: 0, medium: 0, low: 0, notRelevant: 0, created: 0, enriched: 0 };
+    const entities = { propertiesCreated: 0, projectsCreated: 0, companiesCreated: 0, withCoordinates: 0, spatialPending: 0, spatialUnavailable: 0 };
     let maxCursor: string | null = null;
     let records: PermitRecord[] = [];
 
@@ -273,7 +275,7 @@ Deno.serve(async (req) => {
         counts.created++;
       }
 
-      await supabase.from("opportunity_signals").insert({
+      const { data: signalRow } = await supabase.from("opportunity_signals").insert({
         opportunity_id: id,
         source: `${r.agency} — ${r.dataset}`,
         source_url: r.recordUrl,
@@ -285,14 +287,35 @@ Deno.serve(async (req) => {
         permit_status: r.permitStatus,
         permit_valuation: r.valuation,
         relevance: c.relevance,
+        intent_strength: c.relevance === "LOW" ? "PROSPECTING" : "STRONG SIGNAL",
+        signal_type: "PERMIT",
+        signal_date: r.issuedDate ?? r.filedDate ?? r.appliedDate ?? r.lastUpdate,
         retrieved_at: new Date().toISOString(),
         summary: c.reasons.join(" "),
         metadata: {
           permit_number: r.permitNumber, permit_type: r.permitType,
           square_feet: r.squareFeet, valuation: r.valuation, market: r.market,
+          bin: r.bin, block: r.block, lot: r.lot, apn: r.apn, filing_number: r.filingNumber,
         },
         is_demo: false,
-      });
+      }).select("id").single();
+
+      // Phase 5D: flow the same permit facts into the Property/Project/Company
+      // entity layer. Only source-published facts are used; never geocoded.
+      const ent = await upsertPermitEntities(supabase, r, signalRow?.id ?? null, `${r.agency} — ${r.dataset}`);
+      entities.propertiesCreated += ent.propertyCreated ? 1 : 0;
+      entities.projectsCreated += ent.projectCreated ? 1 : 0;
+      entities.companiesCreated += ent.companiesCreated;
+      if (r.latitude != null && r.longitude != null) entities.withCoordinates++;
+      else if (r.bin || r.apn || (r.block && r.lot)) entities.spatialPending++;
+      else entities.spatialUnavailable++;
+      if (ent.propertyId || ent.projectId || ent.companyIds.length) {
+        await supabase.from("opportunities").update({
+          intel_property_id: ent.propertyId,
+          intel_project_id: ent.projectId,
+          intel_company_id: ent.companyIds[0] ?? null,
+        }).eq("id", id);
+      }
 
       for (const p of r.participants) {
         await supabase.from("opportunity_participants").upsert({
@@ -317,7 +340,7 @@ Deno.serve(async (req) => {
       records_examined: counts.examined, relevant: counts.relevant,
       high: counts.high, medium: counts.medium, low: counts.low, not_relevant: counts.notRelevant,
       created: counts.created, enriched: counts.enriched,
-      quality: qualityPct, dry_run: dryRun,
+      quality: { ...qualityPct, entities }, dry_run: dryRun,
     });
 
     if (!dryRun) {
@@ -329,7 +352,7 @@ Deno.serve(async (req) => {
       }).eq("slug", s.slug);
     }
 
-    results.push({ source: s.slug, market: s.market, status: "ok", dryRun, ...counts, quality: qualityPct });
+    results.push({ source: s.slug, market: s.market, status: "ok", dryRun, ...counts, entities, quality: qualityPct });
   }
 
   return json({ windowDays, dryRun, sources: results });

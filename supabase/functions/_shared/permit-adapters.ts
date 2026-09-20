@@ -31,6 +31,17 @@ export interface PermitRecord {
   issuedDate: string | null;
   lastUpdate: string | null;
   participants: Participant[];
+  /** Authoritative identifiers supplied by the source itself — never geocoded. */
+  latitude: number | null;
+  longitude: number | null;
+  bin: string | null;
+  block: string | null;
+  lot: string | null;
+  apn: string | null;
+  /** Filing-system key used for cross-dataset project dedupe (e.g. NYC job filing number). */
+  filingNumber: string | null;
+  /** Filing system namespace: DOBNOW vs DOB legacy keep separate external refs. */
+  filingSystem: string | null;
   raw: Record<string, unknown>;
 }
 
@@ -141,8 +152,27 @@ const base = (raw: Record<string, unknown>, source: SourceConfig, recordId: stri
   address: null, city: source.city ?? null, state: source.state ?? null,
   appliedDate: null, filedDate: null, issuedDate: null, lastUpdate: null,
   participants: [],
+  latitude: null, longitude: null,
+  bin: null, block: null, lot: null, apn: null,
+  filingNumber: null, filingSystem: null,
   raw,
 });
+
+/** Source-provided coordinates only — this pipeline never geocodes. */
+const latLon = (lat: unknown, lon: unknown): { latitude: number | null; longitude: number | null } => {
+  const parse = (v: unknown) => {
+    if (v == null || v === "") return null;
+    const n = Number(String(v).trim());
+    return Number.isFinite(n) ? n : null;
+  };
+  const la = parse(lat); const lo = parse(lon);
+  if (la == null || lo == null) return { latitude: null, longitude: null };
+  if (Math.abs(la) > 90 || Math.abs(lo) > 180) return { latitude: null, longitude: null };
+  return { latitude: la, longitude: lo };
+};
+
+/** NYC dates arrive as MM/DD/YYYY text in the legacy datasets; ISO elsewhere. */
+const nycDate = (v: unknown) => isoDate(v);
 
 /** City of Miami — Building Permits Since 2014 (ArcGIS). */
 const miamiCity: Normalizer = (raw, source) => {
@@ -177,78 +207,115 @@ const harrisCounty: Normalizer = (raw, source) => {
   return r;
 };
 
-/** NYC DOB — Permit Issuance (Socrata). */
-const nycPermitIssuance: Normalizer = (raw, source) => {
-  const r = base(raw, source, String(raw.job__ ?? raw.job_ ?? raw.bin__ ?? ""));
-  r.permitNumber = str(raw.job__) ?? str(raw.job_);
-  r.permitType = [str(raw.permit_type), str(raw.work_type), str(raw.job_type)].filter(Boolean).join(" ") || null;
-  r.permitStatus = str(raw.permit_status) ?? str(raw.filing_status);
-  r.description = [str(raw.job_type), str(raw.work_type), str(raw.permit_subtype), str(raw.job_doc___)]
-    .filter(Boolean).join(" ") || null;
-  r.address = [str(raw.house__), str(raw.street_name)].filter(Boolean).join(" ") || null;
+/**
+ * NYC DOB NOW: Build — Job Application Filings (w9ak-ipjd, agency-owned, daily).
+ * Primary NYC source: current filing system, source coordinates, BIN/Block/Lot.
+ */
+const nycDobNowFilings: Normalizer = (raw, source) => {
+  const filing = str(raw.job_filing_number) ?? "";
+  const r = base(raw, source, filing);
+  r.permitNumber = filing || null;
+  r.filingNumber = filing || null;
+  r.filingSystem = "DOBNOW";
+  r.permitType = str(raw.job_type);
+  r.permitStatus = str(raw.filing_status);
+  r.description = str(raw.job_description) ?? str(raw.job_type);
+  r.propertyType = str(raw.building_type);
+  r.valuation = num(raw.initial_cost);
+  r.squareFeet = num(raw.total_construction_floor_area);
+  r.address = [str(raw.house_no), str(raw.street_name)].filter(Boolean).join(" ") || null;
   r.city = str(raw.borough) ?? source.city ?? null;
-  r.filedDate = isoDate(raw.filing_date);
-  r.issuedDate = isoDate(raw.issuance_date);
-  r.lastUpdate = r.issuedDate;
+  r.filedDate = nycDate(raw.filing_date);
+  r.appliedDate = r.filedDate;
+  r.issuedDate = nycDate(raw.first_permit_date);
+  r.lastUpdate = nycDate(raw.current_status_date) ?? nycDate(raw.signoff_date) ?? r.issuedDate ?? r.filedDate;
+  r.bin = str(raw.bin);
+  r.block = str(raw.block);
+  r.lot = str(raw.lot);
+  const ll = latLon(raw.latitude, raw.longitude);
+  r.latitude = ll.latitude; r.longitude = ll.longitude;
+  const ownerBusiness = str(raw.owner_s_business_name);
+  const ownerPerson = [str(raw.owner_first_name), str(raw.owner_last_name)].filter(Boolean).join(" ") || null;
   r.participants = [
-    ...participant("owner", raw.owner_s_business_name, "owner_s_business_name", "HIGH"),
-    ...participant("applicant", raw.permittee_s_business_name, "permittee_s_business_name", "HIGH"),
+    ...participant("owner", ownerBusiness && ownerBusiness !== "N/A" ? ownerBusiness : ownerPerson, "owner_s_business_name", "HIGH"),
+    ...participant("applicant", raw.applicant_business_name, "applicant_business_name", "HIGH"),
+    ...participant("applicant", raw.filing_representative_business_name, "filing_representative_business_name", "MEDIUM"),
+    ...participant(
+      str(raw.applicant_professional_title)?.toUpperCase().includes("RA") ? "architect" : "engineer",
+      [str(raw.applicant_first_name), str(raw.applicant_last_name)].filter(Boolean).join(" ") || null,
+      "applicant_name", "MEDIUM"),
   ];
   return r;
 };
 
-/** NYC DOB NOW — Job Application Filings (Socrata). */
-const nycJobFilings: Normalizer = (raw, source) => {
-  const r = base(raw, source, String(raw.job__ ?? raw.job_ ?? ""));
-  r.permitNumber = str(raw.job__) ?? str(raw.job_);
-  r.permitType = [str(raw.job_type), str(raw.job_description)].filter(Boolean).join(" ") || null;
+/**
+ * NYC DOB Job Application Filings — legacy system (ic3t-wcy2, agency-owned, daily).
+ * Complementary to DOB NOW by filing system / time period. Dates are MM/DD/YYYY text;
+ * recency cursor is dobrundate. Preserves BIN/Block/Lot + GIS coordinates.
+ */
+const nycDobLegacyFilings: Normalizer = (raw, source) => {
+  const job = str(raw.job__) ?? str(raw.job_s1_no) ?? "";
+  const r = base(raw, source, job);
+  r.permitNumber = job || null;
+  r.filingNumber = job || null;
+  r.filingSystem = "DOB";
+  r.permitType = str(raw.job_type);
   r.permitStatus = str(raw.job_status_descrp) ?? str(raw.job_status);
   r.description = str(raw.job_description) ?? str(raw.job_type);
-  r.propertyType = str(raw.existing_occupancy);
+  r.propertyType = str(raw.building_type) ?? str(raw.existing_occupancy);
   r.valuation = num(raw.initial_cost);
-  r.squareFeet = num(raw.total_construction_floor_area) ?? num(raw.existing_occupancy_sf);
+  r.squareFeet = num(raw.total_construction_floor_area) ?? num(raw.proposed_zoning_sqft);
   r.address = [str(raw.house__), str(raw.street_name)].filter(Boolean).join(" ") || null;
-  r.city = str(raw.borough) ?? source.city ?? null;
-  r.filedDate = isoDate(raw.pre__filing_date);
-  r.appliedDate = isoDate(raw.pre__filing_date);
-  r.issuedDate = isoDate(raw.fully_permitted) ?? isoDate(raw.approved);
-  r.lastUpdate = isoDate(raw.latest_action_date) ?? r.issuedDate ?? r.filedDate;
+  r.city = str(raw.borough) ? String(raw.borough).charAt(0) + String(raw.borough).slice(1).toLowerCase() : source.city ?? null;
+  r.filedDate = nycDate(raw.pre__filing_date);
+  r.appliedDate = r.filedDate;
+  r.issuedDate = nycDate(raw.fully_permitted) ?? nycDate(raw.approved);
+  r.lastUpdate = nycDate(raw.latest_action_date) ?? r.issuedDate ?? r.filedDate;
+  r.bin = str(raw.bin__);
+  r.block = str(raw.block);
+  r.lot = str(raw.lot);
+  const ll = latLon(raw.gis_latitude, raw.gis_longitude);
+  r.latitude = ll.latitude; r.longitude = ll.longitude;
+  const ownerBusiness = str(raw.owner_s_business_name);
+  const ownerPerson = [str(raw.owner_s_first_name), str(raw.owner_s_last_name)].filter(Boolean).join(" ") || null;
   r.participants = [
-    ...participant("owner", raw.owner_s_business_name, "owner_s_business_name", "HIGH"),
-    ...participant("architect", raw.applicant_professional_title && String(raw.applicant_professional_title).toUpperCase().includes("RA") ? `${raw.applicant_s_first_name ?? ""} ${raw.applicant_s_last_name ?? ""}` : null, "applicant_s_name (RA)", "MEDIUM"),
-    ...participant("engineer", raw.applicant_professional_title && String(raw.applicant_professional_title).toUpperCase().includes("PE") ? `${raw.applicant_s_first_name ?? ""} ${raw.applicant_s_last_name ?? ""}` : null, "applicant_s_name (PE)", "MEDIUM"),
+    ...participant("owner", ownerBusiness && ownerBusiness !== "N/A" ? ownerBusiness : ownerPerson, "owner_s_business_name", "HIGH"),
+    ...participant(
+      str(raw.applicant_professional_title)?.toUpperCase().includes("RA") ? "architect" : "engineer",
+      [str(raw.applicant_s_first_name), str(raw.applicant_s_last_name)].filter(Boolean).join(" ") || null,
+      "applicant_s_name", "MEDIUM"),
   ];
   return r;
 };
 
-/** City of Los Angeles — Building and Safety Permit Information (Socrata). */
+/**
+ * LA Department of Building and Safety — Building Permits Issued 2020–Present
+ * (pi9x-tg5x, agency-owned "Building and Safety OpenData", near-daily).
+ * Provides APN + source coordinates; no contractor field in this dataset.
+ */
 const laCity: Normalizer = (raw, source) => {
-  const r = base(raw, source, String(raw.pcis_permit__ ?? raw.permit_nbr ?? raw.pcis_permit ?? ""));
-  r.permitNumber = str(raw.pcis_permit__) ?? str(raw.permit_nbr);
-  r.permitType = [str(raw.permit_type), str(raw.permit_sub_type)].filter(Boolean).join(" ") || null;
-  r.permitStatus = str(raw.status) ?? str(raw.status_desc);
-  r.description = str(raw.work_description) ?? str(raw.use_desc);
-  r.propertyType = str(raw.permit_category) ?? str(raw.use_desc);
+  const r = base(raw, source, str(raw.permit_nbr) ?? "");
+  r.permitNumber = str(raw.permit_nbr);
+  r.permitType = [str(raw.permit_type), str(raw.permit_sub_type)].filter(Boolean).join(" — ") || null;
+  r.permitStatus = str(raw.status_desc);
+  r.description = str(raw.work_desc) ?? str(raw.use_desc);
+  r.propertyType = str(raw.use_desc) ?? str(raw.permit_sub_type);
   r.valuation = num(raw.valuation);
-  r.squareFeet = num(raw.floor_area) ?? num(raw.building_area);
-  r.address = [str(raw.address_start), str(raw.street_direction), str(raw.street_name), str(raw.street_suffix)]
-    .filter(Boolean).join(" ") || null;
+  r.address = str(raw.primary_address);
   r.city = "Los Angeles";
-  r.filedDate = isoDate(raw.submitted_date);
   r.issuedDate = isoDate(raw.issue_date);
   r.lastUpdate = isoDate(raw.status_date) ?? r.issuedDate;
-  r.participants = [
-    ...participant("contractor", raw.contractor_s_business_name, "contractor_s_business_name", "MEDIUM"),
-    ...participant("applicant", raw.applicant_first_name ? `${raw.applicant_first_name} ${raw.applicant_last_name ?? ""}` : null, "applicant_name", "MEDIUM"),
-  ];
+  r.apn = str(raw.apn);
+  const ll = latLon(raw.lat, raw.lon);
+  r.latitude = ll.latitude; r.longitude = ll.longitude;
   return r;
 };
 
 export const NORMALIZERS: Record<string, Normalizer> = {
   "miami-city-building-permits": miamiCity,
   "harris-county-permits": harrisCounty,
-  "nyc-dob-permit-issuance": nycPermitIssuance,
-  "nyc-dob-job-filings": nycJobFilings,
+  "nyc-dob-job-filings": nycDobNowFilings,
+  "nyc-dob-legacy-filings": nycDobLegacyFilings,
   "la-city-building-permits": laCity,
 };
 
