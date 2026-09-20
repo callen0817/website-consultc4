@@ -81,6 +81,9 @@ Deno.serve(async (req) => {
   const dryRun = body.dryRun === true;
   const useCursor = body.useCursor !== false;
   const wanted = Array.isArray(body.sources) ? (body.sources as string[]) : null;
+  const chunkSize = Math.max(1, Math.min(Number(body.chunkSize ?? 40), 100));
+  const offset = Math.max(0, Number(body.offset ?? 0));
+  const maxRecords = body.maxRecords != null ? Math.max(1, Number(body.maxRecords)) : null;
 
   const supabase = createClient(
     Deno.env.get("SUPABASE_URL")!,
@@ -217,7 +220,11 @@ Deno.serve(async (req) => {
       }).eq("slug", s.slug);
     }
 
-    results.push({ source: s.slug, market: s.market, status: "ok", dryRun, ...counts, entities, quality: qualityPct });
+    results.push({
+      source: s.slug, market: s.market, status: writeError ? "partial" : "ok", dryRun,
+      ...counts, entities: stats, written, offset, chunkSize,
+      nextOffset: offset + written, error: writeError, quality: qualityPct,
+    });
   }
 
   return json({ windowDays, dryRun, sources: results });
