@@ -9,3 +9,8 @@ verify_jwt = false
 # user JWT. Validated in code; there is no unauthenticated path.
 [functions.permit-sync]
 verify_jwt = false
+
+# Public lead submission from the website. Anonymous visitors must be able to
+# submit; validation, honeypot and throttling are enforced inside the function.
+[functions.submit-lead]
+verify_jwt = false

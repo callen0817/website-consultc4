@@ -1,4 +1,4 @@
-import { ESTABLISHED_MARKETS, HOME_MARKET, INTERNAL, PRICING } from "@/config/businessRules";
+import { ESTABLISHED_MARKETS, PRICING } from "@/config/businessRules";
 import { acres, squareFeet, type ProjectInput, type Recommendation } from "@/lib/captureRecommendation";
 
 /**
@@ -62,17 +62,6 @@ export interface EstimateResult {
   reviewFlags: string[];
   techPresent: boolean;
   market: string | null;
-  /** INTERNAL ONLY */
-  internal: {
-    travelCost: number | null;
-    bimHours: number;
-    bimCost: number;
-    processingHours: number;
-    processingCost: number;
-    totalCost: number;
-    grossMargin: number | null;
-    marginPercent: number | null;
-  };
 }
 
 const matchMarket = (input: ProjectInput) => {
@@ -234,26 +223,11 @@ export function buildEstimate(input: ProjectInput, reco: Recommendation): Estima
         .filter(Boolean)
         .join(" + ");
 
-  // ---- internal only ----
-  const travelCost = techPresent ? (market === HOME_MARKET ? 0 : INTERNAL.travelEstablishedMarket) : null;
-  const modelingSf = mode === "SCAN_TO_BIM_SF" || mode === "EXISTING_SCAN_TO_BIM_SF" ? (sf ?? 0) : 0;
-  const bimHours = modelingSf / INTERNAL.bimSfPerHour;
-  const bimCost = bimHours * INTERNAL.outsourcedBimHourly;
-  const captureDays =
-    mode === "LANDSCAPE_DAY_RATE" || (mode === "DRONE_BASE" && production > 0 && input.sizeUnit === "acres")
-      ? Math.max(1, Math.ceil((ac ?? 0) / PRICING.acresPerCaptureDay))
-      : 0;
-  const processingHours = captureDays
-    ? captureDays * INTERNAL.processingHoursPer10kSf
-    : sf
-      ? (sf / 10000) * INTERNAL.processingHoursPer10kSf
-      : 0;
-  const processingCost = processingHours * INTERNAL.outsourcedBimHourly;
-  const totalCost = (travelCost ?? 0) + bimCost + processingCost;
+  // Internal cost / margin is NOT calculated here. It is derived server-side
+  // from these customer-facing facts (see supabase/functions/submit-lead).
 
   const low = insufficientData ? null : clean(calculated * PRICING.rangeLow);
   const high = insufficientData ? null : clean(calculated * PRICING.rangeHigh);
-  const mid = low != null && high != null ? (low + high) / 2 : null;
 
   return {
     low,
@@ -275,16 +249,6 @@ export function buildEstimate(input: ProjectInput, reco: Recommendation): Estima
     reviewFlags,
     techPresent,
     market,
-    internal: {
-      travelCost,
-      bimHours,
-      bimCost,
-      processingHours,
-      processingCost,
-      totalCost,
-      grossMargin: mid == null ? null : mid - totalCost,
-      marginPercent: mid == null || mid === 0 ? null : ((mid - totalCost) / mid) * 100,
-    },
   };
 }
 

@@ -5,7 +5,7 @@ import { ArrowLeft, ArrowRight, Check, Loader2, Plus } from "lucide-react";
 import logoWhite from "@/assets/logo.png";
 import { supabase } from "@/integrations/supabase/client";
 import { captureAttribution, isPaid, sessionId, trackEvent } from "@/lib/funnel";
-import { recommendCapture, type Deliverable, type ProjectInput, type ProjectType } from "@/lib/captureRecommendation";
+import { acres, recommendCapture, squareFeet, type Deliverable, type ProjectInput, type ProjectType } from "@/lib/captureRecommendation";
 import { buildEstimate, money } from "@/lib/estimate";
 import { crossSell } from "@/lib/crossSell";
 import { scoreLead } from "@/lib/leadScore";
@@ -96,6 +96,7 @@ interface Props {
 
 const Configurator = ({ campaign = null, embedded = false }: Props) => {
   const [step, setStep] = useState(0);
+  const [honeypot, setHoneypot] = useState("");
   const [input, setInput] = useState<ProjectInput>({
     ...emptyInput,
     ...(campaign?.prefill ?? {}),
@@ -185,75 +186,94 @@ const Configurator = ({ campaign = null, embedded = false }: Props) => {
       .slice(0, 5)
       .toUpperCase()}`;
 
-    const { error } = await supabase.from("leads").insert({
-      reference,
-      status: "NEW",
-      client_name: contact.name,
-      company_name: contact.company || null,
-      email: contact.email,
-      phone: contact.phone || null,
-      notes: contact.notes || null,
-      existing_client: existingClient === true,
-      project_type: input.projectType,
-      deliverables: input.deliverables,
-      size_value: input.sizeValue,
-      size_unit: input.sizeUnit,
-      size_unknown: input.sizeUnknown,
-      address: input.address || null,
-      city: input.city || null,
-      state: input.state || null,
-      country: input.country || null,
-      timeline: input.timeline || null,
-      target_date: input.targetDate || null,
-      has_existing_data: input.hasExistingData,
-      existing_formats: input.existingFormats,
-      answers: input as never,
-      recommended_method: reco.method,
-      recommended_equipment: reco.equipment,
-      recommendation_reasons: reco.reasons,
-      recommended_deliverables: reco.deliverables,
-      cross_sell: added,
-      estimate_low: estimate.low,
-      estimate_high: estimate.high,
-      estimate_breakdown: estimate.lines as never,
-      location_review_required: estimate.locationReviewRequired,
-      pricing_mode: estimate.mode,
-      pricing_geo_minimum: estimate.geoMinimum,
-      pricing_production: estimate.production,
-      pricing_processing: estimate.processing,
-      pricing_calculated: estimate.calculated,
-      pricing_formula: estimate.formula,
-      pricing_review_flags: estimate.reviewFlags,
-      internal_travel_cost: estimate.internal.travelCost,
-      internal_bim_cost: estimate.internal.bimCost,
-      internal_processing_hours: estimate.internal.processingHours,
-      internal_gross_margin: estimate.internal.grossMargin,
-      priority: priority.priority,
-      priority_score: priority.score,
-      priority_reasons: priority.reasons,
-      session_id: sessionId(),
-      lead_source: attribution.lead_source,
-      campaign: attribution.campaign,
-      campaign_slug: attribution.campaign_slug,
-      campaign_id: attribution.campaign_id,
-      landing_variant: attribution.landing_variant,
-      landing_page: attribution.landing_page,
-      utm_source: attribution.utm_source,
-      utm_medium: attribution.utm_medium,
-      utm_campaign: attribution.utm_campaign,
-      utm_content: attribution.utm_content,
-      utm_term: attribution.utm_term,
-      referrer: attribution.referrer,
+    // The lead is written by a protected server function. The browser never
+    // receives or sends internal cost / margin data.
+    const { data, error } = await supabase.functions.invoke("submit-lead", {
+      body: {
+        honeypot,
+        pricingContext: {
+          mode: estimate.mode,
+          market: estimate.market,
+          techPresent: estimate.techPresent,
+          sf: squareFeet(input),
+          acres: acres(input),
+          sizeUnit: input.sizeUnit,
+        },
+        lead: {
+          client_name: contact.name,
+          company_name: contact.company || null,
+          email: contact.email,
+          phone: contact.phone || null,
+          notes: contact.notes || null,
+          existing_client: existingClient === true,
+          project_type: input.projectType,
+          deliverables: input.deliverables,
+          size_value: input.sizeValue,
+          size_unit: input.sizeUnit,
+          size_unknown: input.sizeUnknown,
+          address: input.address || null,
+          city: input.city || null,
+          state: input.state || null,
+          country: input.country || null,
+          timeline: input.timeline || null,
+          target_date: input.targetDate || null,
+          has_existing_data: input.hasExistingData,
+          existing_formats: input.existingFormats,
+          answers: input,
+          recommended_method: reco.method,
+          recommended_equipment: reco.equipment,
+          recommendation_reasons: reco.reasons,
+          recommended_deliverables: reco.deliverables,
+          cross_sell: added,
+          estimate_low: estimate.low,
+          estimate_high: estimate.high,
+          estimate_breakdown: estimate.lines,
+          location_review_required: estimate.locationReviewRequired,
+          pricing_mode: estimate.mode,
+          pricing_geo_minimum: estimate.geoMinimum,
+          pricing_production: estimate.production,
+          pricing_processing: estimate.processing,
+          pricing_calculated: estimate.calculated,
+          pricing_formula: estimate.formula,
+          pricing_review_flags: estimate.reviewFlags,
+          priority: priority.priority,
+          priority_score: priority.score,
+          priority_reasons: priority.reasons,
+          session_id: sessionId(),
+          lead_source: attribution.lead_source,
+          campaign: attribution.campaign,
+          campaign_slug: attribution.campaign_slug,
+          campaign_id: attribution.campaign_id,
+          landing_variant: attribution.landing_variant,
+          landing_page: attribution.landing_page,
+          utm_source: attribution.utm_source,
+          utm_medium: attribution.utm_medium,
+          utm_campaign: attribution.utm_campaign,
+          utm_content: attribution.utm_content,
+          utm_term: attribution.utm_term,
+          referrer: attribution.referrer,
+        },
+      },
     });
 
     setSaving(false);
-    if (error) {
-      toast({ title: "We couldn't save your project", description: error.message, variant: "destructive" });
+
+    const result = (data ?? null) as { ok?: boolean; reference?: string | null; error?: string } | null;
+    if (error || !result?.ok) {
+      toast({
+        title: "We couldn't save your project",
+        description:
+          result?.error ??
+          "Your answers are still here — please try again, or email chris@consultc4.com.",
+        variant: "destructive",
+      });
       return;
     }
-    setSavedRef(reference);
-    trackEvent("contact_captured", { reference });
-    trackEvent("estimate_generated", { reference, payload: { low: estimate.low, high: estimate.high } });
+
+    const saved = result.reference ?? reference;
+    setSavedRef(saved);
+    trackEvent("contact_captured", { reference: saved });
+    trackEvent("estimate_generated", { reference: saved, payload: { low: estimate.low, high: estimate.high } });
     next();
   };
 
@@ -498,6 +518,16 @@ const Configurator = ({ campaign = null, embedded = false }: Props) => {
               className="w-full border-b border-panel-border bg-transparent pb-3 text-xl outline-none placeholder:text-panel-muted/60 focus:border-accent" />
             <input aria-label="Phone" type="tel" value={contact.phone} onChange={(e) => setContact({ ...contact, phone: e.target.value })} placeholder="Phone (optional)"
               className="w-full border-b border-panel-border bg-transparent pb-3 text-xl outline-none placeholder:text-panel-muted/60 focus:border-accent" />
+            {/* Spam honeypot — hidden from people, irresistible to bots. */}
+            <input
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+              value={honeypot}
+              onChange={(e) => setHoneypot(e.target.value)}
+              name="company_website"
+              className="absolute left-[-9999px] h-0 w-0 opacity-0"
+            />
             <textarea aria-label="Anything else" value={contact.notes} onChange={(e) => setContact({ ...contact, notes: e.target.value })} placeholder="Anything else we should know? (optional)" rows={3}
               className="w-full border-b border-panel-border bg-transparent pb-3 text-base outline-none placeholder:text-panel-muted/60 focus:border-accent" />
           </div>

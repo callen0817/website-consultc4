@@ -10,6 +10,7 @@ import About from "./pages/About";
 import Contact from "./pages/Contact";
 import Shop from "./pages/Shop";
 import ScanarLegacy from "./pages/ScanarLegacy";
+import Privacy from "./pages/Privacy";
 import NotFound from "./pages/NotFound";
 import V2Home from "./pages/v2/V2Home";
 import Configurator from "./pages/v2/Configurator";
@@ -45,6 +46,7 @@ const App = () => (
         <Route path="/contact" element={<Contact />} />
         <Route path="/shop" element={<Shop />} />
         <Route path="/scanar" element={<ScanarLegacy />} />
+        <Route path="/privacy" element={<Privacy />} />
 
         {/* New experience — under review, not yet replacing the live site */}
         <Route path="/v2" element={<V2Home />} />

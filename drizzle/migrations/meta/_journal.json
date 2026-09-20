@@ -57,6 +57,13 @@
       "when": 1789857482416,
       "tag": "0007_permit_intelligence",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1789869564547,
+      "tag": "0008_lock_settings_and_lead_submission",
+      "breakpoints": true
     }
   ]
 }

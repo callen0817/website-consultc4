@@ -166,6 +166,11 @@ const SiteLayout = ({ children }: { children: React.ReactNode }) => {
                   Service Catalog
                 </Link>
               </li>
+              <li>
+                <Link to="/privacy" className="hover:text-panel-foreground transition-colors">
+                  Privacy Policy
+                </Link>
+              </li>
             </ul>
           </div>
         </div>

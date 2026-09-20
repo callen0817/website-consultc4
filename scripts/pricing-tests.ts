@@ -4,7 +4,23 @@
  * hard-coding is permitted in src/lib/estimate.ts.
  */
 import { buildEstimate } from "../src/lib/estimate";
-import { recommendCapture, type ProjectInput } from "../src/lib/captureRecommendation";
+import { acres, recommendCapture, squareFeet, type ProjectInput } from "../src/lib/captureRecommendation";
+import { computeInternalEconomics } from "../supabase/functions/_shared/internal-economics";
+import type { EstimateResult } from "../src/lib/estimate";
+
+/** Internal economics live server-side; tests exercise that module directly. */
+const internalOf = (input: ProjectInput, e: EstimateResult) =>
+  computeInternalEconomics({
+    mode: e.mode,
+    market: e.market,
+    techPresent: e.techPresent,
+    sf: squareFeet(input),
+    acres: acres(input),
+    sizeUnit: input.sizeUnit,
+    production: e.production,
+    low: e.low,
+    high: e.high,
+  });
 
 const base: ProjectInput = {
   projectType: "commercial",
@@ -169,7 +185,7 @@ for (const c of cases) {
     Math.round(e.calculated) === c.expectCalculated,
     e.low === c.expectLow,
     e.high === c.expectHigh,
-    (e.internal.travelCost ?? null) === c.expectTravel,
+    (internalOf(c.input, e).travelCost ?? null) === c.expectTravel,
     c.expectEquipment ? reco.equipmentSlug === c.expectEquipment : true,
   ];
   const pass = checks.every(Boolean);
@@ -179,7 +195,7 @@ for (const c of cases) {
     console.log(`  mode ${e.mode} (want ${c.expectMode})`);
     console.log(`  calculated ${e.calculated} (want ${c.expectCalculated})`);
     console.log(`  range ${e.low}–${e.high} (want ${c.expectLow}–${c.expectHigh})`);
-    console.log(`  travel ${e.internal.travelCost} (want ${c.expectTravel})`);
+    console.log(`  travel ${internalOf(c.input, e).travelCost} (want ${c.expectTravel})`);
     console.log(`  equipment ${reco.equipmentSlug} (want ${c.expectEquipment ?? "any"})`);
   }
   rows.push([
@@ -189,7 +205,7 @@ for (const c of cases) {
     String(e.calculated),
     String(e.low),
     String(e.high),
-    String(e.internal.travelCost),
+    String(internalOf(c.input, e).travelCost),
     e.reviewFlags.length ? e.reviewFlags.map((f) => f.split(" — ")[0]).join("; ") : "none",
     reco.equipment,
     pass ? "PASS" : "FAIL",
