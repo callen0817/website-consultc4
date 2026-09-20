@@ -422,7 +422,10 @@ const fairfaxBuildingRecords: Normalizer = (raw, source) => {
   r.permitStatus = str(raw.RECORD_STATUS);
   r.description = [str(raw.PROJECT_NAME), str(raw.APPTYPEALIAS)].filter(Boolean).join(" — ") || null;
   r.propertyType = str(raw.APPTYPEALIAS);
-  r.address = str(raw.ADDRESS_1) ?? str(raw.MAR_ADDRESS);
+  // Some records publish a placeholder such as "0" instead of a street address.
+  // An address without letters is not an address — keep it null rather than inventing one.
+  const fairfaxAddress = str(raw.ADDRESS_1) ?? str(raw.MAR_ADDRESS);
+  r.address = fairfaxAddress && /[a-z]/i.test(fairfaxAddress) ? fairfaxAddress : null;
   r.city = str(raw.CITY) ?? source.city ?? null;
   r.state = str(raw.STATE) ?? "VA";
   r.filedDate = isoDate(raw.SUBMITTED_DATE);

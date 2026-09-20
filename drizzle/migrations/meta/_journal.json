@@ -85,6 +85,13 @@
       "when": 1789923833418,
       "tag": "0011_phase5e_dmv_territories",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1789924970310,
+      "tag": "0012_phase5e_remove_placeholder_property",
+      "breakpoints": true
     }
   ]
 }
