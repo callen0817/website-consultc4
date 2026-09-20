@@ -67,12 +67,16 @@ export interface WriteStats {
   spatialReady: number;
   spatialPending: number;
   spatialUnavailable: number;
+  territoryRuleMatch: number;
+  territoryOutside: number;
+  territoryUndetermined: number;
 }
 
 export const emptyStats = (): WriteStats => ({
   created: 0, enriched: 0, propertiesCreated: 0, projectsCreated: 0, companiesCreated: 0,
   signalsCreated: 0, companyLinks: 0, signalLinks: 0,
   spatialReady: 0, spatialPending: 0, spatialUnavailable: 0,
+  territoryRuleMatch: 0, territoryOutside: 0, territoryUndetermined: 0,
 });
 
 /* ------------------------------------------------------------------- keys */
