@@ -13,20 +13,12 @@
  */
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import type { PermitRecord } from "./permit-adapters.ts";
-import { normalizeOrg, orgTypeForRole } from "./permit-classify.ts";
+import { normalizeOrg, orgTypeForRole, type Classification } from "./permit-classify.ts";
 import { spatialEligibility } from "./permit-entities.ts";
-
-export interface Classified {
-  relevance: string;
-  category: { slug: string; label: string } | null;
-  services: string[];
-  equipmentHint: string | null;
-  reasons: string[];
-}
 
 export interface WriteItem {
   record: PermitRecord;
-  classification: Classified;
+  classification: Classification;
 }
 
 export interface WriteStats {

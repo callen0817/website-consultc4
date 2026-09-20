@@ -17,8 +17,8 @@
  */
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { fetchSource, type PermitRecord, type SourceConfig } from "../_shared/permit-adapters.ts";
-import { classifyPermit, normalizeOrg, orgTypeForRole } from "../_shared/permit-classify.ts";
-import { upsertPermitEntities } from "../_shared/permit-entities.ts";
+import { classifyPermit } from "../_shared/permit-classify.ts";
+import { emptyStats, writePermitChunk, type WriteItem } from "../_shared/permit-writer.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
