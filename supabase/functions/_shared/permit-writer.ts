@@ -220,7 +220,15 @@ export async function writePermitChunk(
     const match = withAddress.find((i) => propertyKey(i.record) === key)?.record;
     if (!match) continue;
     const patch: Record<string, unknown> = {};
-    if (row.latitude == null && match.latitude != null) { patch.latitude = match.latitude; patch.longitude = match.longitude; }
+    const sp = sourcePoint(match);
+    if (row.latitude == null && sp.latitude != null) {
+      patch.latitude = sp.latitude;
+      patch.longitude = sp.longitude;
+      patch.geometry_source = sp.geometrySource;
+      if (match.geometry) { patch.geometry = match.geometry; patch.geometry_type = match.geometryType; }
+      const terr = evaluateTerritory(sp.latitude, sp.longitude, territories);
+      Object.assign(patch, terr, { territory_evaluated_at: now });
+    }
     if (!row.bin && match.bin) patch.bin = match.bin;
     if (!row.block && match.block) patch.block = match.block;
     if (!row.lot && match.lot) patch.lot = match.lot;
