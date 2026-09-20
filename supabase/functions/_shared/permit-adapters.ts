@@ -332,13 +332,129 @@ const laCity: Normalizer = (raw, source) => {
   return r;
 };
 
+/* -------------------------------------------------------------- DMV (Phase 5E) */
+
+/**
+ * Washington DC — Department of Buildings building permits, DCGIS FEEDS/DCRA layer 4
+ * ("Last 30 Days", agency feed, daily). Supplies coordinates plus SSL, DC's official
+ * square-suffix-lot parcel identifier, and owner / applicant names.
+ */
+const dcBuildingPermits: Normalizer = (raw, source) => {
+  const r = base(raw, source, str(raw.PERMIT_ID) ?? str(raw.DCRAINTERNALNUMBER) ?? str(raw.OBJECTID) ?? "");
+  r.permitNumber = str(raw.PERMIT_ID);
+  r.permitType = [str(raw.PERMIT_TYPE_NAME), str(raw.PERMIT_SUBTYPE_NAME)].filter(Boolean).join(" — ") || null;
+  r.permitStatus = str(raw.APPLICATION_STATUS_NAME);
+  r.description = str(raw.DESC_OF_WORK) ?? str(raw.PERMIT_SUBTYPE_NAME);
+  r.propertyType = str(raw.PERMIT_CATEGORY_NAME);
+  r.address = str(raw.FULL_ADDRESS);
+  r.city = "Washington";
+  r.state = "DC";
+  r.issuedDate = isoDate(raw.ISSUE_DATE);
+  r.lastUpdate = isoDate(raw.LASTMODIFIEDDATE) ?? r.issuedDate;
+  r.apn = str(raw.SSL);
+  const ll = latLon(raw.LATITUDE, raw.LONGITUDE);
+  r.latitude = ll.latitude; r.longitude = ll.longitude;
+  r.participants = [
+    ...participant("owner", raw.OWNER_NAME, "OWNER_NAME", "HIGH"),
+    ...participant("applicant", raw.PERMIT_APPLICANT, "PERMIT_APPLICANT", "MEDIUM"),
+  ];
+  return r;
+};
+
+/**
+ * Montgomery County MD — Department of Permitting Services, Socrata.
+ * Same schema for the commercial (i26v-w6bd) and residential (m88u-pqki) datasets:
+ * coordinates, building area, declared valuation, use code and work type.
+ */
+const montgomeryPermits: Normalizer = (raw, source) => {
+  const r = base(raw, source, str(raw.permitno) ?? "");
+  r.permitNumber = str(raw.permitno);
+  r.permitType = [str(raw.applicationtype), str(raw.worktype)].filter(Boolean).join(" — ") || null;
+  r.permitStatus = str(raw.status);
+  r.description = str(raw.description) ?? str(raw.worktype);
+  r.propertyType = str(raw.usecode);
+  r.valuation = num(raw.declaredvaluation);
+  r.squareFeet = num(raw.buildingarea);
+  r.address = [str(raw.predirection), str(raw.stno), str(raw.stname), str(raw.suffix), str(raw.postdirection)]
+    .filter(Boolean).join(" ") || null;
+  r.city = str(raw.city) ?? source.city ?? null;
+  r.state = str(raw.state) ?? "MD";
+  r.filedDate = isoDate(raw.addeddate);
+  r.appliedDate = r.filedDate;
+  r.issuedDate = isoDate(raw.issueddate);
+  r.lastUpdate = isoDate(raw.finaleddate) ?? r.issuedDate ?? r.filedDate;
+  const loc = raw.location as { latitude?: unknown; longitude?: unknown } | undefined;
+  const ll = latLon(loc?.latitude, loc?.longitude);
+  r.latitude = ll.latitude; r.longitude = ll.longitude;
+  return r;
+};
+
+/**
+ * Prince George's County MD — DPIE residential and commercial permits (weik-ttee).
+ * Address-only records: the county publishes no coordinates, square footage or
+ * participants, so these properties stay SPATIAL_MATCH_UNAVAILABLE (never geocoded).
+ * County terms require attribution and the county's accuracy disclaimer downstream.
+ */
+const pgCountyPermits: Normalizer = (raw, source) => {
+  const r = base(raw, source, str(raw.permit_case_id) ?? str(raw.permit_number) ?? "");
+  r.permitNumber = str(raw.permit_case_id) ?? str(raw.permit_number);
+  r.permitType = [str(raw.permit_category), str(raw.permit_type)].filter(Boolean).join(" — ") || null;
+  r.description = str(raw.case_name);
+  r.propertyType = str(raw.permit_category);
+  r.valuation = num(raw.expected_construction_cost);
+  r.address = str(raw.street_address);
+  r.city = str(raw.city) ?? source.city ?? null;
+  r.state = str(raw.state) ?? "MD";
+  r.issuedDate = isoDate(raw.permit_issuance_date);
+  r.lastUpdate = r.issuedDate;
+  return r;
+};
+
+/**
+ * Fairfax County VA — Land Development Services, Building Records PLUS FeatureServer.
+ * Supplies PARCEL_ID (PIN) and the county's own parcel polygon, which is stored
+ * verbatim as authoritative geometry. No valuation or square footage is published.
+ */
+const fairfaxBuildingRecords: Normalizer = (raw, source) => {
+  const r = base(raw, source, str(raw.RECORDID) ?? str(raw.OBJECTID) ?? "");
+  r.permitNumber = str(raw.RECORDID);
+  r.permitType = str(raw.APPTYPEALIAS);
+  r.permitStatus = str(raw.RECORD_STATUS);
+  r.description = [str(raw.PROJECT_NAME), str(raw.APPTYPEALIAS)].filter(Boolean).join(" — ") || null;
+  r.propertyType = str(raw.APPTYPEALIAS);
+  r.address = str(raw.ADDRESS_1) ?? str(raw.MAR_ADDRESS);
+  r.city = str(raw.CITY) ?? source.city ?? null;
+  r.state = str(raw.STATE) ?? "VA";
+  r.filedDate = isoDate(raw.SUBMITTED_DATE);
+  r.appliedDate = isoDate(raw.ACCEPTED_DATE) ?? r.filedDate;
+  r.issuedDate = isoDate(raw.ISSUED_DATE) ?? isoDate(raw.APPROVED_DATE);
+  r.lastUpdate = isoDate(raw.RECORD_STATUS_DATE) ?? r.issuedDate ?? r.filedDate;
+  r.apn = str(raw.PARCEL_ID);
+  r.recordUrl = str(raw.LINK_URL) ?? r.recordUrl;
+  const geom = (raw as { __geometry?: unknown }).__geometry as { type?: string } | null | undefined;
+  if (geom && typeof geom === "object" && geom.type) {
+    r.geometry = geom;
+    r.geometryType = String(geom.type);
+    r.geometrySource = "FAIRFAX_COUNTY_PLUS_BUILDING_RECORD_POLYGON";
+  }
+  return r;
+};
+
 export const NORMALIZERS: Record<string, Normalizer> = {
   "miami-city-building-permits": miamiCity,
   "harris-county-permits": harrisCounty,
   "nyc-dob-job-filings": nycDobNowFilings,
   "nyc-dob-legacy-filings": nycDobLegacyFilings,
   "la-city-building-permits": laCity,
+  "dc-dob-building-permits": dcBuildingPermits,
+  "montgomery-commercial-permits": montgomeryPermits,
+  "montgomery-residential-permits": montgomeryPermits,
+  "pg-county-permits": pgCountyPermits,
+  "fairfax-building-records": fairfaxBuildingRecords,
 };
+
+/** Sources whose own service publishes geometry we are allowed to store verbatim. */
+export const GEOMETRY_SOURCES = new Set(["fairfax-building-records"]);
 
 /** Fetch + normalize one source. Throws with the provider's own status/body text. */
 export async function fetchSource(source: SourceConfig, opts: FetchOptions): Promise<PermitRecord[]> {
