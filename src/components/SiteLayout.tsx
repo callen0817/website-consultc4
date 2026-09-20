@@ -147,11 +147,6 @@ const SiteLayout = ({ children }: { children: React.ReactNode }) => {
                 </a>
               </li>
               <li>
-                <a href="tel:+13012545556" className="hover:text-panel-foreground transition-colors">
-                  (301) 254-5556
-                </a>
-              </li>
-              <li>
                 <a href="https://www.linkedin.com/company/42111708" target="_blank" rel="noreferrer" className="hover:text-panel-foreground transition-colors">
                   LinkedIn
                 </a>

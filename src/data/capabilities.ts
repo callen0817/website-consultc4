@@ -1,8 +1,8 @@
-import heroPointcloud from "@/assets/hero-pointcloud.jpg";
-import showcaseBim from "@/assets/showcase-bim.jpg";
-import showcaseDrone from "@/assets/showcase-drone.jpg";
-import serviceBimModel from "@/assets/service-bim-model.jpg";
-import serviceDocumentation from "@/assets/service-documentation.jpg";
+import captureInterior from "@/assets/capture-interior.jpg";
+import captureBuilding from "@/assets/capture-building.jpg";
+import captureFacade from "@/assets/capture-facade.jpg";
+import captureIndustrial from "@/assets/capture-industrial.jpg";
+import captureSite from "@/assets/capture-site.jpg";
 
 export type Capability = {
   slug: string;
@@ -56,8 +56,8 @@ export const capabilities: Capability[] = [
       "Registration QA and accuracy report",
     ],
     deployments: ["Fisher Island", "Woodward Camp", "Shattuck Hospital"],
-    image: heroPointcloud,
-    alt: "Registered LiDAR point cloud of a building interior",
+    image: captureInterior,
+    alt: "Building interior documented through reality capture",
   },
   {
     slug: "bim-intelligence",
@@ -94,8 +94,8 @@ export const capabilities: Capability[] = [
       "Model health dashboards",
     ],
     deployments: ["Bel Air Bay Club", "Various"],
-    image: showcaseBim,
-    alt: "Federated BIM model with coordinated structural and mechanical systems",
+    image: captureBuilding,
+    alt: "Commercial building exterior prepared for measured digital documentation",
   },
   {
     slug: "digital-twins",
@@ -129,8 +129,8 @@ export const capabilities: Capability[] = [
       "Recapture and update protocol",
     ],
     deployments: ["Fisher Island", "Woodward Camp"],
-    image: serviceBimModel,
-    alt: "Digital twin environment of a coordinated building model",
+    image: captureFacade,
+    alt: "Detailed building facade recorded for a digital building model",
   },
   {
     slug: "construction-automation",
@@ -164,8 +164,8 @@ export const capabilities: Capability[] = [
       "Before / after workflow metrics",
     ],
     deployments: ["Bel Air Bay Club", "Various"],
-    image: serviceDocumentation,
-    alt: "Construction data documentation and drawing extraction",
+    image: captureIndustrial,
+    alt: "Industrial facility documented for coordinated construction workflows",
   },
   {
     slug: "technology-strategy",
@@ -200,8 +200,8 @@ export const capabilities: Capability[] = [
       "Training and governance documentation",
     ],
     deployments: ["Enterprise BIM programs", "Government facility programs"],
-    image: showcaseDrone,
-    alt: "Aerial site capture supporting a technology deployment",
+    image: captureSite,
+    alt: "Aerial construction site capture supporting technology planning",
   },
 ];
 

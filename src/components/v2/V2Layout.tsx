@@ -139,9 +139,6 @@ const V2Layout = ({ children }: { children: React.ReactNode }) => {
                 <a href="mailto:chris@consultc4.com" className="hover:text-panel-foreground">chris@consultc4.com</a>
               </li>
               <li>
-                <a href="tel:+13012545556" className="hover:text-panel-foreground">(301) 254-5556</a>
-              </li>
-              <li>
                 <a href="https://www.linkedin.com/company/42111708" target="_blank" rel="noreferrer" className="hover:text-panel-foreground">LinkedIn</a>
               </li>
               <li>

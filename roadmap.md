@@ -19,6 +19,9 @@
 - [x] Daily acquisition: scheduled job (09:15 UTC) -> daily-acquisition -> bounded permit + recovery runs -> compounding -> qualification flagging.
 - [x] Admin "Daily runs" page: source health (HEALTHY/DEGRADED/FAILED/DISABLED/WAITING), run history, manual retry per source, "did C4 check today?" answer.
 - [x] Two real sweeps proved idempotence: 185,647 records examined, 0 duplicate opportunities, 29 compound facts, all 17 steps SUCCESS, zero AI cost.
-- [ ] USER ACTION: attach consultc4.com in Project settings -> Domains.
+- [x] Domain handling confirmed: an existing pointer routes visitors to the published application; no additional domain attachment requested.
 - [ ] SAM hydration still WAITING FOR SAM REGISTRATION.
 - [ ] Internal profit math review still open.
+
+## Daily admin email
+- [ ] USER ACTION: configure a C4-owned sender domain. Once active, add one private, deterministic daily highlights email after acquisition finishes: new opportunities, responses due, proposal movement, source failures, and other actionable exceptions. No paid AI and no customer outreach.

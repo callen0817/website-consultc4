@@ -383,7 +383,6 @@ const Index = () => {
               <h3 className="font-semibold mb-4">Contact</h3>
               <div className="space-y-2 text-sm text-muted-foreground">
                 <p>Email: <a href="mailto:chris@consultc4.com" className="hover:text-foreground">chris@consultc4.com</a></p>
-                <p>Phone: <a href="tel:+13012545556" className="hover:text-foreground">+1 301 254 5556</a></p>
                 <p className="text-xs pt-2">
                   DMV (DC, Maryland, Virginia) | NYC | Los Angeles | Las Vegas | Portland | Chicago | Dallas–Fort Worth | Houston | New Orleans | Miami &amp; South Florida | Fort Myers | Cape Coral | Orlando | Caribbean
                 </p>
