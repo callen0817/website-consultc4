@@ -16,6 +16,7 @@ const nav = [
   { to: "/admin/recovery", label: "Recovery" },
   { to: "/admin/compound", label: "Compound" },
   { to: "/admin/entities", label: "Entities" },
+  { to: "/admin/territories", label: "Territories" },
   { to: "/admin/outreach", label: "Outreach" },
   { to: "/admin/proposal", label: "Proposal" },
   { to: "/admin/invoice", label: "Invoice" },

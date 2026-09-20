@@ -31,6 +31,7 @@ import PermitIntelligence from "./pages/admin/PermitIntelligence";
 import FederalProcurement from "./pages/admin/FederalProcurement";
 import RecoveryIntelligence from "./pages/admin/Recovery";
 import CompoundEvidence from "./pages/admin/CompoundEvidence";
+import Territories from "./pages/admin/Territories";
 import EntityBrowser, { PropertyDetail, ProjectEntityDetail, CompanyEntityDetail, EventEntityDetail } from "./pages/admin/Entities";
 
 const queryClient = new QueryClient();
