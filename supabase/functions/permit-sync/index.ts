@@ -208,7 +208,8 @@ Deno.serve(async (req) => {
       records_examined: counts.examined, relevant: counts.relevant,
       high: counts.high, medium: counts.medium, low: counts.low, not_relevant: counts.notRelevant,
       created: counts.created, enriched: counts.enriched,
-      quality: { ...qualityPct, entities }, dry_run: dryRun,
+      quality: { ...qualityPct, entities: stats, written, offset, chunk_size: chunkSize },
+      error: writeError, dry_run: dryRun,
     });
 
     if (!dryRun) {
