@@ -13,6 +13,7 @@ const nav = [
   { to: "/admin/opportunities", label: "Opportunities" },
   { to: "/admin/permits", label: "Permits" },
   { to: "/admin/federal", label: "Federal" },
+  { to: "/admin/recovery", label: "Recovery" },
   { to: "/admin/entities", label: "Entities" },
   { to: "/admin/outreach", label: "Outreach" },
   { to: "/admin/proposal", label: "Proposal" },
