@@ -197,7 +197,7 @@ Deno.serve(async (req) => {
       const sourceLabel = `${s.agency} — ${s.dataset}`;
       for (const part of chunk(slice, chunkSize)) {
         try {
-          await writePermitChunk(supabase, part, sourceLabel, stats);
+          await writePermitChunk(supabase, part, sourceLabel, stats, territories);
           written += part.length;
         } catch (e) {
           writeError = e instanceof Error ? e.message : String(e);
