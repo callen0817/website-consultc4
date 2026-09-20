@@ -19,6 +19,7 @@ const nav = [
   { to: "/admin/entities", label: "Entities" },
   { to: "/admin/territories", label: "Territories" },
   { to: "/admin/performance", label: "Performance" },
+  { to: "/admin/sources", label: "Daily runs" },
   { to: "/admin/outreach", label: "Outreach" },
   { to: "/admin/proposal", label: "Proposal" },
   { to: "/admin/invoice", label: "Invoice" },

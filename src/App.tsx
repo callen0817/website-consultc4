@@ -33,6 +33,7 @@ import CompoundEvidence from "./pages/admin/CompoundEvidence";
 import Territories from "./pages/admin/Territories";
 import WorkQueue from "./pages/admin/WorkQueue";
 import Performance from "./pages/admin/Performance";
+import SourceHealth from "./pages/admin/SourceHealth";
 import EntityBrowser, { PropertyDetail, ProjectEntityDetail, CompanyEntityDetail, EventEntityDetail } from "./pages/admin/Entities";
 
 const queryClient = new QueryClient();
