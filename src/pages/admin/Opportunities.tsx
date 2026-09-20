@@ -35,10 +35,27 @@ export interface OpportunityRow {
   is_demo: boolean;
   signal_count: number;
   created_at: string;
+  notice_type: string | null;
+  relevance: string | null;
+  response_deadline: string | null;
+  set_aside: string | null;
+  service_delivery_type: string | null;
+  email: string | null;
 }
 
 export const SELECT_COLUMNS =
-  "id,kind,title,company,organization_type,city,state,trigger,trigger_date,recommended_service,recommended_services,potential_value_low,potential_value_high,contact_name,contact_title,source,priority,priority_score,outreach_status,coverage_status,coverage_market,campaign_slug,existing_client,is_demo,signal_count,created_at";
+  "id,kind,title,company,organization_type,city,state,trigger,trigger_date,recommended_service,recommended_services,potential_value_low,potential_value_high,contact_name,contact_title,source,priority,priority_score,outreach_status,coverage_status,coverage_market,campaign_slug,existing_client,is_demo,signal_count,created_at,notice_type,relevance,response_deadline,set_aside,service_delivery_type,email";
+
+/** Deadline buckets for procurement notices — mirrors the server-side rule. */
+export const deadlineBucket = (deadline: string | null) => {
+  if (!deadline) return "UNKNOWN";
+  const days = Math.ceil((new Date(deadline).getTime() - Date.now()) / 86_400_000);
+  if (Number.isNaN(days)) return "UNKNOWN";
+  if (days < 0) return "EXPIRED";
+  if (days <= 3) return "URGENT";
+  if (days <= 7) return "SOON";
+  return "ACTIVE";
+};
 
 const ageDays = (iso: string) => Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 86_400_000));
 
