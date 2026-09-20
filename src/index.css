@@ -116,16 +116,16 @@
   }
 
   h1, h2, h3, .font-display {
-    font-family: 'Century Gothic', 'Futura', 'Avenir', 'Montserrat', system-ui, sans-serif;
-    font-weight: 600;
-    letter-spacing: -0.02em;
+    font-family: 'Michroma', 'Century Gothic', 'Futura', system-ui, sans-serif;
+    font-weight: 400;
+    letter-spacing: 0;
   }
 }
 
 @layer components {
   /* Monospace technical label */
   .mono {
-    font-family: 'IBM Plex Mono', ui-monospace, monospace;
+    font-family: 'Michroma', 'IBM Plex Mono', ui-monospace, monospace;
   }
   .label {
     @apply mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground;
