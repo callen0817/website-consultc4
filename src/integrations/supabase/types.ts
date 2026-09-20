@@ -408,6 +408,160 @@ export type Database = {
           },
         ]
       }
+      event_signal_links: {
+        Row: {
+          confidence: string
+          created_at: string
+          entity_id: string
+          entity_type: string
+          id: string
+          link_method: string
+          match_basis: string | null
+          relationship: string
+          signal_id: string
+          source: string | null
+          source_record: string | null
+        }
+        Insert: {
+          confidence: string
+          created_at?: string
+          entity_id: string
+          entity_type: string
+          id?: string
+          link_method: string
+          match_basis?: string | null
+          relationship: string
+          signal_id: string
+          source?: string | null
+          source_record?: string | null
+        }
+        Update: {
+          confidence?: string
+          created_at?: string
+          entity_id?: string
+          entity_type?: string
+          id?: string
+          link_method?: string
+          match_basis?: string | null
+          relationship?: string
+          signal_id?: string
+          source?: string | null
+          source_record?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "event_signal_links_signal_id_fkey"
+            columns: ["signal_id"]
+            isOneToOne: false
+            referencedRelation: "event_signals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      event_signals: {
+        Row: {
+          created_at: string
+          declaration_status: string | null
+          detected_at: string
+          event_id: string
+          event_type: string | null
+          geometry: Json | null
+          geometry_hash: string | null
+          geometry_type: string | null
+          id: string
+          intent_strength: string | null
+          is_demo: boolean
+          magnitude: number | null
+          metadata: Json
+          raw_payload: Json
+          retrieved_at: string | null
+          service_relevance: string[]
+          service_relevance_reasons: string[]
+          severity: string | null
+          signal_date: string | null
+          signal_type: string | null
+          source: string
+          source_agency: string | null
+          source_dataset: string | null
+          source_record_id: string | null
+          source_url: string | null
+          summary: string | null
+          trigger: string | null
+          trigger_date: string | null
+          trigger_slug: string | null
+        }
+        Insert: {
+          created_at?: string
+          declaration_status?: string | null
+          detected_at?: string
+          event_id: string
+          event_type?: string | null
+          geometry?: Json | null
+          geometry_hash?: string | null
+          geometry_type?: string | null
+          id?: string
+          intent_strength?: string | null
+          is_demo?: boolean
+          magnitude?: number | null
+          metadata?: Json
+          raw_payload?: Json
+          retrieved_at?: string | null
+          service_relevance?: string[]
+          service_relevance_reasons?: string[]
+          severity?: string | null
+          signal_date?: string | null
+          signal_type?: string | null
+          source: string
+          source_agency?: string | null
+          source_dataset?: string | null
+          source_record_id?: string | null
+          source_url?: string | null
+          summary?: string | null
+          trigger?: string | null
+          trigger_date?: string | null
+          trigger_slug?: string | null
+        }
+        Update: {
+          created_at?: string
+          declaration_status?: string | null
+          detected_at?: string
+          event_id?: string
+          event_type?: string | null
+          geometry?: Json | null
+          geometry_hash?: string | null
+          geometry_type?: string | null
+          id?: string
+          intent_strength?: string | null
+          is_demo?: boolean
+          magnitude?: number | null
+          metadata?: Json
+          raw_payload?: Json
+          retrieved_at?: string | null
+          service_relevance?: string[]
+          service_relevance_reasons?: string[]
+          severity?: string | null
+          signal_date?: string | null
+          signal_type?: string | null
+          source?: string
+          source_agency?: string | null
+          source_dataset?: string | null
+          source_record_id?: string | null
+          source_url?: string | null
+          summary?: string | null
+          trigger?: string | null
+          trigger_date?: string | null
+          trigger_slug?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "event_signals_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "intel_events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       federal_notice_candidates: {
         Row: {
           agency: string | null
@@ -753,13 +907,22 @@ export type Database = {
           declaration_status: string | null
           ends_at: string | null
           event_type: string
+          geometry: Json | null
+          geometry_hash: string | null
           geometry_note: string | null
+          geometry_source_note: string | null
+          geometry_type: string | null
           id: string
           magnitude: number | null
           official_name: string | null
+          raw_payload: Json
+          retrieved_at: string | null
+          service_relevance: string[]
+          service_relevance_reasons: string[]
           severity: string | null
           source: string | null
           source_event_id: string | null
+          source_updated_at: string | null
           source_url: string | null
           starts_at: string | null
           updated_at: string
@@ -770,13 +933,22 @@ export type Database = {
           declaration_status?: string | null
           ends_at?: string | null
           event_type: string
+          geometry?: Json | null
+          geometry_hash?: string | null
           geometry_note?: string | null
+          geometry_source_note?: string | null
+          geometry_type?: string | null
           id?: string
           magnitude?: number | null
           official_name?: string | null
+          raw_payload?: Json
+          retrieved_at?: string | null
+          service_relevance?: string[]
+          service_relevance_reasons?: string[]
           severity?: string | null
           source?: string | null
           source_event_id?: string | null
+          source_updated_at?: string | null
           source_url?: string | null
           starts_at?: string | null
           updated_at?: string
@@ -787,13 +959,22 @@ export type Database = {
           declaration_status?: string | null
           ends_at?: string | null
           event_type?: string
+          geometry?: Json | null
+          geometry_hash?: string | null
           geometry_note?: string | null
+          geometry_source_note?: string | null
+          geometry_type?: string | null
           id?: string
           magnitude?: number | null
           official_name?: string | null
+          raw_payload?: Json
+          retrieved_at?: string | null
+          service_relevance?: string[]
+          service_relevance_reasons?: string[]
           severity?: string | null
           source?: string | null
           source_event_id?: string | null
+          source_updated_at?: string | null
           source_url?: string | null
           starts_at?: string | null
           updated_at?: string
@@ -2391,6 +2572,57 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      recovery_sync_runs: {
+        Row: {
+          adapter: string
+          completed_at: string | null
+          created_at: string
+          dry_run: boolean
+          errors: Json
+          id: string
+          records_created: number
+          records_fetched: number
+          records_skipped: number
+          records_updated: number
+          request_count: number
+          started_at: string
+          status: string
+          window_days: number | null
+        }
+        Insert: {
+          adapter: string
+          completed_at?: string | null
+          created_at?: string
+          dry_run?: boolean
+          errors?: Json
+          id?: string
+          records_created?: number
+          records_fetched?: number
+          records_skipped?: number
+          records_updated?: number
+          request_count?: number
+          started_at?: string
+          status?: string
+          window_days?: number | null
+        }
+        Update: {
+          adapter?: string
+          completed_at?: string | null
+          created_at?: string
+          dry_run?: boolean
+          errors?: Json
+          id?: string
+          records_created?: number
+          records_fetched?: number
+          records_skipped?: number
+          records_updated?: number
+          request_count?: number
+          started_at?: string
+          status?: string
+          window_days?: number | null
+        }
+        Relationships: []
       }
       service_types: {
         Row: {
