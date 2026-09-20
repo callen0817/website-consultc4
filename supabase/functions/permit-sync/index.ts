@@ -16,9 +16,10 @@
  *     "limit": 500, "dryRun": false, "useCursor": true }
  */
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
-import { fetchSource, type PermitRecord, type SourceConfig } from "../_shared/permit-adapters.ts";
+import { fetchSource, GEOMETRY_SOURCES, type PermitRecord, type SourceConfig } from "../_shared/permit-adapters.ts";
 import { classifyPermit } from "../_shared/permit-classify.ts";
 import { emptyStats, writePermitChunk, type WriteItem } from "../_shared/permit-writer.ts";
+import type { Territory } from "../_shared/territory.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -38,9 +39,11 @@ const chunk = <T>(rows: T[], size: number) => {
 /** Market -> city/state defaults, used only when the record omits them. */
 const MARKET_CITY: Record<string, string> = {
   Miami: "Miami", "New York": "New York", Atlanta: "Atlanta", Houston: "Houston", "Los Angeles": "Los Angeles",
+  "Washington DC": "Washington",
 };
 const MARKET_STATE: Record<string, string> = {
   Miami: "FL", "New York": "NY", Atlanta: "GA", Houston: "TX", "Los Angeles": "CA",
+  "Washington DC": "DC", "Montgomery County MD": "MD", "Prince George's County MD": "MD", "Fairfax County VA": "VA",
 };
 
 interface Quality {
