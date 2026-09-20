@@ -31,6 +31,17 @@ export interface PermitRecord {
   issuedDate: string | null;
   lastUpdate: string | null;
   participants: Participant[];
+  /** Authoritative identifiers supplied by the source itself — never geocoded. */
+  latitude: number | null;
+  longitude: number | null;
+  bin: string | null;
+  block: string | null;
+  lot: string | null;
+  apn: string | null;
+  /** Filing-system key used for cross-dataset project dedupe (e.g. NYC job filing number). */
+  filingNumber: string | null;
+  /** Filing system namespace: DOBNOW vs DOB legacy keep separate external refs. */
+  filingSystem: string | null;
   raw: Record<string, unknown>;
 }
 
