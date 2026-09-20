@@ -313,10 +313,7 @@ Deno.serve(async (req) => {
       retrieved_at: new Date().toISOString(),
       raw: n as unknown as Record<string, unknown>,
     };
-    const { error: candErr } = await admin.from("federal_notice_candidates")
-      .upsert(candidate, { onConflict: "notice_id" });
-    if (candErr) errors.push(`candidate ${n.noticeId}: ${candErr.message}`);
-    else counts.candidatesRetained++;
+    candidateRows.push(candidate);
 
     // Agency organization and published buyer contacts are recorded even when the
     // notice itself is historical — that is the account intelligence value.
