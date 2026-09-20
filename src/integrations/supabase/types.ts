@@ -14,6 +14,120 @@ export type Database = {
   }
   public: {
     Tables: {
+      action_packages: {
+        Row: {
+          action_timing: string | null
+          actionability: string
+          actionability_reasons: string[]
+          capture_method: string | null
+          created_at: string
+          deadline_date: string | null
+          evidence: Json
+          evidence_fingerprint: string
+          id: string
+          is_current: boolean
+          is_test: boolean
+          lead_id: string | null
+          next_action: string | null
+          next_action_reason: string | null
+          opportunity_id: string | null
+          outdated: boolean
+          outdated_reasons: string[]
+          package: Json
+          pricing: Json
+          pricing_missing: string[]
+          pricing_status: string | null
+          recipient: Json
+          service_delivery: string | null
+          service_match: string[]
+          territory_distance_miles: number | null
+          territory_result: string | null
+          territory_tier: string | null
+          updated_at: string
+          version: number
+          why_it_matters: string | null
+        }
+        Insert: {
+          action_timing?: string | null
+          actionability: string
+          actionability_reasons?: string[]
+          capture_method?: string | null
+          created_at?: string
+          deadline_date?: string | null
+          evidence?: Json
+          evidence_fingerprint: string
+          id?: string
+          is_current?: boolean
+          is_test?: boolean
+          lead_id?: string | null
+          next_action?: string | null
+          next_action_reason?: string | null
+          opportunity_id?: string | null
+          outdated?: boolean
+          outdated_reasons?: string[]
+          package?: Json
+          pricing?: Json
+          pricing_missing?: string[]
+          pricing_status?: string | null
+          recipient?: Json
+          service_delivery?: string | null
+          service_match?: string[]
+          territory_distance_miles?: number | null
+          territory_result?: string | null
+          territory_tier?: string | null
+          updated_at?: string
+          version?: number
+          why_it_matters?: string | null
+        }
+        Update: {
+          action_timing?: string | null
+          actionability?: string
+          actionability_reasons?: string[]
+          capture_method?: string | null
+          created_at?: string
+          deadline_date?: string | null
+          evidence?: Json
+          evidence_fingerprint?: string
+          id?: string
+          is_current?: boolean
+          is_test?: boolean
+          lead_id?: string | null
+          next_action?: string | null
+          next_action_reason?: string | null
+          opportunity_id?: string | null
+          outdated?: boolean
+          outdated_reasons?: string[]
+          package?: Json
+          pricing?: Json
+          pricing_missing?: string[]
+          pricing_status?: string | null
+          recipient?: Json
+          service_delivery?: string | null
+          service_match?: string[]
+          territory_distance_miles?: number | null
+          territory_result?: string | null
+          territory_tier?: string | null
+          updated_at?: string
+          version?: number
+          why_it_matters?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "action_packages_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "action_packages_opportunity_id_fkey"
+            columns: ["opportunity_id"]
+            isOneToOne: false
+            referencedRelation: "opportunities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       activities: {
         Row: {
           created_at: string
@@ -1621,6 +1735,12 @@ export type Database = {
       }
       leads: {
         Row: {
+          action_deadline: string | null
+          action_package_id: string | null
+          action_package_outdated: boolean
+          action_timing: string | null
+          actionability: string | null
+          actionability_reasons: string[]
           address: string | null
           answers: Json
           call_status: string | null
@@ -1635,23 +1755,30 @@ export type Database = {
           created_at: string
           cross_sell: string[]
           deliverables: string[]
+          draft_status: string | null
           email: string | null
           estimate_breakdown: Json
           estimate_high: number | null
           estimate_low: number | null
           existing_client: boolean
           existing_formats: string[]
+          funnel_stage: string
+          funnel_updated_at: string | null
           has_existing_data: string | null
           id: string
           internal_bim_cost: number | null
           internal_gross_margin: number | null
           internal_processing_hours: number | null
           internal_travel_cost: number | null
+          is_test: boolean
           landing_page: string | null
           landing_variant: string | null
           last_activity_at: string
           lead_source: string | null
           location_review_required: boolean
+          lost_reason: string | null
+          next_action: string | null
+          next_action_reason: string | null
           notes: string | null
           phone: string | null
           pricing_calculated: number | null
@@ -1661,10 +1788,12 @@ export type Database = {
           pricing_processing: number | null
           pricing_production: number | null
           pricing_review_flags: string[]
+          pricing_status: string | null
           priority: string | null
           priority_reasons: string[]
           priority_score: number | null
           project_type: string | null
+          proposal_state: string | null
           recommendation_reasons: string[]
           recommended_deliverables: string[]
           recommended_equipment: string | null
@@ -1685,8 +1814,15 @@ export type Database = {
           utm_medium: string | null
           utm_source: string | null
           utm_term: string | null
+          won_revenue: number | null
         }
         Insert: {
+          action_deadline?: string | null
+          action_package_id?: string | null
+          action_package_outdated?: boolean
+          action_timing?: string | null
+          actionability?: string | null
+          actionability_reasons?: string[]
           address?: string | null
           answers?: Json
           call_status?: string | null
@@ -1701,23 +1837,30 @@ export type Database = {
           created_at?: string
           cross_sell?: string[]
           deliverables?: string[]
+          draft_status?: string | null
           email?: string | null
           estimate_breakdown?: Json
           estimate_high?: number | null
           estimate_low?: number | null
           existing_client?: boolean
           existing_formats?: string[]
+          funnel_stage?: string
+          funnel_updated_at?: string | null
           has_existing_data?: string | null
           id?: string
           internal_bim_cost?: number | null
           internal_gross_margin?: number | null
           internal_processing_hours?: number | null
           internal_travel_cost?: number | null
+          is_test?: boolean
           landing_page?: string | null
           landing_variant?: string | null
           last_activity_at?: string
           lead_source?: string | null
           location_review_required?: boolean
+          lost_reason?: string | null
+          next_action?: string | null
+          next_action_reason?: string | null
           notes?: string | null
           phone?: string | null
           pricing_calculated?: number | null
@@ -1727,10 +1870,12 @@ export type Database = {
           pricing_processing?: number | null
           pricing_production?: number | null
           pricing_review_flags?: string[]
+          pricing_status?: string | null
           priority?: string | null
           priority_reasons?: string[]
           priority_score?: number | null
           project_type?: string | null
+          proposal_state?: string | null
           recommendation_reasons?: string[]
           recommended_deliverables?: string[]
           recommended_equipment?: string | null
@@ -1751,8 +1896,15 @@ export type Database = {
           utm_medium?: string | null
           utm_source?: string | null
           utm_term?: string | null
+          won_revenue?: number | null
         }
         Update: {
+          action_deadline?: string | null
+          action_package_id?: string | null
+          action_package_outdated?: boolean
+          action_timing?: string | null
+          actionability?: string | null
+          actionability_reasons?: string[]
           address?: string | null
           answers?: Json
           call_status?: string | null
@@ -1767,23 +1919,30 @@ export type Database = {
           created_at?: string
           cross_sell?: string[]
           deliverables?: string[]
+          draft_status?: string | null
           email?: string | null
           estimate_breakdown?: Json
           estimate_high?: number | null
           estimate_low?: number | null
           existing_client?: boolean
           existing_formats?: string[]
+          funnel_stage?: string
+          funnel_updated_at?: string | null
           has_existing_data?: string | null
           id?: string
           internal_bim_cost?: number | null
           internal_gross_margin?: number | null
           internal_processing_hours?: number | null
           internal_travel_cost?: number | null
+          is_test?: boolean
           landing_page?: string | null
           landing_variant?: string | null
           last_activity_at?: string
           lead_source?: string | null
           location_review_required?: boolean
+          lost_reason?: string | null
+          next_action?: string | null
+          next_action_reason?: string | null
           notes?: string | null
           phone?: string | null
           pricing_calculated?: number | null
@@ -1793,10 +1952,12 @@ export type Database = {
           pricing_processing?: number | null
           pricing_production?: number | null
           pricing_review_flags?: string[]
+          pricing_status?: string | null
           priority?: string | null
           priority_reasons?: string[]
           priority_score?: number | null
           project_type?: string | null
+          proposal_state?: string | null
           recommendation_reasons?: string[]
           recommended_deliverables?: string[]
           recommended_equipment?: string | null
@@ -1817,8 +1978,17 @@ export type Database = {
           utm_medium?: string | null
           utm_source?: string | null
           utm_term?: string | null
+          won_revenue?: number | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "leads_action_package_id_fkey"
+            columns: ["action_package_id"]
+            isOneToOne: false
+            referencedRelation: "action_packages"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       legal_templates: {
         Row: {
@@ -1853,6 +2023,12 @@ export type Database = {
       opportunities: {
         Row: {
           acres: number | null
+          action_deadline: string | null
+          action_package_id: string | null
+          action_package_outdated: boolean
+          action_timing: string | null
+          actionability: string | null
+          actionability_reasons: string[]
           address: string | null
           archive_date: string | null
           attachments: Json
@@ -1874,10 +2050,13 @@ export type Database = {
           dedupe_key: string | null
           detail: string | null
           detected_project_type: string | null
+          draft_status: string | null
           eligibility_review: boolean
           email: string | null
           estimated_value: number | null
           existing_client: boolean
+          funnel_stage: string
+          funnel_updated_at: string | null
           id: string
           intel_company_id: string | null
           intel_project_id: string | null
@@ -1886,7 +2065,10 @@ export type Database = {
           kind: string
           last_activity_at: string
           lead_id: string | null
+          lost_reason: string | null
           naics_codes: string[]
+          next_action: string | null
+          next_action_reason: string | null
           notes: string | null
           notice_id: string | null
           notice_type: string | null
@@ -1914,12 +2096,14 @@ export type Database = {
           potential_value_high: number | null
           potential_value_low: number | null
           pricing_mode: string | null
+          pricing_status: string | null
           priority: string | null
           priority_reasons: string[]
           priority_score: number | null
           promoted_at: string | null
           promoted_lead_id: string | null
           property_name: string | null
+          proposal_state: string | null
           psc_code: string | null
           recommended_equipment: string | null
           recommended_service: string | null
@@ -1949,9 +2133,16 @@ export type Database = {
           updated_at: string
           utm_content: string | null
           website: string | null
+          won_revenue: number | null
         }
         Insert: {
           acres?: number | null
+          action_deadline?: string | null
+          action_package_id?: string | null
+          action_package_outdated?: boolean
+          action_timing?: string | null
+          actionability?: string | null
+          actionability_reasons?: string[]
           address?: string | null
           archive_date?: string | null
           attachments?: Json
@@ -1973,10 +2164,13 @@ export type Database = {
           dedupe_key?: string | null
           detail?: string | null
           detected_project_type?: string | null
+          draft_status?: string | null
           eligibility_review?: boolean
           email?: string | null
           estimated_value?: number | null
           existing_client?: boolean
+          funnel_stage?: string
+          funnel_updated_at?: string | null
           id?: string
           intel_company_id?: string | null
           intel_project_id?: string | null
@@ -1985,7 +2179,10 @@ export type Database = {
           kind?: string
           last_activity_at?: string
           lead_id?: string | null
+          lost_reason?: string | null
           naics_codes?: string[]
+          next_action?: string | null
+          next_action_reason?: string | null
           notes?: string | null
           notice_id?: string | null
           notice_type?: string | null
@@ -2013,12 +2210,14 @@ export type Database = {
           potential_value_high?: number | null
           potential_value_low?: number | null
           pricing_mode?: string | null
+          pricing_status?: string | null
           priority?: string | null
           priority_reasons?: string[]
           priority_score?: number | null
           promoted_at?: string | null
           promoted_lead_id?: string | null
           property_name?: string | null
+          proposal_state?: string | null
           psc_code?: string | null
           recommended_equipment?: string | null
           recommended_service?: string | null
@@ -2048,9 +2247,16 @@ export type Database = {
           updated_at?: string
           utm_content?: string | null
           website?: string | null
+          won_revenue?: number | null
         }
         Update: {
           acres?: number | null
+          action_deadline?: string | null
+          action_package_id?: string | null
+          action_package_outdated?: boolean
+          action_timing?: string | null
+          actionability?: string | null
+          actionability_reasons?: string[]
           address?: string | null
           archive_date?: string | null
           attachments?: Json
@@ -2072,10 +2278,13 @@ export type Database = {
           dedupe_key?: string | null
           detail?: string | null
           detected_project_type?: string | null
+          draft_status?: string | null
           eligibility_review?: boolean
           email?: string | null
           estimated_value?: number | null
           existing_client?: boolean
+          funnel_stage?: string
+          funnel_updated_at?: string | null
           id?: string
           intel_company_id?: string | null
           intel_project_id?: string | null
@@ -2084,7 +2293,10 @@ export type Database = {
           kind?: string
           last_activity_at?: string
           lead_id?: string | null
+          lost_reason?: string | null
           naics_codes?: string[]
+          next_action?: string | null
+          next_action_reason?: string | null
           notes?: string | null
           notice_id?: string | null
           notice_type?: string | null
@@ -2112,12 +2324,14 @@ export type Database = {
           potential_value_high?: number | null
           potential_value_low?: number | null
           pricing_mode?: string | null
+          pricing_status?: string | null
           priority?: string | null
           priority_reasons?: string[]
           priority_score?: number | null
           promoted_at?: string | null
           promoted_lead_id?: string | null
           property_name?: string | null
+          proposal_state?: string | null
           psc_code?: string | null
           recommended_equipment?: string | null
           recommended_service?: string | null
@@ -2147,8 +2361,16 @@ export type Database = {
           updated_at?: string
           utm_content?: string | null
           website?: string | null
+          won_revenue?: number | null
         }
         Relationships: [
+          {
+            foreignKeyName: "opportunities_action_package_id_fkey"
+            columns: ["action_package_id"]
+            isOneToOne: false
+            referencedRelation: "action_packages"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "opportunities_company_id_fkey"
             columns: ["company_id"]
@@ -2196,6 +2418,66 @@ export type Database = {
             columns: ["promoted_lead_id"]
             isOneToOne: false
             referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      opportunity_outcomes: {
+        Row: {
+          attribution: Json
+          created_at: string
+          id: string
+          is_test: boolean
+          lead_id: string | null
+          lost_reason: string | null
+          notes: string | null
+          occurred_at: string
+          opportunity_id: string | null
+          recorded_by: string | null
+          revenue: number | null
+          stage: string
+        }
+        Insert: {
+          attribution?: Json
+          created_at?: string
+          id?: string
+          is_test?: boolean
+          lead_id?: string | null
+          lost_reason?: string | null
+          notes?: string | null
+          occurred_at?: string
+          opportunity_id?: string | null
+          recorded_by?: string | null
+          revenue?: number | null
+          stage: string
+        }
+        Update: {
+          attribution?: Json
+          created_at?: string
+          id?: string
+          is_test?: boolean
+          lead_id?: string | null
+          lost_reason?: string | null
+          notes?: string | null
+          occurred_at?: string
+          opportunity_id?: string | null
+          recorded_by?: string | null
+          revenue?: number | null
+          stage?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "opportunity_outcomes_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "opportunity_outcomes_opportunity_id_fkey"
+            columns: ["opportunity_id"]
+            isOneToOne: false
+            referencedRelation: "opportunities"
             referencedColumns: ["id"]
           },
         ]
@@ -2416,6 +2698,125 @@ export type Database = {
           update_frequency?: string | null
         }
         Relationships: []
+      }
+      outreach_drafts: {
+        Row: {
+          action_package_id: string | null
+          action_package_version: number | null
+          approved_at: string | null
+          approved_by: string | null
+          body: string
+          contains_pricing: boolean
+          created_at: string
+          edited_by_c4: boolean
+          evidence_snapshot: Json
+          generated_at: string
+          generator: string
+          id: string
+          is_current: boolean
+          is_test: boolean
+          lead_id: string | null
+          opportunity_id: string | null
+          pricing_snapshot: Json
+          recipient_contact_id: string | null
+          recipient_email: string | null
+          recipient_name: string | null
+          recipient_role: string | null
+          status: string
+          subject: string
+          template_family: string
+          template_version: string
+          updated_at: string
+          version: number
+        }
+        Insert: {
+          action_package_id?: string | null
+          action_package_version?: number | null
+          approved_at?: string | null
+          approved_by?: string | null
+          body: string
+          contains_pricing?: boolean
+          created_at?: string
+          edited_by_c4?: boolean
+          evidence_snapshot?: Json
+          generated_at?: string
+          generator?: string
+          id?: string
+          is_current?: boolean
+          is_test?: boolean
+          lead_id?: string | null
+          opportunity_id?: string | null
+          pricing_snapshot?: Json
+          recipient_contact_id?: string | null
+          recipient_email?: string | null
+          recipient_name?: string | null
+          recipient_role?: string | null
+          status?: string
+          subject: string
+          template_family: string
+          template_version: string
+          updated_at?: string
+          version?: number
+        }
+        Update: {
+          action_package_id?: string | null
+          action_package_version?: number | null
+          approved_at?: string | null
+          approved_by?: string | null
+          body?: string
+          contains_pricing?: boolean
+          created_at?: string
+          edited_by_c4?: boolean
+          evidence_snapshot?: Json
+          generated_at?: string
+          generator?: string
+          id?: string
+          is_current?: boolean
+          is_test?: boolean
+          lead_id?: string | null
+          opportunity_id?: string | null
+          pricing_snapshot?: Json
+          recipient_contact_id?: string | null
+          recipient_email?: string | null
+          recipient_name?: string | null
+          recipient_role?: string | null
+          status?: string
+          subject?: string
+          template_family?: string
+          template_version?: string
+          updated_at?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "outreach_drafts_action_package_id_fkey"
+            columns: ["action_package_id"]
+            isOneToOne: false
+            referencedRelation: "action_packages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "outreach_drafts_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "outreach_drafts_opportunity_id_fkey"
+            columns: ["opportunity_id"]
+            isOneToOne: false
+            referencedRelation: "opportunities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "outreach_drafts_recipient_contact_id_fkey"
+            columns: ["recipient_contact_id"]
+            isOneToOne: false
+            referencedRelation: "intel_contacts"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       permit_sync_runs: {
         Row: {

@@ -32,6 +32,8 @@ import FederalProcurement from "./pages/admin/FederalProcurement";
 import RecoveryIntelligence from "./pages/admin/Recovery";
 import CompoundEvidence from "./pages/admin/CompoundEvidence";
 import Territories from "./pages/admin/Territories";
+import WorkQueue from "./pages/admin/WorkQueue";
+import Performance from "./pages/admin/Performance";
 import EntityBrowser, { PropertyDetail, ProjectEntityDetail, CompanyEntityDetail, EventEntityDetail } from "./pages/admin/Entities";
 
 const queryClient = new QueryClient();
@@ -65,6 +67,8 @@ const App = () => (
         {/* Internal admin hub */}
         <Route path="/admin/login" element={<AdminLogin />} />
         <Route path="/admin" element={<Dashboard />} />
+        <Route path="/admin/queue" element={<WorkQueue />} />
+        <Route path="/admin/performance" element={<Performance />} />
         <Route path="/admin/leads" element={<Leads />} />
         <Route path="/admin/leads/:id" element={<LeadDetail />} />
         <Route path="/admin/quotes" element={<Quotes />} />

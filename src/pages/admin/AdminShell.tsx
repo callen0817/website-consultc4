@@ -6,6 +6,7 @@ import { Loader2 } from "lucide-react";
 
 const nav = [
   { to: "/admin", label: "Dashboard", end: true },
+  { to: "/admin/queue", label: "Queue" },
   { to: "/admin/leads", label: "Leads" },
   { to: "/admin/quotes", label: "Quotes" },
   { to: "/admin/active", label: "Active" },
@@ -17,6 +18,7 @@ const nav = [
   { to: "/admin/compound", label: "Compound" },
   { to: "/admin/entities", label: "Entities" },
   { to: "/admin/territories", label: "Territories" },
+  { to: "/admin/performance", label: "Performance" },
   { to: "/admin/outreach", label: "Outreach" },
   { to: "/admin/proposal", label: "Proposal" },
   { to: "/admin/invoice", label: "Invoice" },

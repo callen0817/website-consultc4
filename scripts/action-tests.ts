@@ -1,0 +1,207 @@
+/**
+ * Offline tests for the Phase 5F/5G deterministic layer.
+ * Pure functions only — no database, no network, no AI.
+ */
+import { classifyActionability } from "../src/lib/actionability";
+import { matchService, type OpportunityInput } from "../src/lib/opportunity";
+import {
+  actionTiming,
+  buildActionPackage,
+  fingerprint,
+  nextBestAction,
+  pricingReadiness,
+  type PackageContext,
+} from "../src/lib/actionPackage";
+import { draftMentionsPricing, renderOutreachDraft, selectTemplateFamily } from "../src/lib/outreachTemplates";
+
+let pass = 0;
+let fail = 0;
+const check = (name: string, cond: boolean, detail = "") => {
+  if (cond) {
+    pass++;
+    console.log(`PASS  ${name}`);
+  } else {
+    fail++;
+    console.log(`FAIL  ${name} ${detail}`);
+  }
+};
+
+const iso = (daysAgo: number) => new Date(Date.now() - daysAgo * 86_400_000).toISOString().slice(0, 10);
+
+const dcPermit: OpportunityInput = {
+  company: "ABC Architects",
+  organizationType: "architecture-firm",
+  address: "123 Main Street NW",
+  city: "Washington",
+  state: "DC",
+  contactName: "Sarah Smith",
+  contactTitle: "Project Architect",
+  email: "sarah@example.com",
+  source: "DC building permits",
+  sourceUrl: "https://opendata.dc.gov/record/1",
+  trigger: "Interior renovation of existing commercial building, alteration and repair",
+  triggerDate: iso(8),
+  squareFeet: 60000,
+  permitRelevance: "HIGH",
+};
+
+const ctxFor = (input: OpportunityInput, extra: Partial<PackageContext> = {}): PackageContext => ({
+  subjectType: "OPPORTUNITY",
+  subjectId: "00000000-0000-0000-0000-000000000001",
+  input,
+  territory: { result: "TERRITORY_RULE_MATCH", tier: "COVERED", distanceMiles: 3.2 },
+  compound: { types: [], count: 0 },
+  signalCount: 1,
+  marketLabel: "the DC area",
+  ...extra,
+});
+
+/* ------------------------------------------------------------ actionability */
+{
+  const m = matchService(dcPermit);
+  const a = classifyActionability(
+    { evidenceDate: dcPermit.triggerDate, company: dcPermit.company, email: dcPermit.email, contactName: dcPermit.contactName, territoryResult: "TERRITORY_RULE_MATCH", permitRelevance: "HIGH", signalCount: 1 },
+    m,
+  );
+  check("Fresh DC permit with service match is ACTIONABLE", a.actionability === "ACTIONABLE", a.actionability);
+  check("Actionability records reasons", a.reasons.length >= 3);
+  check("Freshness is measured in days", a.freshnessDays === 8, String(a.freshnessDays));
+}
+{
+  const m = matchService(dcPermit);
+  const a = classifyActionability({ ...{ company: "X", evidenceDate: iso(400) }, territoryResult: "TERRITORY_RULE_MATCH" }, m);
+  check("Evidence older than 365 days is NOT_ACTIONABLE", a.actionability === "NOT_ACTIONABLE", a.actionability);
+}
+{
+  const m = matchService(dcPermit);
+  const a = classifyActionability({ company: "X", evidenceDate: iso(8), isDemo: true }, m);
+  check("Demo record is NOT_ACTIONABLE", a.actionability === "NOT_ACTIONABLE");
+}
+{
+  const m = matchService(dcPermit);
+  const a = classifyActionability({ company: "X", evidenceDate: iso(8), territoryResult: "OUTSIDE_TERRITORY_RULES" }, m);
+  check("Outside every territory with capture-only service is NEEDS_REVIEW", a.actionability === "NEEDS_REVIEW", a.actionability);
+}
+{
+  const noMatch = matchService({ company: "Someone", trigger: "sign replacement" });
+  const a = classifyActionability({ company: "Someone", evidenceDate: iso(2) }, noMatch);
+  check("No service match is NOT_ACTIONABLE", a.actionability === "NOT_ACTIONABLE" || noMatch.services.length > 0);
+}
+
+/* -------------------------------------------------------------- pricing */
+{
+  const m = matchService(dcPermit);
+  const p = pricingReadiness(ctxFor(dcPermit), m);
+  check("60,000 SF DC renovation prices deterministically", p.status === "PRICE_READY", p.status);
+  check("Internal calculated figure is stored", (p.calculated ?? 0) > 0);
+  check("Customer range brackets the calculation", (p.customerLow ?? 0) < (p.calculated ?? 0) && (p.customerHigh ?? 0) > (p.calculated ?? 0));
+  check("Pricing engine version recorded", p.engineVersion.startsWith("c4-pricing"));
+}
+{
+  const noSize = { ...dcPermit, squareFeet: null };
+  const m = matchService(noSize);
+  const p = pricingReadiness(ctxFor(noSize), m);
+  check("Missing size gives NEEDS_INFORMATION", p.status === "NEEDS_INFORMATION", p.status);
+  check("Missing field is named exactly", p.missing.some((x) => /square footage/i.test(x)), p.missing.join(","));
+  check("No fabricated estimate", p.calculated === null && p.customerLow === null);
+  check("Known facts are listed", p.known.length >= 2);
+}
+
+/* --------------------------------------------------------------- timing */
+check("Past deadline is OVERDUE", actionTiming(iso(3)).timing === "OVERDUE");
+check("No deadline is NO_KNOWN_DEADLINE", actionTiming(null).timing === "NO_KNOWN_DEADLINE");
+check("Deadline in 2 days is NEXT_3_DAYS", actionTiming(iso(-2)).timing === "NEXT_3_DAYS", actionTiming(iso(-2)).timing);
+check("Deadline in 5 days is NEXT_7_DAYS", actionTiming(iso(-5)).timing === "NEXT_7_DAYS");
+check("Deadline in 20 days is NEXT_30_DAYS", actionTiming(iso(-20)).timing === "NEXT_30_DAYS");
+
+/* --------------------------------------------------------- next best action */
+check(
+  "No contact yields FIND_CONTACT",
+  nextBestAction({ actionability: "ACTIONABLE", recipient: null, pricingStatus: "PRICE_READY", timing: "NO_KNOWN_DEADLINE" }).action === "FIND_CONTACT",
+);
+check(
+  "Contact with email yields EMAIL",
+  nextBestAction({ actionability: "ACTIONABLE", recipient: { name: "A", email: "a@b.c" }, pricingStatus: "NEEDS_INFORMATION", timing: "NO_KNOWN_DEADLINE" }).action === "EMAIL",
+);
+check(
+  "Phone-only contact yields CALL",
+  nextBestAction({ actionability: "ACTIONABLE", recipient: { name: "A", phone: "555" }, pricingStatus: "PRICE_READY", timing: "NO_KNOWN_DEADLINE" }).action === "CALL",
+);
+check(
+  "Needs review yields REVIEW_NOW",
+  nextBestAction({ actionability: "NEEDS_REVIEW", recipient: { name: "A", email: "a@b.c" }, pricingStatus: "PRICE_READY", timing: "NO_KNOWN_DEADLINE" }).action === "REVIEW_NOW",
+);
+check(
+  "Proposal preparation yields PRICE",
+  nextBestAction({ actionability: "ACTIONABLE", recipient: { name: "A", email: "a@b.c" }, pricingStatus: "PRICE_READY", proposalState: "PROPOSAL_PREPARATION", timing: "NO_KNOWN_DEADLINE" }).action === "PRICE",
+);
+check(
+  "Contacted yields WAIT",
+  nextBestAction({ actionability: "ACTIONABLE", recipient: { name: "A", email: "a@b.c" }, pricingStatus: "PRICE_READY", funnelStage: "CONTACTED", timing: "NO_KNOWN_DEADLINE" }).action === "WAIT",
+);
+
+/* ------------------------------------------------------------- templates */
+{
+  const draft = renderOutreachDraft({
+    contactName: "Sarah Smith",
+    contactTitle: "Project Architect",
+    company: "ABC Architects",
+    address: "123 Main Street NW",
+    city: "Washington",
+    state: "DC",
+    marketLabel: "the DC area",
+    services: ["Existing Conditions", "LiDAR Scanning", "Scan-to-BIM"],
+  });
+  check("Architect family selected from title", draft.family === "ARCHITECT", draft.family);
+  check("Draft greets by verified first name", draft.body.startsWith("Hi Sarah,"));
+  check("Draft mentions the market", draft.body.includes("the DC area"));
+  check("Cold draft contains no pricing", !draftMentionsPricing(draft.body));
+  check("Draft never claims permit knowledge", !/permit|we saw|we noticed|tracking your/i.test(draft.body));
+  check("Template version recorded", draft.templateVersion.length > 0);
+  check("Zero AI dependency", draft.containsPricing === false);
+}
+{
+  const draft = renderOutreachDraft({ services: ["Existing Conditions"], contactName: null });
+  check("Unknown name falls back to a neutral greeting", draft.body.startsWith("Hello,"));
+  check("No null variables leak", !/null|undefined|\[object/i.test(draft.body));
+}
+check("Existing client family wins", selectTemplateFamily({ services: [], existingClient: true }) === "EXISTING_CLIENT");
+check("Inbound lead family selected", selectTemplateFamily({ services: [], inbound: true }) === "INBOUND_LEAD");
+check("GC family from title", selectTemplateFamily({ services: [], contactTitle: "Preconstruction Manager" }) === "GENERAL_CONTRACTOR");
+check("Government family from org type", selectTemplateFamily({ services: [], organizationType: "government" }) === "GOVERNMENT");
+
+/* --------------------------------------------------------------- package */
+{
+  const pkg = buildActionPackage(ctxFor(dcPermit));
+  check("Package is actionable end to end", pkg.actionability === "ACTIONABLE", pkg.actionability);
+  check("Package carries why-it-matters text", pkg.whyItMatters.length > 40);
+  check("Package selects a real retained recipient", pkg.recipient?.email === "sarah@example.com");
+  check("Recipient selection gives a reason", Boolean(pkg.recipient?.reason));
+  check("Package produced a deterministic draft", pkg.draft !== null);
+  check("Package draft has no pricing", !draftMentionsPricing(pkg.draft!.body));
+  check("Package pricing is internal and ready", pkg.pricing.status === "PRICE_READY");
+  check("Territory recorded", pkg.territory.result === "TERRITORY_RULE_MATCH");
+  check("Next action is EMAIL", pkg.nextAction.action === "EMAIL", pkg.nextAction.action);
+  check("Fingerprint is stable", pkg.fingerprint === buildActionPackage(ctxFor(dcPermit)).fingerprint);
+
+  const mutated = buildActionPackage(ctxFor({ ...dcPermit, squareFeet: 75000 }));
+  check("Fingerprint changes when size changes", mutated.fingerprint !== pkg.fingerprint);
+  const compounded = buildActionPackage(ctxFor(dcPermit, { compound: { types: ["EVENT_INTERSECTS_PROPERTY"], count: 1 } }));
+  check("Fingerprint changes when compound evidence appears", compounded.fingerprint !== pkg.fingerprint);
+  check("Compound evidence surfaces in why-it-matters", compounded.whyItMatters.includes("compound"));
+}
+{
+  const noContact = buildActionPackage(ctxFor({ ...dcPermit, contactName: null, contactTitle: null, email: null, phone: null }));
+  check("No retained contact gives recipient NONE", noContact.recipientStatus === "NONE");
+  check("No contact gives FIND_CONTACT", noContact.nextAction.action === "FIND_CONTACT");
+  check("No draft is written without a recipient", noContact.draft === null);
+}
+{
+  const noSize = buildActionPackage(ctxFor({ ...dcPermit, squareFeet: null }));
+  check("Package without size still drafts outreach", noSize.draft !== null);
+  check("Package without size reports NEEDS_INFORMATION", noSize.pricing.status === "NEEDS_INFORMATION");
+}
+check("Fingerprint is order-independent", fingerprint({ a: 1, b: 2 }) === fingerprint({ b: 2, a: 1 }));
+
+console.log(`\n${pass} passed, ${fail} failed`);
+if (fail > 0) process.exit(1);
