@@ -568,7 +568,7 @@ export async function fetchNifcEvents(options: FetchOptions): Promise<AdapterRes
   let requestCount = 0;
 
   // Filter for actual wildfires (not prescribed burns) using FeatureCategory
-  const where = encodeURIComponent("poly_FeatureCategory = 'Wildfire'");
+  const where = encodeURIComponent("poly_FeatureCategory LIKE '%Wildfire%'");
   const url = `https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/WFIGS_Interagency_Perimeters_Current/FeatureServer/0/query?where=${where}&outFields=*&f=json&resultRecordCount=${Math.min(options.limit, 100)}`;
   requestCount++;
 
