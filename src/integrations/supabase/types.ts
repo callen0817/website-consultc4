@@ -1326,6 +1326,9 @@ export type Database = {
           city: string | null
           country: string | null
           created_at: string
+          geometry: Json | null
+          geometry_source: string | null
+          geometry_type: string | null
           id: string
           latitude: number | null
           longitude: number | null
@@ -1340,6 +1343,11 @@ export type Database = {
           spatial_eligibility: string
           state: string | null
           street: string | null
+          territory_capture_tier: string
+          territory_distance_miles: number | null
+          territory_evaluated_at: string | null
+          territory_id: string | null
+          territory_rule_result: string
           updated_at: string
           year_built: number | null
         }
@@ -1350,6 +1358,9 @@ export type Database = {
           city?: string | null
           country?: string | null
           created_at?: string
+          geometry?: Json | null
+          geometry_source?: string | null
+          geometry_type?: string | null
           id?: string
           latitude?: number | null
           longitude?: number | null
@@ -1364,6 +1375,11 @@ export type Database = {
           spatial_eligibility?: string
           state?: string | null
           street?: string | null
+          territory_capture_tier?: string
+          territory_distance_miles?: number | null
+          territory_evaluated_at?: string | null
+          territory_id?: string | null
+          territory_rule_result?: string
           updated_at?: string
           year_built?: number | null
         }
@@ -1374,6 +1390,9 @@ export type Database = {
           city?: string | null
           country?: string | null
           created_at?: string
+          geometry?: Json | null
+          geometry_source?: string | null
+          geometry_type?: string | null
           id?: string
           latitude?: number | null
           longitude?: number | null
@@ -1388,10 +1407,23 @@ export type Database = {
           spatial_eligibility?: string
           state?: string | null
           street?: string | null
+          territory_capture_tier?: string
+          territory_distance_miles?: number | null
+          territory_evaluated_at?: string | null
+          territory_id?: string | null
+          territory_rule_result?: string
           updated_at?: string
           year_built?: number | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "intel_properties_territory_id_fkey"
+            columns: ["territory_id"]
+            isOneToOne: false
+            referencedRelation: "service_territories"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       intel_signal_links: {
         Row: {
@@ -2796,6 +2828,54 @@ export type Database = {
           started_at?: string
           status?: string
           window_days?: number | null
+        }
+        Relationships: []
+      }
+      service_territories: {
+        Row: {
+          active: boolean
+          base_city: string | null
+          capture_tier: string
+          center_latitude: number
+          center_longitude: number
+          created_at: string
+          id: string
+          market: string | null
+          name: string
+          notes: string | null
+          radius_miles: number
+          technician: string | null
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          base_city?: string | null
+          capture_tier?: string
+          center_latitude: number
+          center_longitude: number
+          created_at?: string
+          id?: string
+          market?: string | null
+          name: string
+          notes?: string | null
+          radius_miles?: number
+          technician?: string | null
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          base_city?: string | null
+          capture_tier?: string
+          center_latitude?: number
+          center_longitude?: number
+          created_at?: string
+          id?: string
+          market?: string | null
+          name?: string
+          notes?: string | null
+          radius_miles?: number
+          technician?: string | null
+          updated_at?: string
         }
         Relationships: []
       }
