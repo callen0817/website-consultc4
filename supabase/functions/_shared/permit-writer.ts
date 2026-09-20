@@ -14,7 +14,19 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import type { PermitRecord } from "./permit-adapters.ts";
 import { normalizeOrg, orgTypeForRole, type Classification } from "./permit-classify.ts";
-import { spatialEligibility } from "./permit-entities.ts";
+/**
+ * Amendment 1 tiers. READY: source supplied coordinates. PENDING: no geometry but
+ * an authoritative parcel/building identifier (BIN / Block+Lot / APN) is preserved.
+ * UNAVAILABLE: textual address only — never geocoded, never guessed.
+ */
+export function spatialEligibility(p: {
+  latitude: number | null; longitude: number | null;
+  bin: string | null; block: string | null; lot: string | null; apn: string | null;
+}): "SPATIAL_MATCH_READY" | "SPATIAL_MATCH_PENDING" | "SPATIAL_MATCH_UNAVAILABLE" {
+  if (p.latitude != null && p.longitude != null) return "SPATIAL_MATCH_READY";
+  if (p.bin || p.apn || (p.block && p.lot)) return "SPATIAL_MATCH_PENDING";
+  return "SPATIAL_MATCH_UNAVAILABLE";
+}
 
 export interface WriteItem {
   record: PermitRecord;
