@@ -234,9 +234,11 @@ Deno.serve(async (req) => {
     }
 
     /* ----------------- match intersections against permit signals + projects */
-    const { data: permits } = await supabase.from("opportunity_signals")
+    const { data: permits, error: permitErr } = await supabase.from("opportunity_signals")
       .select("id,opportunity_id,signal_date,permit_status,trigger,metadata,relevance")
       .eq("signal_type", "PERMIT").eq("is_demo", false).limit(20000);
+    if (permitErr) throw new Error(`permit signal load failed: ${permitErr.message}`);
+    stats.permitSignalsLoaded = (permits ?? []).length;
     const oppIds = [...new Set((permits ?? []).map((s) => s.opportunity_id))];
     const { data: opps } = oppIds.length
       ? await supabase.from("opportunities")
