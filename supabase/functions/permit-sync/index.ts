@@ -106,6 +106,13 @@ Deno.serve(async (req) => {
 
   const results: Record<string, unknown>[] = [];
 
+  // Territory rules are admin-configurable data, loaded once per run.
+  const { data: territoryRows } = await supabase
+    .from("service_territories")
+    .select("id,name,market,center_latitude,center_longitude,radius_miles,capture_tier,active")
+    .eq("active", true);
+  const territories = (territoryRows ?? []) as Territory[];
+
   for (const s of selected) {
     const config: SourceConfig = {
       slug: s.slug,
@@ -118,6 +125,7 @@ Deno.serve(async (req) => {
       recordUrlTemplate: s.record_url_template,
       city: MARKET_CITY[s.market ?? ""] ?? s.market ?? undefined,
       state: MARKET_STATE[s.market ?? ""] ?? undefined,
+      withGeometry: GEOMETRY_SOURCES.has(s.slug),
     };
 
     const startedAt = new Date().toISOString();
