@@ -120,6 +120,13 @@
       "when": 1789934822751,
       "tag": "0016_schedule_daily_acquisition",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1789934887038,
+      "tag": "0017_fix_daily_acquisition_http",
+      "breakpoints": true
     }
   ]
 }
