@@ -17,8 +17,8 @@
  */
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { fetchSource, type PermitRecord, type SourceConfig } from "../_shared/permit-adapters.ts";
-import { classifyPermit, normalizeOrg, orgTypeForRole } from "../_shared/permit-classify.ts";
-import { upsertPermitEntities } from "../_shared/permit-entities.ts";
+import { classifyPermit } from "../_shared/permit-classify.ts";
+import { emptyStats, writePermitChunk, type WriteItem } from "../_shared/permit-writer.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -28,32 +28,11 @@ const cors = {
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
 
-const STREET: Record<string, string> = {
-  street: "st", str: "st", avenue: "ave", av: "ave", boulevard: "blvd", road: "rd", drive: "dr",
-  lane: "ln", court: "ct", place: "pl", terrace: "ter", parkway: "pkwy", highway: "hwy",
-  north: "n", south: "s", east: "e", west: "w", suite: "", ste: "", unit: "", floor: "", fl: "",
-};
-
-const normalizeAddress = (address: string, city: string, state: string) =>
-  `${address} ${city} ${state}`
-    .toLowerCase()
-    .replace(/[^a-z0-9\s]+/g, " ")
-    .split(/\s+/)
-    .map((t) => (t in STREET ? STREET[t] : t))
-    .filter(Boolean)
-    .join("-");
-
-/**
- * Identity for permit records. The property comes first on purpose: municipalities
- * issue several trade sub-permits for one job, and two agencies can publish the same
- * building. Keying on the normalized property merges them into one opportunity with
- * several pieces of evidence instead of near-duplicates. Only when no address is
- * published do we fall back to the source record id.
- */
-const dedupeKey = (r: PermitRecord) => {
-  const addr = normalizeAddress(r.address ?? "", r.city ?? "", r.state ?? "");
-  if (r.address && addr) return `prop:${addr}`;
-  return `rec:${normalizeOrg(r.sourceSlug) || r.sourceSlug}:${(r.recordId ?? "").toLowerCase().replace(/[^a-z0-9]+/g, "")}`;
+/** Bounded batches: one controlled sample completes inside the execution budget. */
+const chunk = <T>(rows: T[], size: number) => {
+  const out: T[][] = [];
+  for (let i = 0; i < rows.length; i += size) out.push(rows.slice(i, i + size));
+  return out;
 };
 
 /** Market -> city/state defaults, used only when the record omits them. */
@@ -102,6 +81,9 @@ Deno.serve(async (req) => {
   const dryRun = body.dryRun === true;
   const useCursor = body.useCursor !== false;
   const wanted = Array.isArray(body.sources) ? (body.sources as string[]) : null;
+  const chunkSize = Math.max(1, Math.min(Number(body.chunkSize ?? 40), 100));
+  const offset = Math.max(0, Number(body.offset ?? 0));
+  const maxRecords = body.maxRecords != null ? Math.max(1, Number(body.maxRecords)) : null;
 
   const supabase = createClient(
     Deno.env.get("SUPABASE_URL")!,
@@ -138,7 +120,9 @@ Deno.serve(async (req) => {
     const startedAt = new Date().toISOString();
     const quality: Quality = { address: 0, description: 0, square_feet: 0, valuation: 0, owner: 0, architect: 0, contractor: 0, status: 0 };
     const counts = { examined: 0, relevant: 0, high: 0, medium: 0, low: 0, notRelevant: 0, created: 0, enriched: 0 };
-    const entities = { propertiesCreated: 0, projectsCreated: 0, companiesCreated: 0, withCoordinates: 0, spatialPending: 0, spatialUnavailable: 0 };
+    const stats = emptyStats();
+    let writeError: string | null = null;
+    let written = 0;
     let maxCursor: string | null = null;
     let records: PermitRecord[] = [];
 
@@ -160,6 +144,8 @@ Deno.serve(async (req) => {
       results.push({ source: s.slug, status: "error", error: message });
       continue;
     }
+
+    const items: WriteItem[] = [];
 
     for (const r of records) {
       counts.examined++;
@@ -189,145 +175,27 @@ Deno.serve(async (req) => {
       else if (c.relevance === "MEDIUM") counts.medium++;
       else counts.low++;
 
-      if (dryRun) continue;
+      items.push({ record: r, classification: c });
+    }
 
-      // The company on the record is the strongest named organization available;
-      // when the source names nobody, the property itself carries the opportunity.
-      const lead = r.participants.find((p) => p.role === "architect")
-        ?? r.participants.find((p) => p.role === "owner")
-        ?? r.participants.find((p) => p.role === "developer")
-        ?? r.participants.find((p) => p.role === "contractor")
-        ?? r.participants[0]
-        ?? null;
+    // Explicit, resumable chunking: `offset` skips work already committed by a
+    // previous call, `maxRecords` bounds this call. Dedupe/provenance unchanged.
+    const slice = items.slice(offset, maxRecords ? offset + maxRecords : undefined);
 
-      const key = dedupeKey(r);
-      const record = {
-        title: r.address ?? r.permitNumber ?? r.recordId,
-        stage: "DISCOVERED",
-        kind: "PROJECT",
-        company: lead?.name ?? r.address ?? r.dataset,
-        organization_type: lead ? orgTypeForRole(lead.role) : null,
-        property_name: r.address,
-        address: r.address,
-        city: r.city,
-        state: r.state,
-        country: "USA",
-        source: `${r.agency} — ${r.dataset}`,
-        source_url: r.recordUrl,
-        source_record_id: r.recordId,
-        source_agency: r.agency,
-        source_dataset: r.dataset,
-        source_market: r.market,
-        source_retrieved_at: new Date().toISOString(),
-        trigger: r.description,
-        trigger_date: r.issuedDate ?? r.filedDate ?? r.appliedDate,
-        square_feet: r.squareFeet,
-        permit_number: r.permitNumber,
-        permit_type: r.permitType,
-        permit_status: r.permitStatus,
-        permit_valuation: r.valuation,
-        permit_applied_date: r.appliedDate,
-        permit_filed_date: r.filedDate,
-        permit_issued_date: r.issuedDate,
-        permit_last_update: r.lastUpdate,
-        permit_relevance: c.relevance,
-        permit_category: c.category?.slug ?? null,
-        recommended_services: c.services,
-        recommended_service: c.services[0] ?? null,
-        recommended_equipment: c.equipmentHint,
-        notes: c.reasons.join(" "),
-        detail: r.description,
-        dedupe_key: key,
-        outreach_status: "NOT_RESEARCHED",
-        is_demo: false,
-        last_activity_at: new Date().toISOString(),
-      };
-
-      const { data: existing } = await supabase
-        .from("opportunities")
-        .select("id,signal_count")
-        .eq("dedupe_key", key)
-        .maybeSingle();
-
-      let id: string;
-      if (existing) {
-        const patch: Record<string, unknown> = {
-          signal_count: (existing.signal_count ?? 1) + 1,
-          last_activity_at: record.last_activity_at,
-          permit_status: record.permit_status,
-          permit_last_update: record.permit_last_update,
-          permit_relevance: record.permit_relevance,
-          permit_category: record.permit_category,
-          outreach_status: "NOT_RESEARCHED",
-        };
-        for (const field of ["square_feet", "permit_valuation", "trigger", "trigger_date", "address", "city", "source_url", "permit_issued_date", "permit_filed_date"] as const) {
-          const v = (record as Record<string, unknown>)[field];
-          if (v !== null && v !== undefined && v !== "") patch[field] = v;
+    if (!dryRun) {
+      const sourceLabel = `${s.agency} — ${s.dataset}`;
+      for (const part of chunk(slice, chunkSize)) {
+        try {
+          await writePermitChunk(supabase, part, sourceLabel, stats);
+          written += part.length;
+        } catch (e) {
+          writeError = e instanceof Error ? e.message : String(e);
+          console.error(`permit-sync ${s.slug} write failed after ${written}: ${writeError}`);
+          break;
         }
-        const { error } = await supabase.from("opportunities").update(patch).eq("id", existing.id);
-        if (error) { console.error(`update ${key}: ${error.message}`); continue; }
-        id = existing.id;
-        counts.enriched++;
-      } else {
-        const { data, error } = await supabase.from("opportunities").insert(record).select("id").single();
-        if (error) { console.error(`insert ${key}: ${error.message}`); continue; }
-        id = data.id;
-        counts.created++;
       }
-
-      const { data: signalRow } = await supabase.from("opportunity_signals").insert({
-        opportunity_id: id,
-        source: `${r.agency} — ${r.dataset}`,
-        source_url: r.recordUrl,
-        source_record_id: r.recordId,
-        source_agency: r.agency,
-        source_dataset: r.dataset,
-        trigger: r.description,
-        trigger_date: r.issuedDate ?? r.filedDate,
-        permit_status: r.permitStatus,
-        permit_valuation: r.valuation,
-        relevance: c.relevance,
-        intent_strength: c.relevance === "LOW" ? "PROSPECTING" : "STRONG SIGNAL",
-        signal_type: "PERMIT",
-        signal_date: r.issuedDate ?? r.filedDate ?? r.appliedDate ?? r.lastUpdate,
-        retrieved_at: new Date().toISOString(),
-        summary: c.reasons.join(" "),
-        metadata: {
-          permit_number: r.permitNumber, permit_type: r.permitType,
-          square_feet: r.squareFeet, valuation: r.valuation, market: r.market,
-          bin: r.bin, block: r.block, lot: r.lot, apn: r.apn, filing_number: r.filingNumber,
-        },
-        is_demo: false,
-      }).select("id").single();
-
-      // Phase 5D: flow the same permit facts into the Property/Project/Company
-      // entity layer. Only source-published facts are used; never geocoded.
-      const ent = await upsertPermitEntities(supabase, r, signalRow?.id ?? null, `${r.agency} — ${r.dataset}`);
-      entities.propertiesCreated += ent.propertyCreated ? 1 : 0;
-      entities.projectsCreated += ent.projectCreated ? 1 : 0;
-      entities.companiesCreated += ent.companiesCreated;
-      if (r.latitude != null && r.longitude != null) entities.withCoordinates++;
-      else if (r.bin || r.apn || (r.block && r.lot)) entities.spatialPending++;
-      else entities.spatialUnavailable++;
-      if (ent.propertyId || ent.projectId || ent.companyIds.length) {
-        await supabase.from("opportunities").update({
-          intel_property_id: ent.propertyId,
-          intel_project_id: ent.projectId,
-          intel_company_id: ent.companyIds[0] ?? null,
-        }).eq("id", id);
-      }
-
-      for (const p of r.participants) {
-        await supabase.from("opportunity_participants").upsert({
-          opportunity_id: id,
-          role: p.role,
-          name: p.name,
-          normalized_name: normalizeOrg(p.name),
-          source_field: p.sourceField,
-          source: `${r.agency} — ${r.dataset}`,
-          confidence: p.confidence,
-        }, { onConflict: "opportunity_id,role,normalized_name", ignoreDuplicates: true });
-      }
+      counts.created = stats.created;
+      counts.enriched = stats.enriched;
     }
 
     const qualityPct = Object.fromEntries(
@@ -340,7 +208,8 @@ Deno.serve(async (req) => {
       records_examined: counts.examined, relevant: counts.relevant,
       high: counts.high, medium: counts.medium, low: counts.low, not_relevant: counts.notRelevant,
       created: counts.created, enriched: counts.enriched,
-      quality: { ...qualityPct, entities }, dry_run: dryRun,
+      quality: { ...qualityPct, entities: stats, written, offset, chunk_size: chunkSize },
+      error: writeError, dry_run: dryRun,
     });
 
     if (!dryRun) {
@@ -352,7 +221,11 @@ Deno.serve(async (req) => {
       }).eq("slug", s.slug);
     }
 
-    results.push({ source: s.slug, market: s.market, status: "ok", dryRun, ...counts, entities, quality: qualityPct });
+    results.push({
+      source: s.slug, market: s.market, status: writeError ? "partial" : "ok", dryRun,
+      ...counts, entities: stats, written, offset, chunkSize,
+      nextOffset: offset + written, error: writeError, quality: qualityPct,
+    });
   }
 
   return json({ windowDays, dryRun, sources: results });
