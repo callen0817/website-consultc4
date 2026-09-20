@@ -131,15 +131,29 @@ async function fetchArcgis(source: SourceConfig, opts: FetchOptions) {
   const url = new URL(`${source.endpoint.replace(/\/$/, "")}/query`);
   url.searchParams.set("where", `${source.cursorField} >= DATE '${since}'`);
   url.searchParams.set("outFields", "*");
-  url.searchParams.set("returnGeometry", "false");
   url.searchParams.set("orderByFields", `${source.cursorField} DESC`);
   url.searchParams.set("resultRecordCount", String(Math.min(opts.limit, 2000)));
-  url.searchParams.set("f", "json");
+  url.searchParams.set("f", source.withGeometry ? "geojson" : "json");
+  if (source.withGeometry) {
+    url.searchParams.set("returnGeometry", "true");
+    url.searchParams.set("outSR", "4326");
+  } else {
+    url.searchParams.set("returnGeometry", "false");
+  }
   const res = await fetch(url.toString(), { headers: { Accept: "application/json" } });
   if (!res.ok) throw new Error(`[${res.status}] ${source.slug}: ${(await res.text()).slice(0, 300)}`);
-  const body = await res.json() as { features?: { attributes: Record<string, unknown> }[]; error?: { message?: string } };
+  const body = await res.json() as {
+    features?: { attributes?: Record<string, unknown>; properties?: Record<string, unknown>; geometry?: unknown }[];
+    error?: { message?: string };
+  };
   if (body.error) throw new Error(`${source.slug}: ${body.error.message ?? "ArcGIS error"}`);
-  return (body.features ?? []).map((f) => f.attributes);
+  // GeoJSON mode keeps the source's own published geometry attached to the row so the
+  // normalizer can store it verbatim. Nothing here derives or invents coordinates.
+  return (body.features ?? []).map((f) =>
+    source.withGeometry
+      ? { ...(f.properties ?? {}), __geometry: f.geometry ?? null }
+      : (f.attributes ?? {}),
+  );
 }
 
 /* --------------------------------------------------------------- normalizers */
@@ -161,6 +175,7 @@ const base = (raw: Record<string, unknown>, source: SourceConfig, recordId: stri
   latitude: null, longitude: null,
   bin: null, block: null, lot: null, apn: null,
   filingNumber: null, filingSystem: null,
+  geometry: null, geometryType: null, geometrySource: null,
   raw,
 });
 
