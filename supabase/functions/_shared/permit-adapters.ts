@@ -42,6 +42,10 @@ export interface PermitRecord {
   filingNumber: string | null;
   /** Filing system namespace: DOBNOW vs DOB legacy keep separate external refs. */
   filingSystem: string | null;
+  /** Official geometry published by the source itself (GeoJSON, WGS84). Never derived. */
+  geometry: unknown | null;
+  geometryType: string | null;
+  geometrySource: string | null;
   raw: Record<string, unknown>;
 }
 
@@ -56,6 +60,8 @@ export interface SourceConfig {
   recordUrlTemplate?: string | null;
   city?: string;
   state?: string;
+  /** Request the source's own geometry (only where the source publishes it). */
+  withGeometry?: boolean;
 }
 
 /* ------------------------------------------------------------------ helpers */
