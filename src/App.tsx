@@ -76,6 +76,7 @@ const App = () => (
         <Route path="/admin/permits" element={<PermitIntelligence />} />
         <Route path="/admin/federal" element={<FederalProcurement />} />
         <Route path="/admin/recovery" element={<RecoveryIntelligence />} />
+        <Route path="/admin/compound" element={<CompoundEvidence />} />
         <Route path="/admin/entities" element={<EntityBrowser />} />
         <Route path="/admin/entities/property/:id" element={<PropertyDetail />} />
         <Route path="/admin/entities/project/:id" element={<ProjectEntityDetail />} />
