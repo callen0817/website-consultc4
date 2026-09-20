@@ -240,12 +240,18 @@ Deno.serve(async (req) => {
     if (permitErr) throw new Error(`permit signal load failed: ${permitErr.message}`);
     stats.permitSignalsLoaded = (permits ?? []).length;
     const oppIds = [...new Set((permits ?? []).map((s) => s.opportunity_id))];
-    const { data: opps } = oppIds.length
-      ? await supabase.from("opportunities")
+    // Bounded `in` chunks: a single filter with hundreds of ids overruns the
+    // request line and silently returns nothing.
+    const opps: Record<string, unknown>[] = [];
+    for (let i = 0; i < oppIds.length; i += 100) {
+      const { data, error } = await supabase.from("opportunities")
         .select("id,intel_property_id,intel_project_id,intel_company_id,permit_type,priority,priority_reasons")
-        .in("id", oppIds).limit(20000)
-      : { data: [] };
-    const oppById = new Map((opps ?? []).map((o) => [o.id, o]));
+        .in("id", oppIds.slice(i, i + 100)).limit(1000);
+      if (error) throw new Error(`opportunity load failed: ${error.message}`);
+      opps.push(...(data ?? []));
+    }
+    stats.opportunitiesLoaded = opps.length;
+    const oppById = new Map(opps.map((o) => [o.id as string, o]));
 
     interface Triple { hit: Hit; signalId: string; projectId: string | null; companyId: string | null; permitDate: string | null; permitType: string | null; oppId: string }
     const triples: Triple[] = [];
