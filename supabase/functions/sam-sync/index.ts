@@ -142,7 +142,29 @@ Deno.serve(async (req) => {
 
   const seen = new Map<string, SamNotice>();
 
-  for (const q of queries) {
+  // "reclassify" replays notices already retained in federal_notice_candidates.
+  // It spends ZERO API requests, so classification rules can be tuned and
+  // re-measured against the same real sample without touching the daily quota.
+  const mode = body.mode === "reclassify" ? "reclassify" : "fetch";
+
+  if (mode === "reclassify") {
+    let offset = 0;
+    for (;;) {
+      const { data, error } = await admin.from("federal_notice_candidates")
+        .select("notice_id,raw").order("posted_date", { ascending: false, nullsFirst: false })
+        .range(offset, offset + 499);
+      if (error) { errors.push(`reclassify read: ${error.message}`); break; }
+      for (const row of data ?? []) {
+        const raw = row.raw as SamNotice | null;
+        if (raw?.noticeId) seen.set(raw.noticeId, raw);
+      }
+      if (!data || data.length < 500) break;
+      offset += 500;
+    }
+    counts.retrieved = seen.size;
+  }
+
+  for (const q of mode === "reclassify" ? [] : queries) {
     if (counts.apiRequests >= requestBudget) break;
     const params = new URLSearchParams({
       api_key: apiKey,
