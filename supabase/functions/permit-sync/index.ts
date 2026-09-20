@@ -18,6 +18,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { fetchSource, type PermitRecord, type SourceConfig } from "../_shared/permit-adapters.ts";
 import { classifyPermit, normalizeOrg, orgTypeForRole } from "../_shared/permit-classify.ts";
+import { upsertPermitEntities } from "../_shared/permit-entities.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -137,6 +138,7 @@ Deno.serve(async (req) => {
     const startedAt = new Date().toISOString();
     const quality: Quality = { address: 0, description: 0, square_feet: 0, valuation: 0, owner: 0, architect: 0, contractor: 0, status: 0 };
     const counts = { examined: 0, relevant: 0, high: 0, medium: 0, low: 0, notRelevant: 0, created: 0, enriched: 0 };
+    const entities = { propertiesCreated: 0, projectsCreated: 0, companiesCreated: 0, withCoordinates: 0, spatialPending: 0, spatialUnavailable: 0 };
     let maxCursor: string | null = null;
     let records: PermitRecord[] = [];
 
