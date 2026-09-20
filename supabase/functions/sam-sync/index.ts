@@ -533,5 +533,5 @@ Deno.serve(async (req) => {
     }).eq("slug", SOURCE_SLUG);
   }
 
-  return json({ dryRun, summary, preview });
+  return json({ dryRun, mode, remaining, summary, preview });
 });
