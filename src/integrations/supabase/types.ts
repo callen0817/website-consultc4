@@ -3494,6 +3494,7 @@ export type Database = {
       }
       intel_norm: { Args: { t: string }; Returns: string }
       intel_norm_company: { Args: { t: string }; Returns: string }
+      run_daily_acquisition: { Args: never; Returns: undefined }
       verify_acquisition_cron_token: {
         Args: { _token: string }
         Returns: boolean

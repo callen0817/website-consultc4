@@ -113,6 +113,13 @@
       "when": 1789934779262,
       "tag": "0015_daily_acquisition",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1789934822751,
+      "tag": "0016_schedule_daily_acquisition",
+      "breakpoints": true
     }
   ]
 }
