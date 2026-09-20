@@ -16,9 +16,10 @@
  *     "limit": 500, "dryRun": false, "useCursor": true }
  */
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
-import { fetchSource, type PermitRecord, type SourceConfig } from "../_shared/permit-adapters.ts";
+import { fetchSource, GEOMETRY_SOURCES, type PermitRecord, type SourceConfig } from "../_shared/permit-adapters.ts";
 import { classifyPermit } from "../_shared/permit-classify.ts";
 import { emptyStats, writePermitChunk, type WriteItem } from "../_shared/permit-writer.ts";
+import type { Territory } from "../_shared/territory.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -38,9 +39,11 @@ const chunk = <T>(rows: T[], size: number) => {
 /** Market -> city/state defaults, used only when the record omits them. */
 const MARKET_CITY: Record<string, string> = {
   Miami: "Miami", "New York": "New York", Atlanta: "Atlanta", Houston: "Houston", "Los Angeles": "Los Angeles",
+  "Washington DC": "Washington",
 };
 const MARKET_STATE: Record<string, string> = {
   Miami: "FL", "New York": "NY", Atlanta: "GA", Houston: "TX", "Los Angeles": "CA",
+  "Washington DC": "DC", "Montgomery County MD": "MD", "Prince George's County MD": "MD", "Fairfax County VA": "VA",
 };
 
 interface Quality {
@@ -103,6 +106,13 @@ Deno.serve(async (req) => {
 
   const results: Record<string, unknown>[] = [];
 
+  // Territory rules are admin-configurable data, loaded once per run.
+  const { data: territoryRows } = await supabase
+    .from("service_territories")
+    .select("id,name,market,center_latitude,center_longitude,radius_miles,capture_tier,active")
+    .eq("active", true);
+  const territories = (territoryRows ?? []) as Territory[];
+
   for (const s of selected) {
     const config: SourceConfig = {
       slug: s.slug,
@@ -115,6 +125,7 @@ Deno.serve(async (req) => {
       recordUrlTemplate: s.record_url_template,
       city: MARKET_CITY[s.market ?? ""] ?? s.market ?? undefined,
       state: MARKET_STATE[s.market ?? ""] ?? undefined,
+      withGeometry: GEOMETRY_SOURCES.has(s.slug),
     };
 
     const startedAt = new Date().toISOString();
@@ -186,7 +197,7 @@ Deno.serve(async (req) => {
       const sourceLabel = `${s.agency} — ${s.dataset}`;
       for (const part of chunk(slice, chunkSize)) {
         try {
-          await writePermitChunk(supabase, part, sourceLabel, stats);
+          await writePermitChunk(supabase, part, sourceLabel, stats, territories);
           written += part.length;
         } catch (e) {
           writeError = e instanceof Error ? e.message : String(e);

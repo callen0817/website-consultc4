@@ -14,6 +14,28 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import type { PermitRecord } from "./permit-adapters.ts";
 import { normalizeOrg, orgTypeForRole, type Classification } from "./permit-classify.ts";
+import { evaluateTerritory, polygonRepresentativePoint, type Territory } from "./territory.ts";
+
+/**
+ * Coordinates the pipeline is allowed to store: those the source published directly,
+ * or a representative point computed from the source's own official polygon. Never
+ * geocoded. `geometrySource` records which of the two applies.
+ */
+function sourcePoint(r: PermitRecord): { latitude: number | null; longitude: number | null; geometrySource: string | null } {
+  if (r.latitude != null && r.longitude != null) {
+    return { latitude: r.latitude, longitude: r.longitude, geometrySource: r.geometrySource ?? "SOURCE_PUBLISHED_COORDINATES" };
+  }
+  if (r.geometry) {
+    const p = polygonRepresentativePoint(r.geometry);
+    if (p) {
+      return {
+        latitude: p.latitude, longitude: p.longitude,
+        geometrySource: `${r.geometrySource ?? "SOURCE_GEOMETRY"}:REPRESENTATIVE_POINT`,
+      };
+    }
+  }
+  return { latitude: null, longitude: null, geometrySource: r.geometrySource ?? null };
+}
 /**
  * Amendment 1 tiers. READY: source supplied coordinates. PENDING: no geometry but
  * an authoritative parcel/building identifier (BIN / Block+Lot / APN) is preserved.
@@ -45,12 +67,16 @@ export interface WriteStats {
   spatialReady: number;
   spatialPending: number;
   spatialUnavailable: number;
+  territoryRuleMatch: number;
+  territoryOutside: number;
+  territoryUndetermined: number;
 }
 
 export const emptyStats = (): WriteStats => ({
   created: 0, enriched: 0, propertiesCreated: 0, projectsCreated: 0, companiesCreated: 0,
   signalsCreated: 0, companyLinks: 0, signalLinks: 0,
   spatialReady: 0, spatialPending: 0, spatialUnavailable: 0,
+  territoryRuleMatch: 0, territoryOutside: 0, territoryUndetermined: 0,
 });
 
 /* ------------------------------------------------------------------- keys */
@@ -128,6 +154,7 @@ export async function writePermitChunk(
   items: WriteItem[],
   sourceLabel: string,
   stats: WriteStats,
+  territories: Territory[] = [],
 ): Promise<void> {
   if (items.length === 0) return;
   const now = new Date().toISOString();
@@ -163,15 +190,22 @@ export async function writePermitChunk(
     (i) => propertyKey(i.record),
   );
   if (newProps.length) {
-    const payload = newProps.map(({ record: r }) => ({
-      normalized_address: propertyKey(r),
-      source_address: r.address, street: r.address,
-      city: r.city, state: r.state, country: "USA",
-      latitude: r.latitude, longitude: r.longitude,
-      bin: r.bin, block: r.block, lot: r.lot, parcel_apn: r.apn,
-      spatial_eligibility: spatialEligibility(r),
-      source_confidence: "HIGH",
-    }));
+    const payload = newProps.map(({ record: r }) => {
+      const sp = sourcePoint(r);
+      const terr = evaluateTerritory(sp.latitude, sp.longitude, territories);
+      return {
+        normalized_address: propertyKey(r),
+        source_address: r.address, street: r.address,
+        city: r.city, state: r.state, country: "USA",
+        latitude: sp.latitude, longitude: sp.longitude,
+        bin: r.bin, block: r.block, lot: r.lot, parcel_apn: r.apn,
+        geometry: r.geometry ?? null, geometry_type: r.geometryType, geometry_source: sp.geometrySource,
+        spatial_eligibility: spatialEligibility({ ...r, latitude: sp.latitude, longitude: sp.longitude }),
+        source_confidence: "HIGH",
+        ...terr,
+        territory_evaluated_at: now,
+      };
+    });
     const { data, error } = await supabase.from("intel_properties").insert(payload)
       .select("id,normalized_address,bin");
     if (error) throw new Error(`intel_properties insert failed: ${error.message}`);
@@ -190,7 +224,15 @@ export async function writePermitChunk(
     const match = withAddress.find((i) => propertyKey(i.record) === key)?.record;
     if (!match) continue;
     const patch: Record<string, unknown> = {};
-    if (row.latitude == null && match.latitude != null) { patch.latitude = match.latitude; patch.longitude = match.longitude; }
+    const sp = sourcePoint(match);
+    if (row.latitude == null && sp.latitude != null) {
+      patch.latitude = sp.latitude;
+      patch.longitude = sp.longitude;
+      patch.geometry_source = sp.geometrySource;
+      if (match.geometry) { patch.geometry = match.geometry; patch.geometry_type = match.geometryType; }
+      const terr = evaluateTerritory(sp.latitude, sp.longitude, territories);
+      Object.assign(patch, terr, { territory_evaluated_at: now });
+    }
     if (!row.bin && match.bin) patch.bin = match.bin;
     if (!row.block && match.block) patch.block = match.block;
     if (!row.lot && match.lot) patch.lot = match.lot;
@@ -208,10 +250,15 @@ export async function writePermitChunk(
   }
 
   for (const { record: r } of items) {
-    const e = spatialEligibility(r);
+    const sp = sourcePoint(r);
+    const e = spatialEligibility({ ...r, latitude: sp.latitude, longitude: sp.longitude });
     if (e === "SPATIAL_MATCH_READY") stats.spatialReady++;
     else if (e === "SPATIAL_MATCH_PENDING") stats.spatialPending++;
     else stats.spatialUnavailable++;
+    const terr = evaluateTerritory(sp.latitude, sp.longitude, territories);
+    if (terr.territory_rule_result === "TERRITORY_RULE_MATCH") stats.territoryRuleMatch++;
+    else if (terr.territory_rule_result === "OUTSIDE_TERRITORY_RULES") stats.territoryOutside++;
+    else stats.territoryUndetermined++;
   }
 
   /* -------------------------------------------------------------- projects */
