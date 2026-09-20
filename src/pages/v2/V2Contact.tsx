@@ -29,7 +29,7 @@ const V2Contact = () => {
         <title>Contact — C4 Consulting</title>
         <meta
           name="description"
-          content="Contact C4 Consulting to scope reality capture, Scan-to-BIM, CAD or digital twin work. Email chris@consultc4.com or call (301) 254-5556."
+          content="Contact C4 Consulting to scope reality capture, Scan-to-BIM, CAD or digital twin work. Email chris@consultc4.com."
         />
         <link rel="canonical" href="https://consultc4.com/contact" />
       </Helmet>
@@ -57,9 +57,6 @@ const V2Contact = () => {
             <h2 className={labelClass}>Direct</h2>
             <p className="text-sm">
               <a href="mailto:chris@consultc4.com" className="hover:text-accent">chris@consultc4.com</a>
-            </p>
-            <p className="text-sm">
-              <a href="tel:+13012545556" className="hover:text-accent">(301) 254-5556</a>
             </p>
           </div>
           <div className="space-y-3">

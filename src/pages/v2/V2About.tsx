@@ -1,6 +1,6 @@
 import { Helmet } from "react-helmet-async";
 import V2Layout, { V2Cta } from "@/components/v2/V2Layout";
-import showcaseBim from "@/assets/showcase-bim.jpg";
+import captureBuilding from "@/assets/capture-building.jpg";
 
 const record = [
   {
@@ -60,13 +60,13 @@ const V2About = () => (
         </div>
         <div className="lg:col-span-5">
           <img
-            src={showcaseBim}
-            alt="BIM coordination review of federated building systems"
+            src={captureBuilding}
+            alt="Commercial building exterior prepared for measured digital documentation"
             width={1200}
             height={825}
             loading="lazy"
             decoding="async"
-            className="aspect-[16/11] w-full object-cover opacity-85"
+            className="aspect-[16/11] w-full object-cover opacity-80"
           />
         </div>
       </div>

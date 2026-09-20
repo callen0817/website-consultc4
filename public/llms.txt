@@ -10,7 +10,7 @@ Certification: SMSDC / NMSDC certified minority business enterprise.
 Affiliation: Artificial Vision (artificialviz.com) is the affiliated product company
 (scanAR spatial capture software). C4 is the systems and implementation practice.
 
-Contact: chris@consultc4.com · (301) 254-5556
+Contact: chris@consultc4.com
 
 ## Capability platform
 - Reality Capture — LiDAR scanning, photogrammetry, existing condition documentation,

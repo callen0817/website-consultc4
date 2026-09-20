@@ -30,7 +30,7 @@ const Privacy = () => (
         <p>
           This website is operated by Creative Coordinated Construction Consulting LLC, doing business as
           C4 Consulting. You can reach us at{" "}
-          <a className="underline" href="mailto:chris@consultc4.com">chris@consultc4.com</a> or (301) 254-5556.
+          <a className="underline" href="mailto:chris@consultc4.com">chris@consultc4.com</a>.
         </p>
       </Section>
 
