@@ -256,7 +256,9 @@ Deno.serve(async (req) => {
       const keywords = SCOPE_KEYWORDS[h.eventType] ?? [];
       for (const s of permits ?? []) {
         const opp = oppById.get(s.opportunity_id);
-        if (!opp || opp.intel_property_id !== h.propertyId) continue;
+        if (!opp) continue;
+        if (opp.intel_property_id !== h.propertyId) continue;
+        stats.permitsAtIntersectedProperty = (Number(stats.permitsAtIntersectedProperty) || 0) + 1;
         const text = `${s.trigger ?? ""} ${(s.metadata as Record<string, unknown>)?.permit_type ?? ""}`.toLowerCase();
         if (!keywords.some((k) => text.includes(k))) continue;
 
