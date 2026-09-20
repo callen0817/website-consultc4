@@ -194,6 +194,25 @@ Deno.serve(async (req) => {
 
   counts.unique = seen.size;
 
+  // Resumable processing: a run is bounded so it always finishes inside the
+  // function's time budget. `remaining` tells the caller to run it again.
+  const maxRecords = Math.min(Number(body.maxRecords ?? 250), 1000);
+  if (body.skipExisting === true && mode === "fetch") {
+    const ids = [...seen.keys()];
+    for (let i = 0; i < ids.length; i += 200) {
+      const { data } = await admin.from("federal_notice_candidates")
+        .select("notice_id").in("notice_id", ids.slice(i, i + 200));
+      for (const row of data ?? []) seen.delete(row.notice_id);
+    }
+  }
+  let notices = [...seen.values()];
+  const remaining = Math.max(0, notices.length - maxRecords);
+  notices = notices.slice(0, maxRecords);
+
+  /** Candidate rows are written in chunks — one round trip per 50 notices. */
+  const candidateRows: Record<string, unknown>[] = [];
+
+
   /* ------------------------------------------------------------- entity helpers */
 
   const companyCache = new Map<string, string>();
