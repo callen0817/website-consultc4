@@ -150,6 +150,7 @@ export async function writePermitChunk(
   items: WriteItem[],
   sourceLabel: string,
   stats: WriteStats,
+  territories: Territory[] = [],
 ): Promise<void> {
   if (items.length === 0) return;
   const now = new Date().toISOString();
