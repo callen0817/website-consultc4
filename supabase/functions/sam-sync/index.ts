@@ -238,7 +238,7 @@ Deno.serve(async (req) => {
 
   /* --------------------------------------------------------- classify + persist */
 
-  for (const n of seen.values()) {
+  for (const n of notices) {
     const naics = [n.naicsCode, ...(n.naicsCodes ?? [])].filter(Boolean).map(String);
     const kind = classifyNoticeType(n.type ?? n.baseType);
     const c = classifyNotice({
