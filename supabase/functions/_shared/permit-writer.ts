@@ -309,6 +309,18 @@ export async function writePermitChunk(
     (groups.get(key) ?? groups.set(key, []).get(key)!).push(item);
   }
 
+  // Evidence already stored for these source records. Looked up first so a re-run
+  // neither re-inserts signals nor inflates signal_count.
+  const evidenceKey = (recordId: string, dataset: string) => `${recordId}|${dataset}`;
+  const knownSignals = await selectIn<{ id: string; source_record_id: string | null; source_dataset: string | null }>(
+    supabase, "opportunity_signals", "id,source_record_id,source_dataset",
+    "source_record_id", items.map((i) => i.record.recordId),
+  );
+  const signalIds = new Map<string, string>();
+  for (const s of knownSignals) {
+    if (s.source_record_id) signalIds.set(evidenceKey(s.source_record_id, s.source_dataset ?? ""), s.id);
+  }
+
   const existingOpps = await selectIn<Record<string, unknown>>(
     supabase, "opportunities", "*", "dedupe_key", [...groups.keys()],
   );
@@ -363,7 +375,8 @@ export async function writePermitChunk(
         if (v !== null && v !== undefined && v !== "") patch[k] = v;
       }
       delete patch.dedupe_key;
-      patch.signal_count = (Number(existing.signal_count) || 1) + group.length;
+      const newEvidence = group.filter((g) => !signalIds.has(evidenceKey(g.record.recordId, g.record.dataset))).length;
+      patch.signal_count = (Number(existing.signal_count) || 1) + newEvidence;
       patch.outreach_status = existing.outreach_status ?? "NOT_RESEARCHED";
       updates.push({ id: String(existing.id), key, patch });
       oppIds.set(key, String(existing.id));
@@ -408,18 +421,10 @@ export async function writePermitChunk(
     is_demo: false,
   })).filter((s) => s.opportunity_id);
 
-  // Re-runs must not duplicate evidence: one signal per (opportunity, source record).
-  const seenSignals = await selectIn<{ id: string; opportunity_id: string; source_record_id: string | null; source_dataset: string | null }>(
-    supabase, "opportunity_signals", "id,opportunity_id,source_record_id,source_dataset",
-    "source_record_id", signalPayload.map((s) => s.source_record_id ?? "").filter(Boolean),
-  );
-  const signalIds = new Map<string, string>();
-  for (const s of seenSignals) {
-    signalIds.set(`${s.opportunity_id}|${s.source_record_id}|${s.source_dataset}`, s.id);
-  }
+  // One signal per (source record, source dataset) — re-runs add no duplicate evidence.
   const toInsert = uniqBy(
-    signalPayload.filter((s) => !signalIds.has(`${s.opportunity_id}|${s.source_record_id}|${s.source_dataset}`)),
-    (s) => `${s.opportunity_id}|${s.source_record_id}|${s.source_dataset}`,
+    signalPayload.filter((s) => !signalIds.has(evidenceKey(s.source_record_id, s.source_dataset))),
+    (s) => evidenceKey(s.source_record_id, s.source_dataset),
   );
   if (toInsert.length) {
     const { data, error } = await supabase.from("opportunity_signals").insert(toInsert)
