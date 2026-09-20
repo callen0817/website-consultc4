@@ -83,7 +83,7 @@ const RecoveryIntelligence = () => {
   const load = async () => {
     const [{ data: src }, { data: runRows }, { data: evts }] = await Promise.all([
       supabase.from("opportunity_sources").select("slug,name,status,last_run_at,last_run_summary").eq("slug", "recovery-intelligence").maybeSingle(),
-      supabase.from("recovery_sync_runs").select("*").order("started_at", { ascending: false }).limit(20),
+      supabase.from("recovery_sync_runs" as never).select("*").order("started_at", { ascending: false }).limit(20),
       supabase.from("intel_events").select("*").order("created_at", { ascending: false }).limit(200),
     ]);
     setSource((src as unknown as SourceRow) ?? null);
