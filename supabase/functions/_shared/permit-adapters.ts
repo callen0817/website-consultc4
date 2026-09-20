@@ -160,7 +160,12 @@ const base = (raw: Record<string, unknown>, source: SourceConfig, recordId: stri
 
 /** Source-provided coordinates only — this pipeline never geocodes. */
 const latLon = (lat: unknown, lon: unknown): { latitude: number | null; longitude: number | null } => {
-  const la = num(lat); const lo = num(lon);
+  const parse = (v: unknown) => {
+    if (v == null || v === "") return null;
+    const n = Number(String(v).trim());
+    return Number.isFinite(n) ? n : null;
+  };
+  const la = parse(lat); const lo = parse(lon);
   if (la == null || lo == null) return { latitude: null, longitude: null };
   if (Math.abs(la) > 90 || Math.abs(lo) > 180) return { latitude: null, longitude: null };
   return { latitude: la, longitude: lo };
