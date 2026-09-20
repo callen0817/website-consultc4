@@ -309,12 +309,29 @@ export async function writePermitChunk(
     (groups.get(key) ?? groups.set(key, []).get(key)!).push(item);
   }
 
+  // Evidence already stored for these source records. Looked up first so a re-run
+  // neither re-inserts signals nor inflates signal_count.
+  const evidenceKey = (recordId: string, dataset: string) => `${recordId}|${dataset}`;
+  const knownSignals = await selectIn<{ id: string; source_record_id: string | null; source_dataset: string | null }>(
+    supabase, "opportunity_signals", "id,source_record_id,source_dataset",
+    "source_record_id", items.map((i) => i.record.recordId),
+  );
+  const signalIds = new Map<string, string>();
+  for (const s of knownSignals) {
+    if (s.source_record_id) signalIds.set(evidenceKey(s.source_record_id, s.source_dataset ?? ""), s.id);
+  }
+
   const existingOpps = await selectIn<Record<string, unknown>>(
     supabase, "opportunities", "*", "dedupe_key", [...groups.keys()],
   );
   const oppByKey = new Map(existingOpps.map((o) => [String(o.dedupe_key), o]));
 
-  const payload: Record<string, unknown>[] = [];
+  // dedupe_key is protected by a PARTIAL unique index, which PostgREST cannot use as
+  // an ON CONFLICT target, so new rows are bulk-inserted and known rows are patched.
+  const inserts: Record<string, unknown>[] = [];
+  const updates: { id: string; key: string; patch: Record<string, unknown> }[] = [];
+  const oppIds = new Map<string, string>();
+
   for (const [key, group] of groups) {
     const { record: r, classification: c } = group[group.length - 1];
     const lead = r.participants.find((p) => p.role === "architect")
@@ -352,24 +369,36 @@ export async function writePermitChunk(
     const existing = oppByKey.get(key);
     if (existing) {
       // Merge: keep every stored fact, fill gaps, count the new evidence.
-      const merged: Record<string, unknown> = { ...existing };
+      // Gap-fill only: a stored fact is never replaced by a null or an empty string.
+      const patch: Record<string, unknown> = {};
       for (const [k, v] of Object.entries(fresh)) {
-        if (v !== null && v !== undefined && v !== "") merged[k] = v;
+        if (v !== null && v !== undefined && v !== "") patch[k] = v;
       }
-      merged.signal_count = (Number(existing.signal_count) || 1) + group.length;
-      merged.outreach_status = existing.outreach_status ?? "NOT_RESEARCHED";
-      payload.push(merged);
+      delete patch.dedupe_key;
+      const newEvidence = group.filter((g) => !signalIds.has(evidenceKey(g.record.recordId, g.record.dataset))).length;
+      patch.signal_count = (Number(existing.signal_count) || 1) + newEvidence;
+      patch.outreach_status = existing.outreach_status ?? "NOT_RESEARCHED";
+      updates.push({ id: String(existing.id), key, patch });
+      oppIds.set(key, String(existing.id));
       stats.enriched++;
     } else {
-      payload.push({ ...fresh, signal_count: group.length });
+      inserts.push({ ...fresh, signal_count: group.length });
       stats.created++;
     }
   }
 
-  const { data: oppRows, error: oppError } = await supabase.from("opportunities")
-    .upsert(payload, { onConflict: "dedupe_key" }).select("id,dedupe_key");
-  if (oppError) throw new Error(`opportunities upsert failed: ${oppError.message}`);
-  const oppIds = new Map((oppRows ?? []).map((o) => [o.dedupe_key as string, o.id as string]));
+  if (inserts.length) {
+    const { data, error } = await supabase.from("opportunities").insert(inserts)
+      .select("id,dedupe_key");
+    if (error) throw new Error(`opportunities insert failed: ${error.message}`);
+    for (const o of data ?? []) oppIds.set(o.dedupe_key as string, o.id as string);
+  }
+  for (const part of chunked(updates, 10)) {
+    const results = await Promise.all(part.map((u) =>
+      supabase.from("opportunities").update(u.patch).eq("id", u.id)));
+    const failed = results.find((r) => r.error);
+    if (failed?.error) throw new Error(`opportunities update failed: ${failed.error.message}`);
+  }
 
   /* --------------------------------------------------------------- signals */
   const signalPayload = items.map(({ record: r, classification: c }) => ({
@@ -392,18 +421,10 @@ export async function writePermitChunk(
     is_demo: false,
   })).filter((s) => s.opportunity_id);
 
-  // Re-runs must not duplicate evidence: one signal per (opportunity, source record).
-  const seenSignals = await selectIn<{ id: string; opportunity_id: string; source_record_id: string | null; source_dataset: string | null }>(
-    supabase, "opportunity_signals", "id,opportunity_id,source_record_id,source_dataset",
-    "source_record_id", signalPayload.map((s) => s.source_record_id ?? "").filter(Boolean),
-  );
-  const signalIds = new Map<string, string>();
-  for (const s of seenSignals) {
-    signalIds.set(`${s.opportunity_id}|${s.source_record_id}|${s.source_dataset}`, s.id);
-  }
+  // One signal per (source record, source dataset) — re-runs add no duplicate evidence.
   const toInsert = uniqBy(
-    signalPayload.filter((s) => !signalIds.has(`${s.opportunity_id}|${s.source_record_id}|${s.source_dataset}`)),
-    (s) => `${s.opportunity_id}|${s.source_record_id}|${s.source_dataset}`,
+    signalPayload.filter((s) => !signalIds.has(evidenceKey(s.source_record_id, s.source_dataset))),
+    (s) => evidenceKey(s.source_record_id, s.source_dataset),
   );
   if (toInsert.length) {
     const { data, error } = await supabase.from("opportunity_signals").insert(toInsert)
