@@ -461,6 +461,555 @@ export type Database = {
           },
         ]
       }
+      intel_companies: {
+        Row: {
+          business_address: string | null
+          canonical_name: string
+          city: string | null
+          company_type: string | null
+          country: string | null
+          created_at: string
+          email: string | null
+          id: string
+          normalized_name: string
+          phone: string | null
+          review_required: boolean
+          source_confidence: string
+          state: string | null
+          updated_at: string
+          website: string | null
+        }
+        Insert: {
+          business_address?: string | null
+          canonical_name: string
+          city?: string | null
+          company_type?: string | null
+          country?: string | null
+          created_at?: string
+          email?: string | null
+          id?: string
+          normalized_name: string
+          phone?: string | null
+          review_required?: boolean
+          source_confidence?: string
+          state?: string | null
+          updated_at?: string
+          website?: string | null
+        }
+        Update: {
+          business_address?: string | null
+          canonical_name?: string
+          city?: string | null
+          company_type?: string | null
+          country?: string | null
+          created_at?: string
+          email?: string | null
+          id?: string
+          normalized_name?: string
+          phone?: string | null
+          review_required?: boolean
+          source_confidence?: string
+          state?: string | null
+          updated_at?: string
+          website?: string | null
+        }
+        Relationships: []
+      }
+      intel_company_aliases: {
+        Row: {
+          alias: string
+          company_id: string
+          confidence: string
+          created_at: string
+          id: string
+          normalized_alias: string
+          source: string | null
+        }
+        Insert: {
+          alias: string
+          company_id: string
+          confidence?: string
+          created_at?: string
+          id?: string
+          normalized_alias: string
+          source?: string | null
+        }
+        Update: {
+          alias?: string
+          company_id?: string
+          confidence?: string
+          created_at?: string
+          id?: string
+          normalized_alias?: string
+          source?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "intel_company_aliases_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "intel_companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "intel_company_aliases_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "intel_company_metrics"
+            referencedColumns: ["company_id"]
+          },
+        ]
+      }
+      intel_contacts: {
+        Row: {
+          company_id: string | null
+          confidence: string
+          created_at: string
+          email: string | null
+          full_name: string | null
+          id: string
+          phone: string | null
+          source: string | null
+          source_url: string | null
+          title: string | null
+          updated_at: string
+        }
+        Insert: {
+          company_id?: string | null
+          confidence?: string
+          created_at?: string
+          email?: string | null
+          full_name?: string | null
+          id?: string
+          phone?: string | null
+          source?: string | null
+          source_url?: string | null
+          title?: string | null
+          updated_at?: string
+        }
+        Update: {
+          company_id?: string | null
+          confidence?: string
+          created_at?: string
+          email?: string | null
+          full_name?: string | null
+          id?: string
+          phone?: string | null
+          source?: string | null
+          source_url?: string | null
+          title?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "intel_contacts_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "intel_companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "intel_contacts_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "intel_company_metrics"
+            referencedColumns: ["company_id"]
+          },
+        ]
+      }
+      intel_event_properties: {
+        Row: {
+          confidence: string
+          created_at: string
+          event_id: string
+          evidence: string | null
+          exposure_basis: string | null
+          id: string
+          property_id: string
+        }
+        Insert: {
+          confidence?: string
+          created_at?: string
+          event_id: string
+          evidence?: string | null
+          exposure_basis?: string | null
+          id?: string
+          property_id: string
+        }
+        Update: {
+          confidence?: string
+          created_at?: string
+          event_id?: string
+          evidence?: string | null
+          exposure_basis?: string | null
+          id?: string
+          property_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "intel_event_properties_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "intel_events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "intel_event_properties_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "intel_properties"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      intel_events: {
+        Row: {
+          affected_jurisdictions: Json
+          created_at: string
+          declaration_status: string | null
+          ends_at: string | null
+          event_type: string
+          geometry_note: string | null
+          id: string
+          magnitude: number | null
+          official_name: string | null
+          severity: string | null
+          source: string | null
+          source_event_id: string | null
+          source_url: string | null
+          starts_at: string | null
+          updated_at: string
+        }
+        Insert: {
+          affected_jurisdictions?: Json
+          created_at?: string
+          declaration_status?: string | null
+          ends_at?: string | null
+          event_type: string
+          geometry_note?: string | null
+          id?: string
+          magnitude?: number | null
+          official_name?: string | null
+          severity?: string | null
+          source?: string | null
+          source_event_id?: string | null
+          source_url?: string | null
+          starts_at?: string | null
+          updated_at?: string
+        }
+        Update: {
+          affected_jurisdictions?: Json
+          created_at?: string
+          declaration_status?: string | null
+          ends_at?: string | null
+          event_type?: string
+          geometry_note?: string | null
+          id?: string
+          magnitude?: number | null
+          official_name?: string | null
+          severity?: string | null
+          source?: string | null
+          source_event_id?: string | null
+          source_url?: string | null
+          starts_at?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      intel_identity_reviews: {
+        Row: {
+          candidate_id: string | null
+          created_at: string
+          detail: string | null
+          entity_id: string | null
+          entity_type: string
+          id: string
+          reason: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          candidate_id?: string | null
+          created_at?: string
+          detail?: string | null
+          entity_id?: string | null
+          entity_type: string
+          id?: string
+          reason: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          candidate_id?: string | null
+          created_at?: string
+          detail?: string | null
+          entity_id?: string | null
+          entity_type?: string
+          id?: string
+          reason?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      intel_project_companies: {
+        Row: {
+          company_id: string
+          confidence: string
+          created_at: string
+          id: string
+          link_method: string
+          project_id: string
+          review_required: boolean
+          role: string
+          source: string | null
+          source_field: string | null
+          source_record: string | null
+        }
+        Insert: {
+          company_id: string
+          confidence?: string
+          created_at?: string
+          id?: string
+          link_method?: string
+          project_id: string
+          review_required?: boolean
+          role: string
+          source?: string | null
+          source_field?: string | null
+          source_record?: string | null
+        }
+        Update: {
+          company_id?: string
+          confidence?: string
+          created_at?: string
+          id?: string
+          link_method?: string
+          project_id?: string
+          review_required?: boolean
+          role?: string
+          source?: string | null
+          source_field?: string | null
+          source_record?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "intel_project_companies_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "intel_companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "intel_project_companies_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "intel_company_metrics"
+            referencedColumns: ["company_id"]
+          },
+          {
+            foreignKeyName: "intel_project_companies_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "intel_projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      intel_projects: {
+        Row: {
+          created_at: string
+          description: string | null
+          external_ref: string | null
+          filing_date: string | null
+          id: string
+          known_acres: number | null
+          known_construction_value: number | null
+          known_sf: number | null
+          name: string
+          permit_applied_date: string | null
+          permit_issued_date: string | null
+          project_type: string | null
+          property_id: string | null
+          service_delivery_type: string
+          solicitation_date: string | null
+          source_confidence: string
+          start_date: string | null
+          status: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          external_ref?: string | null
+          filing_date?: string | null
+          id?: string
+          known_acres?: number | null
+          known_construction_value?: number | null
+          known_sf?: number | null
+          name: string
+          permit_applied_date?: string | null
+          permit_issued_date?: string | null
+          project_type?: string | null
+          property_id?: string | null
+          service_delivery_type?: string
+          solicitation_date?: string | null
+          source_confidence?: string
+          start_date?: string | null
+          status?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          external_ref?: string | null
+          filing_date?: string | null
+          id?: string
+          known_acres?: number | null
+          known_construction_value?: number | null
+          known_sf?: number | null
+          name?: string
+          permit_applied_date?: string | null
+          permit_issued_date?: string | null
+          project_type?: string | null
+          property_id?: string | null
+          service_delivery_type?: string
+          solicitation_date?: string | null
+          source_confidence?: string
+          start_date?: string | null
+          status?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "intel_projects_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "intel_properties"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      intel_properties: {
+        Row: {
+          building_sf: number | null
+          city: string | null
+          country: string | null
+          created_at: string
+          id: string
+          latitude: number | null
+          longitude: number | null
+          lot_acres: number | null
+          normalized_address: string
+          parcel_apn: string | null
+          postal_code: string | null
+          property_type: string | null
+          source_address: string | null
+          source_confidence: string
+          state: string | null
+          street: string | null
+          updated_at: string
+          year_built: number | null
+        }
+        Insert: {
+          building_sf?: number | null
+          city?: string | null
+          country?: string | null
+          created_at?: string
+          id?: string
+          latitude?: number | null
+          longitude?: number | null
+          lot_acres?: number | null
+          normalized_address: string
+          parcel_apn?: string | null
+          postal_code?: string | null
+          property_type?: string | null
+          source_address?: string | null
+          source_confidence?: string
+          state?: string | null
+          street?: string | null
+          updated_at?: string
+          year_built?: number | null
+        }
+        Update: {
+          building_sf?: number | null
+          city?: string | null
+          country?: string | null
+          created_at?: string
+          id?: string
+          latitude?: number | null
+          longitude?: number | null
+          lot_acres?: number | null
+          normalized_address?: string
+          parcel_apn?: string | null
+          postal_code?: string | null
+          property_type?: string | null
+          source_address?: string | null
+          source_confidence?: string
+          state?: string | null
+          street?: string | null
+          updated_at?: string
+          year_built?: number | null
+        }
+        Relationships: []
+      }
+      intel_signal_links: {
+        Row: {
+          confidence: string
+          created_at: string
+          entity_id: string
+          entity_type: string
+          id: string
+          link_method: string
+          match_basis: string | null
+          relationship: string
+          signal_id: string
+          source: string | null
+          source_record: string | null
+        }
+        Insert: {
+          confidence?: string
+          created_at?: string
+          entity_id: string
+          entity_type: string
+          id?: string
+          link_method?: string
+          match_basis?: string | null
+          relationship: string
+          signal_id: string
+          source?: string | null
+          source_record?: string | null
+        }
+        Update: {
+          confidence?: string
+          created_at?: string
+          entity_id?: string
+          entity_type?: string
+          id?: string
+          link_method?: string
+          match_basis?: string | null
+          relationship?: string
+          signal_id?: string
+          source?: string | null
+          source_record?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "intel_signal_links_signal_id_fkey"
+            columns: ["signal_id"]
+            isOneToOne: false
+            referencedRelation: "intel_signal_freshness"
+            referencedColumns: ["signal_id"]
+          },
+          {
+            foreignKeyName: "intel_signal_links_signal_id_fkey"
+            columns: ["signal_id"]
+            isOneToOne: false
+            referencedRelation: "opportunity_signals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       invoice_records: {
         Row: {
           address: string | null
@@ -854,6 +1403,9 @@ export type Database = {
           estimated_value: number | null
           existing_client: boolean
           id: string
+          intel_company_id: string | null
+          intel_project_id: string | null
+          intel_property_id: string | null
           is_demo: boolean
           kind: string
           last_activity_at: string
@@ -891,6 +1443,7 @@ export type Database = {
           recommended_equipment: string | null
           recommended_service: string | null
           recommended_services: string[]
+          service_delivery_type: string | null
           signal_count: number
           source: string | null
           source_agency: string | null
@@ -934,6 +1487,9 @@ export type Database = {
           estimated_value?: number | null
           existing_client?: boolean
           id?: string
+          intel_company_id?: string | null
+          intel_project_id?: string | null
+          intel_property_id?: string | null
           is_demo?: boolean
           kind?: string
           last_activity_at?: string
@@ -971,6 +1527,7 @@ export type Database = {
           recommended_equipment?: string | null
           recommended_service?: string | null
           recommended_services?: string[]
+          service_delivery_type?: string | null
           signal_count?: number
           source?: string | null
           source_agency?: string | null
@@ -1014,6 +1571,9 @@ export type Database = {
           estimated_value?: number | null
           existing_client?: boolean
           id?: string
+          intel_company_id?: string | null
+          intel_project_id?: string | null
+          intel_property_id?: string | null
           is_demo?: boolean
           kind?: string
           last_activity_at?: string
@@ -1051,6 +1611,7 @@ export type Database = {
           recommended_equipment?: string | null
           recommended_service?: string | null
           recommended_services?: string[]
+          service_delivery_type?: string | null
           signal_count?: number
           source?: string | null
           source_agency?: string | null
@@ -1076,6 +1637,34 @@ export type Database = {
             columns: ["company_id"]
             isOneToOne: false
             referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "opportunities_intel_company_id_fkey"
+            columns: ["intel_company_id"]
+            isOneToOne: false
+            referencedRelation: "intel_companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "opportunities_intel_company_id_fkey"
+            columns: ["intel_company_id"]
+            isOneToOne: false
+            referencedRelation: "intel_company_metrics"
+            referencedColumns: ["company_id"]
+          },
+          {
+            foreignKeyName: "opportunities_intel_project_id_fkey"
+            columns: ["intel_project_id"]
+            isOneToOne: false
+            referencedRelation: "intel_projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "opportunities_intel_property_id_fkey"
+            columns: ["intel_property_id"]
+            isOneToOne: false
+            referencedRelation: "intel_properties"
             referencedColumns: ["id"]
           },
           {
@@ -1143,6 +1732,7 @@ export type Database = {
           created_at: string
           detected_at: string
           id: string
+          intent_strength: string | null
           is_demo: boolean
           metadata: Json
           opportunity_id: string
@@ -1150,6 +1740,8 @@ export type Database = {
           permit_valuation: number | null
           relevance: string | null
           retrieved_at: string | null
+          signal_date: string | null
+          signal_type: string | null
           source: string
           source_agency: string | null
           source_dataset: string | null
@@ -1164,6 +1756,7 @@ export type Database = {
           created_at?: string
           detected_at?: string
           id?: string
+          intent_strength?: string | null
           is_demo?: boolean
           metadata?: Json
           opportunity_id: string
@@ -1171,6 +1764,8 @@ export type Database = {
           permit_valuation?: number | null
           relevance?: string | null
           retrieved_at?: string | null
+          signal_date?: string | null
+          signal_type?: string | null
           source: string
           source_agency?: string | null
           source_dataset?: string | null
@@ -1185,6 +1780,7 @@ export type Database = {
           created_at?: string
           detected_at?: string
           id?: string
+          intent_strength?: string | null
           is_demo?: boolean
           metadata?: Json
           opportunity_id?: string
@@ -1192,6 +1788,8 @@ export type Database = {
           permit_valuation?: number | null
           relevance?: string | null
           retrieved_at?: string | null
+          signal_date?: string | null
+          signal_type?: string | null
           source?: string
           source_agency?: string | null
           source_dataset?: string | null
@@ -1730,7 +2328,63 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      intel_company_metrics: {
+        Row: {
+          canonical_name: string | null
+          company_id: string | null
+          company_type: string | null
+          direct_signals: number | null
+          known_construction_value_total: number | null
+          likely_services: string[] | null
+          markets: number | null
+          most_recent_signal_date: string | null
+          project_types: string[] | null
+          projects_last_30: number | null
+          projects_last_90: number | null
+          projects_lifetime: number | null
+          states: string[] | null
+          strong_signals: number | null
+        }
+        Relationships: []
+      }
+      intel_signal_freshness: {
+        Row: {
+          age_days: number | null
+          effective_date: string | null
+          freshness_bucket: string | null
+          intent_strength: string | null
+          opportunity_id: string | null
+          signal_id: string | null
+          signal_type: string | null
+        }
+        Insert: {
+          age_days?: never
+          effective_date?: never
+          freshness_bucket?: never
+          intent_strength?: string | null
+          opportunity_id?: string | null
+          signal_id?: string | null
+          signal_type?: string | null
+        }
+        Update: {
+          age_days?: never
+          effective_date?: never
+          freshness_bucket?: never
+          intent_strength?: string | null
+          opportunity_id?: string | null
+          signal_id?: string | null
+          signal_type?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "opportunity_signals_opportunity_id_fkey"
+            columns: ["opportunity_id"]
+            isOneToOne: false
+            referencedRelation: "opportunities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Functions: {
       has_role: {
@@ -1740,6 +2394,8 @@ export type Database = {
         }
         Returns: boolean
       }
+      intel_norm: { Args: { t: string }; Returns: string }
+      intel_norm_company: { Args: { t: string }; Returns: string }
     }
     Enums: {
       app_role: "admin" | "staff"

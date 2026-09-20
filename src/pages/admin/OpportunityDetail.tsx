@@ -150,6 +150,22 @@ const OpportunityDetail = () => {
         </div>
       </Section>
 
+      <Section title="Linked entities">
+        <Row
+          label="Property"
+          value={o.intel_property_id ? <Link to={`/admin/entities/property/${o.intel_property_id}`} className="underline">Open property</Link> : "Not linked"}
+        />
+        <Row
+          label="Project"
+          value={o.intel_project_id ? <Link to={`/admin/entities/project/${o.intel_project_id}`} className="underline">Open project</Link> : "Not linked"}
+        />
+        <Row
+          label="Company"
+          value={o.intel_company_id ? <Link to={`/admin/entities/company/${o.intel_company_id}`} className="underline">Open company</Link> : "No organisation named in evidence"}
+        />
+        <Row label="Service delivery" value={o.service_delivery_type ?? "Not classified"} />
+      </Section>
+
       {o.permit_number && (
         <Section title="Source record (verifiable)">
           <Row label="Agency" value={o.source_agency} />
