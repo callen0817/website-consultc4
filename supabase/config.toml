@@ -10,6 +10,11 @@ verify_jwt = false
 [functions.permit-sync]
 verify_jwt = false
 
+# Federal procurement sync: called with the OPPORTUNITY_INGEST_TOKEN header or a
+# staff JWT. Both are validated in code; there is no unauthenticated path.
+[functions.sam-sync]
+verify_jwt = false
+
 # Public lead submission from the website. Anonymous visitors must be able to
 # submit; validation, honeypot and throttling are enforced inside the function.
 [functions.submit-lead]

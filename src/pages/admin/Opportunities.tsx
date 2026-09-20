@@ -35,10 +35,27 @@ export interface OpportunityRow {
   is_demo: boolean;
   signal_count: number;
   created_at: string;
+  notice_type: string | null;
+  relevance: string | null;
+  response_deadline: string | null;
+  set_aside: string | null;
+  service_delivery_type: string | null;
+  email: string | null;
 }
 
 export const SELECT_COLUMNS =
-  "id,kind,title,company,organization_type,city,state,trigger,trigger_date,recommended_service,recommended_services,potential_value_low,potential_value_high,contact_name,contact_title,source,priority,priority_score,outreach_status,coverage_status,coverage_market,campaign_slug,existing_client,is_demo,signal_count,created_at";
+  "id,kind,title,company,organization_type,city,state,trigger,trigger_date,recommended_service,recommended_services,potential_value_low,potential_value_high,contact_name,contact_title,source,priority,priority_score,outreach_status,coverage_status,coverage_market,campaign_slug,existing_client,is_demo,signal_count,created_at,notice_type,relevance,response_deadline,set_aside,service_delivery_type,email";
+
+/** Deadline buckets for procurement notices — mirrors the server-side rule. */
+export const deadlineBucket = (deadline: string | null) => {
+  if (!deadline) return "UNKNOWN";
+  const days = Math.ceil((new Date(deadline).getTime() - Date.now()) / 86_400_000);
+  if (Number.isNaN(days)) return "UNKNOWN";
+  if (days < 0) return "EXPIRED";
+  if (days <= 3) return "URGENT";
+  if (days <= 7) return "SOON";
+  return "ACTIVE";
+};
 
 const ageDays = (iso: string) => Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 86_400_000));
 
@@ -83,6 +100,12 @@ const Opportunities = () => {
   const [service, setService] = useState("ALL");
   const [days, setDays] = useState("ALL");
   const [onlyExisting, setOnlyExisting] = useState(false);
+  const [noticeType, setNoticeType] = useState("ALL");
+  const [relevance, setRelevance] = useState("ALL");
+  const [deadline, setDeadline] = useState("ALL");
+  const [delivery, setDelivery] = useState("ALL");
+  const [setAside, setSetAside] = useState("ALL");
+  const [onlyContact, setOnlyContact] = useState(false);
 
   useEffect(() => {
     (async () => {
@@ -102,10 +125,18 @@ const Opportunities = () => {
       sources: uniq(rows.map((r) => r.source)),
       markets: uniq(rows.map((r) => r.coverage_market ?? r.city)),
       services: uniq(rows.flatMap((r) => r.recommended_services ?? [])),
+      noticeTypes: uniq(rows.map((r) => r.notice_type)),
+      setAsides: uniq(rows.map((r) => r.set_aside)),
     };
   }, [rows]);
 
   const visible = rows.filter((r) => {
+    if (noticeType !== "ALL" && r.notice_type !== noticeType) return false;
+    if (relevance !== "ALL" && r.relevance !== relevance) return false;
+    if (deadline !== "ALL" && deadlineBucket(r.response_deadline) !== deadline) return false;
+    if (delivery !== "ALL" && r.service_delivery_type !== delivery) return false;
+    if (setAside !== "ALL" && r.set_aside !== setAside) return false;
+    if (onlyContact && !r.email && !r.contact_name) return false;
     if (priority !== "ALL" && r.priority !== priority) return false;
     if (status !== "ALL" && r.outreach_status !== status) return false;
     if (kind !== "ALL" && r.kind !== kind) return false;
@@ -167,6 +198,7 @@ const Opportunities = () => {
             <Chip key={d} active={days === d} onClick={() => setDays(d)}>{d === "ALL" ? "ALL DATES" : `${d}D`}</Chip>
           ))}
           <Chip active={onlyExisting} onClick={() => setOnlyExisting(!onlyExisting)}>Existing client</Chip>
+          <Chip active={onlyContact} onClick={() => setOnlyContact(!onlyContact)}>Contact available</Chip>
         </div>
         <div className="flex flex-wrap gap-3">
           {[
@@ -174,6 +206,11 @@ const Opportunities = () => {
             { label: "Source", value: source, set: setSource, list: options.sources },
             { label: "Market", value: market, set: setMarket, list: options.markets },
             { label: "Service", value: service, set: setService, list: options.services },
+            { label: "Notice type", value: noticeType, set: setNoticeType, list: options.noticeTypes },
+            { label: "Relevance", value: relevance, set: setRelevance, list: ["HIGH", "MEDIUM", "LOW"] },
+            { label: "Deadline", value: deadline, set: setDeadline, list: ["URGENT", "SOON", "ACTIVE", "EXPIRED", "UNKNOWN"] },
+            { label: "Delivery", value: delivery, set: setDelivery, list: ["REMOTE_PRODUCTION", "PHYSICAL_CAPTURE", "HYBRID"] },
+            { label: "Set-aside", value: setAside, set: setSetAside, list: options.setAsides },
           ].map((f) => (
             <label key={f.label} className="flex items-center gap-2">
               <span className="mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">{f.label}</span>

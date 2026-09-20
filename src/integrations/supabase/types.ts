@@ -408,6 +408,90 @@ export type Database = {
           },
         ]
       }
+      federal_notice_candidates: {
+        Row: {
+          agency: string | null
+          became_opportunity: boolean
+          city: string | null
+          contact_available: boolean
+          decision_reason: string | null
+          delivery_type: string | null
+          expired: boolean
+          id: string
+          intent_strength: string | null
+          naics_codes: string[]
+          notice_id: string
+          notice_type: string | null
+          office: string | null
+          posted_date: string | null
+          psc_code: string | null
+          raw: Json
+          reasons: string[]
+          relevance: string
+          response_deadline: string | null
+          retrieved_at: string
+          service_match: string[]
+          set_aside: string | null
+          source_url: string | null
+          state: string | null
+          title: string | null
+        }
+        Insert: {
+          agency?: string | null
+          became_opportunity?: boolean
+          city?: string | null
+          contact_available?: boolean
+          decision_reason?: string | null
+          delivery_type?: string | null
+          expired?: boolean
+          id?: string
+          intent_strength?: string | null
+          naics_codes?: string[]
+          notice_id: string
+          notice_type?: string | null
+          office?: string | null
+          posted_date?: string | null
+          psc_code?: string | null
+          raw?: Json
+          reasons?: string[]
+          relevance: string
+          response_deadline?: string | null
+          retrieved_at?: string
+          service_match?: string[]
+          set_aside?: string | null
+          source_url?: string | null
+          state?: string | null
+          title?: string | null
+        }
+        Update: {
+          agency?: string | null
+          became_opportunity?: boolean
+          city?: string | null
+          contact_available?: boolean
+          decision_reason?: string | null
+          delivery_type?: string | null
+          expired?: boolean
+          id?: string
+          intent_strength?: string | null
+          naics_codes?: string[]
+          notice_id?: string
+          notice_type?: string | null
+          office?: string | null
+          posted_date?: string | null
+          psc_code?: string | null
+          raw?: Json
+          reasons?: string[]
+          relevance?: string
+          response_deadline?: string | null
+          retrieved_at?: string
+          service_match?: string[]
+          set_aside?: string | null
+          source_url?: string | null
+          state?: string | null
+          title?: string | null
+        }
+        Relationships: []
+      }
       funnel_events: {
         Row: {
           campaign: string | null
@@ -1382,6 +1466,9 @@ export type Database = {
         Row: {
           acres: number | null
           address: string | null
+          archive_date: string | null
+          attachments: Json
+          award: Json | null
           campaign_slug: string | null
           city: string | null
           company: string | null
@@ -1399,6 +1486,7 @@ export type Database = {
           dedupe_key: string | null
           detail: string | null
           detected_project_type: string | null
+          eligibility_review: boolean
           email: string | null
           estimated_value: number | null
           existing_client: boolean
@@ -1410,7 +1498,11 @@ export type Database = {
           kind: string
           last_activity_at: string
           lead_id: string | null
+          naics_codes: string[]
           notes: string | null
+          notice_id: string | null
+          notice_type: string | null
+          office: string | null
           organization_type: string | null
           outreach_approved_at: string | null
           outreach_approved_by: string | null
@@ -1440,11 +1532,18 @@ export type Database = {
           promoted_at: string | null
           promoted_lead_id: string | null
           property_name: string | null
+          psc_code: string | null
           recommended_equipment: string | null
           recommended_service: string | null
           recommended_services: string[]
+          relevance: string | null
+          relevance_reasons: string[]
+          response_deadline: string | null
           service_delivery_type: string | null
+          set_aside: string | null
+          set_aside_code: string | null
           signal_count: number
+          solicitation_number: string | null
           source: string | null
           source_agency: string | null
           source_dataset: string | null
@@ -1466,6 +1565,9 @@ export type Database = {
         Insert: {
           acres?: number | null
           address?: string | null
+          archive_date?: string | null
+          attachments?: Json
+          award?: Json | null
           campaign_slug?: string | null
           city?: string | null
           company?: string | null
@@ -1483,6 +1585,7 @@ export type Database = {
           dedupe_key?: string | null
           detail?: string | null
           detected_project_type?: string | null
+          eligibility_review?: boolean
           email?: string | null
           estimated_value?: number | null
           existing_client?: boolean
@@ -1494,7 +1597,11 @@ export type Database = {
           kind?: string
           last_activity_at?: string
           lead_id?: string | null
+          naics_codes?: string[]
           notes?: string | null
+          notice_id?: string | null
+          notice_type?: string | null
+          office?: string | null
           organization_type?: string | null
           outreach_approved_at?: string | null
           outreach_approved_by?: string | null
@@ -1524,11 +1631,18 @@ export type Database = {
           promoted_at?: string | null
           promoted_lead_id?: string | null
           property_name?: string | null
+          psc_code?: string | null
           recommended_equipment?: string | null
           recommended_service?: string | null
           recommended_services?: string[]
+          relevance?: string | null
+          relevance_reasons?: string[]
+          response_deadline?: string | null
           service_delivery_type?: string | null
+          set_aside?: string | null
+          set_aside_code?: string | null
           signal_count?: number
+          solicitation_number?: string | null
           source?: string | null
           source_agency?: string | null
           source_dataset?: string | null
@@ -1550,6 +1664,9 @@ export type Database = {
         Update: {
           acres?: number | null
           address?: string | null
+          archive_date?: string | null
+          attachments?: Json
+          award?: Json | null
           campaign_slug?: string | null
           city?: string | null
           company?: string | null
@@ -1567,6 +1684,7 @@ export type Database = {
           dedupe_key?: string | null
           detail?: string | null
           detected_project_type?: string | null
+          eligibility_review?: boolean
           email?: string | null
           estimated_value?: number | null
           existing_client?: boolean
@@ -1578,7 +1696,11 @@ export type Database = {
           kind?: string
           last_activity_at?: string
           lead_id?: string | null
+          naics_codes?: string[]
           notes?: string | null
+          notice_id?: string | null
+          notice_type?: string | null
+          office?: string | null
           organization_type?: string | null
           outreach_approved_at?: string | null
           outreach_approved_by?: string | null
@@ -1608,11 +1730,18 @@ export type Database = {
           promoted_at?: string | null
           promoted_lead_id?: string | null
           property_name?: string | null
+          psc_code?: string | null
           recommended_equipment?: string | null
           recommended_service?: string | null
           recommended_services?: string[]
+          relevance?: string | null
+          relevance_reasons?: string[]
+          response_deadline?: string | null
           service_delivery_type?: string | null
+          set_aside?: string | null
+          set_aside_code?: string | null
           signal_count?: number
+          solicitation_number?: string | null
           source?: string | null
           source_agency?: string | null
           source_dataset?: string | null
@@ -1735,10 +1864,12 @@ export type Database = {
           intent_strength: string | null
           is_demo: boolean
           metadata: Json
+          notice_type: string | null
           opportunity_id: string
           permit_status: string | null
           permit_valuation: number | null
           relevance: string | null
+          response_deadline: string | null
           retrieved_at: string | null
           signal_date: string | null
           signal_type: string | null
@@ -1759,10 +1890,12 @@ export type Database = {
           intent_strength?: string | null
           is_demo?: boolean
           metadata?: Json
+          notice_type?: string | null
           opportunity_id: string
           permit_status?: string | null
           permit_valuation?: number | null
           relevance?: string | null
+          response_deadline?: string | null
           retrieved_at?: string | null
           signal_date?: string | null
           signal_type?: string | null
@@ -1783,10 +1916,12 @@ export type Database = {
           intent_strength?: string | null
           is_demo?: boolean
           metadata?: Json
+          notice_type?: string | null
           opportunity_id?: string
           permit_status?: string | null
           permit_valuation?: number | null
           relevance?: string | null
+          response_deadline?: string | null
           retrieved_at?: string | null
           signal_date?: string | null
           signal_type?: string | null
