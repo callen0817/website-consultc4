@@ -27,8 +27,10 @@ export function useScheduling(): SchedulingConfig {
 
   useEffect(() => {
     (async () => {
+      // Public configuration only — the internal settings table is not readable
+      // by the public site.
       const { data } = await supabase
-        .from("settings")
+        .from("public_settings")
         .select("key,value")
         .in("key", ["scheduling_provider", "scheduling_url", "scheduling_fallback_email"]);
       const map = Object.fromEntries((data ?? []).map((r) => [r.key, asString(r.value)]));

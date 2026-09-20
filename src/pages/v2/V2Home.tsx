@@ -210,6 +210,7 @@ const V2Home = () => {
           <p>© {new Date().getFullYear()} C4 Consulting</p>
           <div className="flex gap-6">
             <a href="mailto:chris@consultc4.com" className="hover:text-panel-foreground">chris@consultc4.com</a>
+            <Link to="/privacy" className="hover:text-panel-foreground">Privacy</Link>
             <Link to="/" className="hover:text-panel-foreground">Current site</Link>
           </div>
         </div>

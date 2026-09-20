@@ -126,6 +126,7 @@ const CampaignLanding = ({ campaign }: { campaign: Campaign }) => {
           <p>© {new Date().getFullYear()} C4 Consulting</p>
           <div className="flex gap-6">
             <a href="mailto:chris@consultc4.com" className="hover:text-panel-foreground">chris@consultc4.com</a>
+            <Link to="/privacy" className="hover:text-panel-foreground">Privacy</Link>
             <Link to="/v2" className="hover:text-panel-foreground">C4</Link>
           </div>
         </div>

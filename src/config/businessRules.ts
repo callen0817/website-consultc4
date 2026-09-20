@@ -37,14 +37,11 @@ export const PRICING = {
   rangeHigh: 1.2,
 } as const;
 
-/** INTERNAL ONLY — never rendered in any public view. */
-export const INTERNAL = {
-  outsourcedBimHourly: 20,
-  travelEstablishedMarket: 1000,
-  processingHoursPer10kSf: 4,
-  /** Internal production-planning throughput; customer pricing normally follows the per-SF rule. */
-  bimSfPerHour: 500,
-} as const;
+/**
+ * INTERNAL COST / MARGIN CONSTANTS ARE NOT DEFINED IN CLIENT CODE.
+ * They live server-side only, in supabase/functions/_shared/internal-economics.ts,
+ * so they are never compiled into the public browser bundle.
+ */
 
 export const COMMERCIAL = {
   legalCompanyName: "Creative Coordinated Construction Consulting LLC",

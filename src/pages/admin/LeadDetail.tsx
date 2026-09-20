@@ -4,7 +4,7 @@ import AdminShell from "./AdminShell";
 import { PIPELINE } from "./Leads";
 import { supabase } from "@/integrations/supabase/client";
 import { MODE_LABELS, money, type PricingMode } from "@/lib/estimate";
-import { COMMERCIAL, INTERNAL } from "@/config/businessRules";
+import { COMMERCIAL } from "@/config/businessRules";
 import { toast } from "@/hooks/use-toast";
 import type { Tables } from "@/integrations/supabase/types";
 
@@ -67,10 +67,10 @@ const LeadDetail = () => {
   }
 
   const mid = ((Number(lead.estimate_low ?? 0)) + Number(lead.estimate_high ?? 0)) / 2;
+  // Internal cost is derived from the server-calculated figures stored on the
+  // lead; no internal rate constants exist in client code.
   const internalCost =
-    Number(lead.internal_travel_cost ?? 0) +
-    Number(lead.internal_bim_cost ?? 0) +
-    Number(lead.internal_processing_hours ?? 0) * INTERNAL.outsourcedBimHourly;
+    lead.internal_gross_margin == null ? null : mid - Number(lead.internal_gross_margin);
   const breakdown = (lead.estimate_breakdown as unknown as { label: string; basis: string; amount: number }[]) ?? [];
   const callClicked = events.some((e) => e.event === "call_clicked" || e.event === "call_scheduled");
   const abandonedAfterContact =
@@ -230,12 +230,14 @@ const LeadDetail = () => {
             <h2 className="label">Internal only — never shown to clients</h2>
             <dl className="mt-4 border-t border-border">
               <Row label="Travel / contractor cost">{money(lead.internal_travel_cost)}</Row>
-              <Row label="Outsourced BIM cost">{money(lead.internal_bim_cost)} @ ${INTERNAL.outsourcedBimHourly}/hr</Row>
+              <Row label="Outsourced BIM cost">{money(lead.internal_bim_cost)}</Row>
               <Row label="Processing effort">{Number(lead.internal_processing_hours ?? 0).toFixed(1)} hrs</Row>
               <Row label="Total internal cost">{money(internalCost)}</Row>
               <Row label="Estimated gross contribution">
                 {money(lead.internal_gross_margin)}
-                {mid > 0 && <span className="text-muted-foreground"> · {(((mid - internalCost) / mid) * 100).toFixed(0)}%</span>}
+                {mid > 0 && internalCost != null && (
+                  <span className="text-muted-foreground"> · {(((mid - internalCost) / mid) * 100).toFixed(0)}%</span>
+                )}
               </Row>
             </dl>
           </div>
