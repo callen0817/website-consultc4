@@ -198,6 +198,169 @@ export type Database = {
         }
         Relationships: []
       }
+      compound_evidence: {
+        Row: {
+          affected_project_count: number | null
+          affected_property_count: number | null
+          company_id: string | null
+          compound_type: string
+          created_at: string
+          dedupe_key: string
+          elapsed_days: number | null
+          event_count: number | null
+          event_date: string | null
+          event_id: string | null
+          event_signal_id: string | null
+          event_type: string | null
+          id: string
+          intersection_basis: string | null
+          link_method: string
+          permit_date: string | null
+          permit_signal_ids: string[]
+          permit_type: string | null
+          project_id: string | null
+          property_id: string | null
+          reason: string
+          service_relevance_match: string[]
+          supporting_project_ids: string[]
+          supporting_signal_ids: string[]
+          time_window_days: number | null
+          updated_at: string
+        }
+        Insert: {
+          affected_project_count?: number | null
+          affected_property_count?: number | null
+          company_id?: string | null
+          compound_type: string
+          created_at?: string
+          dedupe_key: string
+          elapsed_days?: number | null
+          event_count?: number | null
+          event_date?: string | null
+          event_id?: string | null
+          event_signal_id?: string | null
+          event_type?: string | null
+          id?: string
+          intersection_basis?: string | null
+          link_method?: string
+          permit_date?: string | null
+          permit_signal_ids?: string[]
+          permit_type?: string | null
+          project_id?: string | null
+          property_id?: string | null
+          reason: string
+          service_relevance_match?: string[]
+          supporting_project_ids?: string[]
+          supporting_signal_ids?: string[]
+          time_window_days?: number | null
+          updated_at?: string
+        }
+        Update: {
+          affected_project_count?: number | null
+          affected_property_count?: number | null
+          company_id?: string | null
+          compound_type?: string
+          created_at?: string
+          dedupe_key?: string
+          elapsed_days?: number | null
+          event_count?: number | null
+          event_date?: string | null
+          event_id?: string | null
+          event_signal_id?: string | null
+          event_type?: string | null
+          id?: string
+          intersection_basis?: string | null
+          link_method?: string
+          permit_date?: string | null
+          permit_signal_ids?: string[]
+          permit_type?: string | null
+          project_id?: string | null
+          property_id?: string | null
+          reason?: string
+          service_relevance_match?: string[]
+          supporting_project_ids?: string[]
+          supporting_signal_ids?: string[]
+          time_window_days?: number | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "compound_evidence_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "intel_companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "compound_evidence_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "intel_company_metrics"
+            referencedColumns: ["company_id"]
+          },
+          {
+            foreignKeyName: "compound_evidence_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "intel_events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "compound_evidence_event_signal_id_fkey"
+            columns: ["event_signal_id"]
+            isOneToOne: false
+            referencedRelation: "event_signals"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "compound_evidence_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "intel_projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "compound_evidence_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "intel_properties"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      compounding_runs: {
+        Row: {
+          completed_at: string | null
+          created_at: string
+          dry_run: boolean
+          error: string | null
+          id: string
+          started_at: string
+          stats: Json
+          status: string
+        }
+        Insert: {
+          completed_at?: string | null
+          created_at?: string
+          dry_run?: boolean
+          error?: string | null
+          id?: string
+          started_at?: string
+          stats?: Json
+          status?: string
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string
+          dry_run?: boolean
+          error?: string | null
+          id?: string
+          started_at?: string
+          stats?: Json
+          status?: string
+        }
+        Relationships: []
+      }
       contractor_capabilities: {
         Row: {
           contractor_id: string | null
@@ -1157,6 +1320,8 @@ export type Database = {
       }
       intel_properties: {
         Row: {
+          bin: string | null
+          block: string | null
           building_sf: number | null
           city: string | null
           country: string | null
@@ -1164,6 +1329,7 @@ export type Database = {
           id: string
           latitude: number | null
           longitude: number | null
+          lot: string | null
           lot_acres: number | null
           normalized_address: string
           parcel_apn: string | null
@@ -1171,12 +1337,15 @@ export type Database = {
           property_type: string | null
           source_address: string | null
           source_confidence: string
+          spatial_eligibility: string
           state: string | null
           street: string | null
           updated_at: string
           year_built: number | null
         }
         Insert: {
+          bin?: string | null
+          block?: string | null
           building_sf?: number | null
           city?: string | null
           country?: string | null
@@ -1184,6 +1353,7 @@ export type Database = {
           id?: string
           latitude?: number | null
           longitude?: number | null
+          lot?: string | null
           lot_acres?: number | null
           normalized_address: string
           parcel_apn?: string | null
@@ -1191,12 +1361,15 @@ export type Database = {
           property_type?: string | null
           source_address?: string | null
           source_confidence?: string
+          spatial_eligibility?: string
           state?: string | null
           street?: string | null
           updated_at?: string
           year_built?: number | null
         }
         Update: {
+          bin?: string | null
+          block?: string | null
           building_sf?: number | null
           city?: string | null
           country?: string | null
@@ -1204,6 +1377,7 @@ export type Database = {
           id?: string
           latitude?: number | null
           longitude?: number | null
+          lot?: string | null
           lot_acres?: number | null
           normalized_address?: string
           parcel_apn?: string | null
@@ -1211,6 +1385,7 @@ export type Database = {
           property_type?: string | null
           source_address?: string | null
           source_confidence?: string
+          spatial_eligibility?: string
           state?: string | null
           street?: string | null
           updated_at?: string
