@@ -6,6 +6,7 @@ import { money } from "@/lib/estimate";
 import { OUTREACH_STATUSES } from "@/config/opportunityRules";
 import { NOT_ENOUGH_INFORMATION } from "@/lib/opportunity";
 import { promoteToLead } from "@/lib/opportunityStore";
+import ActionPackagePanel from "@/components/admin/ActionPackagePanel";
 import { toast } from "sonner";
 
 interface Participant {
