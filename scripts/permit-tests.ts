@@ -27,23 +27,23 @@ const SOURCES: SourceConfig[] = [
   {
     slug: "nyc-dob-job-filings", market: "New York", city: "New York", state: "NY",
     agency: "NYC Department of Buildings", dataset: "DOB Job Application Filings (w9ak-ipjd)",
-    adapter: "socrata", cursorField: "pre__filing_date",
+    adapter: "socrata", cursorField: "filing_date",
     endpoint: "https://data.cityofnewyork.us/resource/w9ak-ipjd.json",
     recordUrlTemplate: "https://data.cityofnewyork.us/d/w9ak-ipjd",
   },
   {
-    slug: "nyc-dob-permit-issuance", market: "New York", city: "New York", state: "NY",
-    agency: "NYC Department of Buildings", dataset: "DOB Permit Issuance (ipu4-2q9a)",
-    adapter: "socrata", cursorField: "issuance_date",
-    endpoint: "https://data.cityofnewyork.us/resource/ipu4-2q9a.json",
-    recordUrlTemplate: "https://data.cityofnewyork.us/d/ipu4-2q9a",
+    slug: "nyc-dob-legacy-filings", market: "New York", city: "New York", state: "NY",
+    agency: "NYC Department of Buildings", dataset: "DOB Job Application Filings — legacy (ic3t-wcy2)",
+    adapter: "socrata", cursorField: "dobrundate",
+    endpoint: "https://data.cityofnewyork.us/resource/ic3t-wcy2.json",
+    recordUrlTemplate: "https://data.cityofnewyork.us/d/ic3t-wcy2",
   },
   {
     slug: "la-city-building-permits", market: "Los Angeles", city: "Los Angeles", state: "CA",
     agency: "LA Department of Building and Safety", dataset: "Building and Safety Permit Information",
     adapter: "socrata", cursorField: "issue_date",
-    endpoint: "https://data.lacity.org/resource/yv23-pmwf.json",
-    recordUrlTemplate: "https://data.lacity.org/d/yv23-pmwf",
+    endpoint: "https://data.lacity.org/resource/pi9x-tg5x.json",
+    recordUrlTemplate: "https://data.lacity.org/d/pi9x-tg5x",
   },
 ];
 

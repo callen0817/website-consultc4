@@ -7,6 +7,7 @@ import { MODE_LABELS, money, type PricingMode } from "@/lib/estimate";
 import { COMMERCIAL } from "@/config/businessRules";
 import { toast } from "@/hooks/use-toast";
 import type { Tables } from "@/integrations/supabase/types";
+import ActionPackagePanel from "@/components/admin/ActionPackagePanel";
 
 type Lead = Tables<"leads">;
 
@@ -272,6 +273,8 @@ const LeadDetail = () => {
             <Link to="/admin/proposal" className="btn-outline">Proposal preview</Link>
             <Link to="/admin/invoice" className="btn-outline">Invoice preview</Link>
           </div>
+
+          <ActionPackagePanel subjectType="LEAD" subjectId={lead.id} />
         </section>
       </div>
     </AdminShell>
