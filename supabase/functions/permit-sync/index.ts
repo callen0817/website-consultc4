@@ -340,7 +340,7 @@ Deno.serve(async (req) => {
       records_examined: counts.examined, relevant: counts.relevant,
       high: counts.high, medium: counts.medium, low: counts.low, not_relevant: counts.notRelevant,
       created: counts.created, enriched: counts.enriched,
-      quality: qualityPct, dry_run: dryRun,
+      quality: { ...qualityPct, entities }, dry_run: dryRun,
     });
 
     if (!dryRun) {
@@ -352,7 +352,7 @@ Deno.serve(async (req) => {
       }).eq("slug", s.slug);
     }
 
-    results.push({ source: s.slug, market: s.market, status: "ok", dryRun, ...counts, quality: qualityPct });
+    results.push({ source: s.slug, market: s.market, status: "ok", dryRun, ...counts, entities, quality: qualityPct });
   }
 
   return json({ windowDays, dryRun, sources: results });
