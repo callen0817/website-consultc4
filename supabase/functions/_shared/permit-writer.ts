@@ -246,10 +246,15 @@ export async function writePermitChunk(
   }
 
   for (const { record: r } of items) {
-    const e = spatialEligibility(r);
+    const sp = sourcePoint(r);
+    const e = spatialEligibility({ ...r, latitude: sp.latitude, longitude: sp.longitude });
     if (e === "SPATIAL_MATCH_READY") stats.spatialReady++;
     else if (e === "SPATIAL_MATCH_PENDING") stats.spatialPending++;
     else stats.spatialUnavailable++;
+    const terr = evaluateTerritory(sp.latitude, sp.longitude, territories);
+    if (terr.territory_rule_result === "TERRITORY_RULE_MATCH") stats.territoryRuleMatch++;
+    else if (terr.territory_rule_result === "OUTSIDE_TERRITORY_RULES") stats.territoryOutside++;
+    else stats.territoryUndetermined++;
   }
 
   /* -------------------------------------------------------------- projects */
