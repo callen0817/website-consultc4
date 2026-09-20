@@ -142,7 +142,29 @@ Deno.serve(async (req) => {
 
   const seen = new Map<string, SamNotice>();
 
-  for (const q of queries) {
+  // "reclassify" replays notices already retained in federal_notice_candidates.
+  // It spends ZERO API requests, so classification rules can be tuned and
+  // re-measured against the same real sample without touching the daily quota.
+  const mode = body.mode === "reclassify" ? "reclassify" : "fetch";
+
+  if (mode === "reclassify") {
+    let offset = 0;
+    for (;;) {
+      const { data, error } = await admin.from("federal_notice_candidates")
+        .select("notice_id,raw").order("posted_date", { ascending: false, nullsFirst: false })
+        .range(offset, offset + 499);
+      if (error) { errors.push(`reclassify read: ${error.message}`); break; }
+      for (const row of data ?? []) {
+        const raw = row.raw as SamNotice | null;
+        if (raw?.noticeId) seen.set(raw.noticeId, raw);
+      }
+      if (!data || data.length < 500) break;
+      offset += 500;
+    }
+    counts.retrieved = seen.size;
+  }
+
+  for (const q of mode === "reclassify" ? [] : queries) {
     if (counts.apiRequests >= requestBudget) break;
     const params = new URLSearchParams({
       api_key: apiKey,
@@ -172,6 +194,25 @@ Deno.serve(async (req) => {
 
   counts.unique = seen.size;
 
+  // Resumable processing: a run is bounded so it always finishes inside the
+  // function's time budget. `remaining` tells the caller to run it again.
+  const maxRecords = Math.min(Number(body.maxRecords ?? 250), 1000);
+  if (body.skipExisting === true && mode === "fetch") {
+    const ids = [...seen.keys()];
+    for (let i = 0; i < ids.length; i += 200) {
+      const { data } = await admin.from("federal_notice_candidates")
+        .select("notice_id").in("notice_id", ids.slice(i, i + 200));
+      for (const row of data ?? []) seen.delete(row.notice_id);
+    }
+  }
+  let notices = [...seen.values()];
+  const remaining = Math.max(0, notices.length - maxRecords);
+  notices = notices.slice(0, maxRecords);
+
+  /** Candidate rows are written in chunks — one round trip per 50 notices. */
+  const candidateRows: Record<string, unknown>[] = [];
+
+
   /* ------------------------------------------------------------- entity helpers */
 
   const companyCache = new Map<string, string>();
@@ -197,7 +238,7 @@ Deno.serve(async (req) => {
 
   /* --------------------------------------------------------- classify + persist */
 
-  for (const n of seen.values()) {
+  for (const n of notices) {
     const naics = [n.naicsCode, ...(n.naicsCodes ?? [])].filter(Boolean).map(String);
     const kind = classifyNoticeType(n.type ?? n.baseType);
     const c = classifyNotice({
@@ -272,10 +313,7 @@ Deno.serve(async (req) => {
       retrieved_at: new Date().toISOString(),
       raw: n as unknown as Record<string, unknown>,
     };
-    const { error: candErr } = await admin.from("federal_notice_candidates")
-      .upsert(candidate, { onConflict: "notice_id" });
-    if (candErr) errors.push(`candidate ${n.noticeId}: ${candErr.message}`);
-    else counts.candidatesRetained++;
+    candidateRows.push(candidate);
 
     // Agency organization and published buyer contacts are recorded even when the
     // notice itself is historical — that is the account intelligence value.
@@ -454,8 +492,19 @@ Deno.serve(async (req) => {
     }
   }
 
+  for (let i = 0; i < candidateRows.length; i += 50) {
+    const chunk = candidateRows.slice(i, i + 50);
+    const { error } = await admin.from("federal_notice_candidates")
+      .upsert(chunk, { onConflict: "notice_id" });
+    if (error) errors.push(`candidates ${i}-${i + chunk.length}: ${error.message}`);
+    else counts.candidatesRetained += chunk.length;
+  }
+
   const summary = {
     ...counts,
+    mode,
+    processed: notices.length,
+    remaining,
     windowDays,
     window: { from: mmddyyyy(from), to: mmddyyyy(to) },
     noticeTypes: noticeTypeDistribution,
@@ -484,5 +533,5 @@ Deno.serve(async (req) => {
     }).eq("slug", SOURCE_SLUG);
   }
 
-  return json({ dryRun, summary, preview });
+  return json({ dryRun, mode, remaining, summary, preview });
 });
