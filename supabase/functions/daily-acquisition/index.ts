@@ -37,29 +37,47 @@ const PERMIT_STATUSES = ["CONNECTED", "AVAILABLE"];
 const PERMIT_LIMIT = 200;
 const RECOVERY_LIMIT = 100;
 
-type StepRow = {
-  id: string;
-  created: number;
-  updated: number;
-  examined: number;
-  skipped: number;
-};
-
 const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : 0);
 
-/** Pull the standard counters out of whatever shape the child function returned. */
-const counters = (payload: Record<string, unknown>) => {
-  const t = (payload.totals ?? payload.stats ?? payload) as Record<string, unknown>;
+type Counts = { examined: number; created: number; updated: number; skipped: number };
+
+const pickFrom = (t: Record<string, unknown>): Counts => {
   const pick = (...keys: string[]) => {
     for (const k of keys) if (t[k] != null) return num(t[k]);
     return 0;
   };
   return {
-    examined: pick("examined", "records_examined", "fetched", "records", "pairs"),
-    created: pick("created", "inserted", "opportunities_created", "events_created", "compound_created"),
-    updated: pick("updated", "opportunities_updated", "events_updated"),
+    examined: pick("examined", "fetched", "pairsExamined", "records_examined"),
+    created: pick("created", "written", "intersections", "inserted"),
+    updated: pick("updated", "enriched"),
     skipped: pick("skipped", "irrelevant", "duplicates"),
   };
+};
+
+/**
+ * Normalize counters across the child functions: permit-sync reports per-source
+ * rows under `sources`, recovery-sync under `adapters`, compound-sync under
+ * `stats`. Everything is summed so admin shows one honest set of numbers.
+ */
+const counters = (payload: Record<string, unknown>): Counts => {
+  const rows = (Array.isArray(payload.sources) ? payload.sources : Array.isArray(payload.adapters) ? payload.adapters : null) as
+    | Record<string, unknown>[]
+    | null;
+  if (rows) {
+    return rows.reduce<Counts>(
+      (acc, row) => {
+        const c = pickFrom(row);
+        return {
+          examined: acc.examined + c.examined,
+          created: acc.created + c.created,
+          updated: acc.updated + c.updated,
+          skipped: acc.skipped + c.skipped,
+        };
+      },
+      { examined: 0, created: 0, updated: 0, skipped: 0 },
+    );
+  }
+  return pickFrom((payload.stats ?? payload.totals ?? payload) as Record<string, unknown>);
 };
 
 Deno.serve(async (req) => {
