@@ -65,18 +65,26 @@ const COMPOUND = {
 
 type Ring = [number, number][];
 
-/** GeoJSON polygon coordinates -> rings (outer ring only for intersection). */
+const isCoord = (v: unknown): v is [number, number] =>
+  Array.isArray(v) && typeof v[0] === "number" && typeof v[1] === "number";
+
+const isRing = (v: unknown): v is Ring =>
+  Array.isArray(v) && v.length > 2 && v.every(isCoord);
+
+/**
+ * GeoJSON polygon coordinates -> rings. Official sources nest differently
+ * (Polygon, MultiPolygon, and ArcGIS-derived variants), so rings are collected by
+ * shape rather than by assumed depth. Malformed nesting is skipped, never guessed.
+ */
 function polygonRings(geometry: Record<string, unknown>): Ring[] {
-  const t = geometry.type;
-  const c = geometry.coordinates as unknown;
   const rings: Ring[] = [];
-  if (t === "Polygon" && Array.isArray(c)) {
-    for (const ring of c as number[][][]) if (Array.isArray(ring)) rings.push(ring as Ring);
-  } else if (t === "MultiPolygon" && Array.isArray(c)) {
-    for (const poly of c as number[][][][]) {
-      if (Array.isArray(poly) && Array.isArray(poly[0])) rings.push(poly[0] as Ring);
-    }
-  }
+  const walk = (node: unknown, depth: number) => {
+    if (depth > 6 || !Array.isArray(node)) return;
+    if (isRing(node)) { rings.push(node); return; }
+    for (const child of node) walk(child, depth + 1);
+  };
+  const t = String(geometry.type ?? "");
+  if (t === "Polygon" || t === "MultiPolygon") walk(geometry.coordinates, 0);
   return rings;
 }
 
@@ -226,16 +234,24 @@ Deno.serve(async (req) => {
     }
 
     /* ----------------- match intersections against permit signals + projects */
-    const { data: permits } = await supabase.from("opportunity_signals")
+    const { data: permits, error: permitErr } = await supabase.from("opportunity_signals")
       .select("id,opportunity_id,signal_date,permit_status,trigger,metadata,relevance")
       .eq("signal_type", "PERMIT").eq("is_demo", false).limit(20000);
+    if (permitErr) throw new Error(`permit signal load failed: ${permitErr.message}`);
+    stats.permitSignalsLoaded = (permits ?? []).length;
     const oppIds = [...new Set((permits ?? []).map((s) => s.opportunity_id))];
-    const { data: opps } = oppIds.length
-      ? await supabase.from("opportunities")
+    // Bounded `in` chunks: a single filter with hundreds of ids overruns the
+    // request line and silently returns nothing.
+    const opps: Record<string, unknown>[] = [];
+    for (let i = 0; i < oppIds.length; i += 100) {
+      const { data, error } = await supabase.from("opportunities")
         .select("id,intel_property_id,intel_project_id,intel_company_id,permit_type,priority,priority_reasons")
-        .in("id", oppIds).limit(20000)
-      : { data: [] };
-    const oppById = new Map((opps ?? []).map((o) => [o.id, o]));
+        .in("id", oppIds.slice(i, i + 100)).limit(1000);
+      if (error) throw new Error(`opportunity load failed: ${error.message}`);
+      opps.push(...(data ?? []));
+    }
+    stats.opportunitiesLoaded = opps.length;
+    const oppById = new Map(opps.map((o) => [o.id as string, o]));
 
     interface Triple { hit: Hit; signalId: string; projectId: string | null; companyId: string | null; permitDate: string | null; permitType: string | null; oppId: string }
     const triples: Triple[] = [];
@@ -246,7 +262,9 @@ Deno.serve(async (req) => {
       const keywords = SCOPE_KEYWORDS[h.eventType] ?? [];
       for (const s of permits ?? []) {
         const opp = oppById.get(s.opportunity_id);
-        if (!opp || opp.intel_property_id !== h.propertyId) continue;
+        if (!opp) continue;
+        if (opp.intel_property_id !== h.propertyId) continue;
+        stats.permitsAtIntersectedProperty = (Number(stats.permitsAtIntersectedProperty) || 0) + 1;
         const text = `${s.trigger ?? ""} ${(s.metadata as Record<string, unknown>)?.permit_type ?? ""}`.toLowerCase();
         if (!keywords.some((k) => text.includes(k))) continue;
 
