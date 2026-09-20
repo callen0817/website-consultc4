@@ -99,7 +99,7 @@ export async function opportunityContext(o: Row): Promise<PackageContext> {
     o.intel_property_id
       ? supabase
           .from("intel_properties")
-          .select("territory_rule_result,territory_capture_tier,territory_distance_miles,square_feet")
+          .select("territory_rule_result,territory_capture_tier,territory_distance_miles,building_sf,lot_acres")
           .eq("id", o.intel_property_id)
           .maybeSingle()
       : Promise.resolve({ data: null }),
@@ -132,8 +132,25 @@ export async function opportunityContext(o: Row): Promise<PackageContext> {
       confidence: c.confidence ?? null,
     }));
 
+  // A contact retained on the opportunity record itself is evidence too.
+  if (o.contact_name || o.email || o.phone) {
+    packageContacts.unshift({
+      id: null,
+      name: o.contact_name ?? null,
+      title: o.contact_title ?? null,
+      email: o.email ?? null,
+      phone: o.phone ?? null,
+      company: o.company ?? null,
+      source: o.contact_source ?? o.source ?? null,
+      sourceUrl: o.source_url ?? null,
+      confidence: o.confidence ?? null,
+    });
+  }
+
   const input = opportunityInput(o);
-  if (input.squareFeet == null && prop?.square_feet != null) input.squareFeet = Number(prop.square_feet);
+  // Only source-published building size is used; nothing is estimated.
+  if (input.squareFeet == null && prop?.building_sf != null) input.squareFeet = Number(prop.building_sf);
+  if (input.squareFeet == null && input.acres == null && prop?.lot_acres != null) input.acres = Number(prop.lot_acres);
 
   return {
     subjectType: "OPPORTUNITY",
@@ -257,7 +274,7 @@ export async function savePackage(
   };
 
   if (cur && unchanged) {
-    await supabase.from("action_packages").update(payload).eq("id", cur.id);
+    await supabase.from("action_packages").update(payload as never).eq("id", cur.id);
   } else {
     if (cur) await supabase.from("action_packages").update({ is_current: false }).eq("id", cur.id);
     const { data, error } = await supabase
@@ -444,11 +461,17 @@ export async function detectOutdated(limit = 200): Promise<{ checked: number; ou
 
   let outdated = 0;
   let checked = 0;
-  for (const row of ((data ?? []) as Row[]).filter((r) => r.opportunity_id)) {
+  for (const row of (data ?? []) as Row[]) {
+    const isOpportunity = Boolean(row.opportunity_id);
+    const table = isOpportunity ? "opportunities" : "leads";
+    const subjectId = row.opportunity_id ?? row.lead_id;
+    if (!subjectId) continue;
     checked++;
-    const { data: o } = await supabase.from("opportunities").select("*").eq("id", row.opportunity_id).single();
-    if (!o) continue;
-    const ctx = await opportunityContext(o as Row);
+    const { data: subject } = await supabase.from(table).select("*").eq("id", subjectId).maybeSingle();
+    if (!subject) continue;
+    const ctx = isOpportunity
+      ? await opportunityContext(subject as Row)
+      : await leadContext(subject as Row);
     const pkg = buildActionPackage(ctx, { generateDraft: false });
     if (pkg.fingerprint !== row.evidence_fingerprint) {
       outdated++;
@@ -459,7 +482,8 @@ export async function detectOutdated(limit = 200): Promise<{ checked: number; ou
           outdated_reasons: ["Material evidence changed since this package was generated — review changes before regenerating."],
         })
         .eq("id", row.id);
-      await supabase.from("opportunities").update({ action_package_outdated: true }).eq("id", row.opportunity_id);
+      // The stored draft is deliberately left untouched — C4 review is never overwritten.
+      await supabase.from(table).update({ action_package_outdated: true } as never).eq("id", subjectId);
     }
   }
   return { checked, outdated };

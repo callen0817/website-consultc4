@@ -377,6 +377,8 @@ const OpportunityDetail = () => {
           </p>
         </div>
       </Section>
+
+      <ActionPackagePanel subjectType="OPPORTUNITY" subjectId={o.id} />
     </AdminShell>
   );
 };

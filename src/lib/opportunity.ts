@@ -390,7 +390,13 @@ export function outreachLink(landing: LandingSlug, campaign: string, identifier:
   };
   const qs = new URLSearchParams(utm).toString();
   const path = `/${landing}?${qs}`;
-  const origin = typeof window !== "undefined" ? window.location.origin : "https://consultc4.com";
+  // Links that go to a person must always point at the public production site,
+  // never at a preview or local origin.
+  const PUBLIC_SITE = "https://consultc4.com";
+  const origin =
+    typeof window !== "undefined" && /(^|\.)consultc4\.com$/.test(window.location.hostname)
+      ? window.location.origin
+      : PUBLIC_SITE;
   return { landing, path, url: `${origin}${path}`, utm };
 }
 
