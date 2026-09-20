@@ -124,6 +124,8 @@ const FederalProcurement = () => {
     return { high: by("HIGH"), medium: by("MEDIUM"), low: by("LOW"), irrelevant: by("IRRELEVANT") };
   }, [candidates]);
 
+  const isWaiting = source?.status === "WAITING_FOR_REGISTRATION";
+
   return (
     <AdminShell>
       <div className="flex flex-wrap items-end justify-between gap-4">
@@ -135,24 +137,50 @@ const FederalProcurement = () => {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <label className="flex items-center gap-2">
+          <label className={`flex items-center gap-2 ${isWaiting ? "opacity-50" : ""}`}>
             <span className="mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">Window</span>
             <select
               value={windowDays}
               onChange={(e) => setWindowDays(Number(e.target.value))}
+              disabled={isWaiting}
               className="border border-border bg-background px-2 py-1.5 text-xs"
             >
               {[7, 30, 90, 180, 365].map((d) => <option key={d} value={d}>{d} days</option>)}
             </select>
           </label>
-          <button onClick={() => run(true)} disabled={busy !== null} className="btn-outline">
+          <button
+            onClick={() => run(true)}
+            disabled={busy !== null || isWaiting}
+            className="btn-outline disabled:opacity-50"
+            title={isWaiting ? "Waiting for SAM.gov entity registration" : undefined}
+          >
             {busy === "preview" ? "Previewing…" : "Preview"}
           </button>
-          <button onClick={() => run(false)} disabled={busy !== null} className="btn-solid">
+          <button
+            onClick={() => run(false)}
+            disabled={busy !== null || isWaiting}
+            className="btn-solid disabled:opacity-50"
+            title={isWaiting ? "Waiting for SAM.gov entity registration" : undefined}
+          >
             {busy === "sync" ? "Syncing…" : "Sync"}
           </button>
         </div>
       </div>
+
+      {isWaiting && (
+        <div className="mt-6 border border-border bg-muted/30 p-5 text-sm">
+          <p className="font-medium">Phase 5B on hold: WAITING FOR SAM REGISTRATION</p>
+          <p className="mt-2 text-muted-foreground">
+            The SAM.gov entity registration has been submitted and is pending approval. The current basic API key
+            allows only ~10 requests per day — not enough to hydrate the 193 open candidate descriptions. Preview and
+            Sync are disabled so the basic allowance is not consumed. All 373 retrieved notices, classification results,
+            signals, entities, contacts, and audit history are preserved. When registration activates the higher daily
+            allowance (~1,000 requests), Phase 5B will resume: hydrate descriptions, re-score, and decide whether SAM.gov
+            warrants recurring monitoring.
+          </p>
+        </div>
+      )}
+
 
       {source && (
         <div className="mt-8 border border-border p-5 text-sm">
