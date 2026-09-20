@@ -186,15 +186,22 @@ export async function writePermitChunk(
     (i) => propertyKey(i.record),
   );
   if (newProps.length) {
-    const payload = newProps.map(({ record: r }) => ({
-      normalized_address: propertyKey(r),
-      source_address: r.address, street: r.address,
-      city: r.city, state: r.state, country: "USA",
-      latitude: r.latitude, longitude: r.longitude,
-      bin: r.bin, block: r.block, lot: r.lot, parcel_apn: r.apn,
-      spatial_eligibility: spatialEligibility(r),
-      source_confidence: "HIGH",
-    }));
+    const payload = newProps.map(({ record: r }) => {
+      const sp = sourcePoint(r);
+      const terr = evaluateTerritory(sp.latitude, sp.longitude, territories);
+      return {
+        normalized_address: propertyKey(r),
+        source_address: r.address, street: r.address,
+        city: r.city, state: r.state, country: "USA",
+        latitude: sp.latitude, longitude: sp.longitude,
+        bin: r.bin, block: r.block, lot: r.lot, parcel_apn: r.apn,
+        geometry: r.geometry ?? null, geometry_type: r.geometryType, geometry_source: sp.geometrySource,
+        spatial_eligibility: spatialEligibility({ ...r, latitude: sp.latitude, longitude: sp.longitude }),
+        source_confidence: "HIGH",
+        ...terr,
+        territory_evaluated_at: now,
+      };
+    });
     const { data, error } = await supabase.from("intel_properties").insert(payload)
       .select("id,normalized_address,bin");
     if (error) throw new Error(`intel_properties insert failed: ${error.message}`);
