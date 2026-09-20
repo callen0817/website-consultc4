@@ -275,7 +275,7 @@ Deno.serve(async (req) => {
         counts.created++;
       }
 
-      await supabase.from("opportunity_signals").insert({
+      const { data: signalRow } = await supabase.from("opportunity_signals").insert({
         opportunity_id: id,
         source: `${r.agency} — ${r.dataset}`,
         source_url: r.recordUrl,
@@ -287,14 +287,35 @@ Deno.serve(async (req) => {
         permit_status: r.permitStatus,
         permit_valuation: r.valuation,
         relevance: c.relevance,
+        intent_strength: c.relevance === "LOW" ? "PROSPECTING" : "STRONG SIGNAL",
+        signal_type: "PERMIT",
+        signal_date: r.issuedDate ?? r.filedDate ?? r.appliedDate ?? r.lastUpdate,
         retrieved_at: new Date().toISOString(),
         summary: c.reasons.join(" "),
         metadata: {
           permit_number: r.permitNumber, permit_type: r.permitType,
           square_feet: r.squareFeet, valuation: r.valuation, market: r.market,
+          bin: r.bin, block: r.block, lot: r.lot, apn: r.apn, filing_number: r.filingNumber,
         },
         is_demo: false,
-      });
+      }).select("id").single();
+
+      // Phase 5D: flow the same permit facts into the Property/Project/Company
+      // entity layer. Only source-published facts are used; never geocoded.
+      const ent = await upsertPermitEntities(supabase, r, signalRow?.id ?? null, `${r.agency} — ${r.dataset}`);
+      entities.propertiesCreated += ent.propertyCreated ? 1 : 0;
+      entities.projectsCreated += ent.projectCreated ? 1 : 0;
+      entities.companiesCreated += ent.companiesCreated;
+      if (r.latitude != null && r.longitude != null) entities.withCoordinates++;
+      else if (r.bin || r.apn || (r.block && r.lot)) entities.spatialPending++;
+      else entities.spatialUnavailable++;
+      if (ent.propertyId || ent.projectId || ent.companyIds.length) {
+        await supabase.from("opportunities").update({
+          intel_property_id: ent.propertyId,
+          intel_project_id: ent.projectId,
+          intel_company_id: ent.companyIds[0] ?? null,
+        }).eq("id", id);
+      }
 
       for (const p of r.participants) {
         await supabase.from("opportunity_participants").upsert({
