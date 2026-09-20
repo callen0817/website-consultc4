@@ -65,18 +65,26 @@ const COMPOUND = {
 
 type Ring = [number, number][];
 
-/** GeoJSON polygon coordinates -> rings (outer ring only for intersection). */
+const isCoord = (v: unknown): v is [number, number] =>
+  Array.isArray(v) && typeof v[0] === "number" && typeof v[1] === "number";
+
+const isRing = (v: unknown): v is Ring =>
+  Array.isArray(v) && v.length > 2 && v.every(isCoord);
+
+/**
+ * GeoJSON polygon coordinates -> rings. Official sources nest differently
+ * (Polygon, MultiPolygon, and ArcGIS-derived variants), so rings are collected by
+ * shape rather than by assumed depth. Malformed nesting is skipped, never guessed.
+ */
 function polygonRings(geometry: Record<string, unknown>): Ring[] {
-  const t = geometry.type;
-  const c = geometry.coordinates as unknown;
   const rings: Ring[] = [];
-  if (t === "Polygon" && Array.isArray(c)) {
-    for (const ring of c as number[][][]) if (Array.isArray(ring)) rings.push(ring as Ring);
-  } else if (t === "MultiPolygon" && Array.isArray(c)) {
-    for (const poly of c as number[][][][]) {
-      if (Array.isArray(poly) && Array.isArray(poly[0])) rings.push(poly[0] as Ring);
-    }
-  }
+  const walk = (node: unknown, depth: number) => {
+    if (depth > 6 || !Array.isArray(node)) return;
+    if (isRing(node)) { rings.push(node); return; }
+    for (const child of node) walk(child, depth + 1);
+  };
+  const t = String(geometry.type ?? "");
+  if (t === "Polygon" || t === "MultiPolygon") walk(geometry.coordinates, 0);
   return rings;
 }
 
