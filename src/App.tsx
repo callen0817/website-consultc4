@@ -28,6 +28,7 @@ import OpportunityDetail from "./pages/admin/OpportunityDetail";
 import OpportunityImport from "./pages/admin/OpportunityImport";
 import OpportunityOutreach from "./pages/admin/OpportunityOutreach";
 import PermitIntelligence from "./pages/admin/PermitIntelligence";
+import FederalProcurement from "./pages/admin/FederalProcurement";
 import EntityBrowser, { PropertyDetail, ProjectEntityDetail, CompanyEntityDetail, EventEntityDetail } from "./pages/admin/Entities";
 
 const queryClient = new QueryClient();
@@ -71,6 +72,7 @@ const App = () => (
         <Route path="/admin/opportunities/:id" element={<OpportunityDetail />} />
         <Route path="/admin/outreach" element={<OpportunityOutreach />} />
         <Route path="/admin/permits" element={<PermitIntelligence />} />
+        <Route path="/admin/federal" element={<FederalProcurement />} />
         <Route path="/admin/entities" element={<EntityBrowser />} />
         <Route path="/admin/entities/property/:id" element={<PropertyDetail />} />
         <Route path="/admin/entities/project/:id" element={<ProjectEntityDetail />} />
