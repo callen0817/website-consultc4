@@ -152,8 +152,22 @@ const base = (raw: Record<string, unknown>, source: SourceConfig, recordId: stri
   address: null, city: source.city ?? null, state: source.state ?? null,
   appliedDate: null, filedDate: null, issuedDate: null, lastUpdate: null,
   participants: [],
+  latitude: null, longitude: null,
+  bin: null, block: null, lot: null, apn: null,
+  filingNumber: null, filingSystem: null,
   raw,
 });
+
+/** Source-provided coordinates only — this pipeline never geocodes. */
+const latLon = (lat: unknown, lon: unknown): { latitude: number | null; longitude: number | null } => {
+  const la = num(lat); const lo = num(lon);
+  if (la == null || lo == null) return { latitude: null, longitude: null };
+  if (Math.abs(la) > 90 || Math.abs(lo) > 180) return { latitude: null, longitude: null };
+  return { latitude: la, longitude: lo };
+};
+
+/** NYC dates arrive as MM/DD/YYYY text in the legacy datasets; ISO elsewhere. */
+const nycDate = (v: unknown) => isoDate(v);
 
 /** City of Miami — Building Permits Since 2014 (ArcGIS). */
 const miamiCity: Normalizer = (raw, source) => {
