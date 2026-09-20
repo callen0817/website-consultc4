@@ -6,7 +6,7 @@ import logoWhite from "@/assets/logo.png";
 
 const nav = [
   { to: "/capabilities", label: "Capabilities" },
-  { to: "/projects", label: "Deployments" },
+  { to: "/work", label: "Selected Work" },
   { to: "/about", label: "About" },
   { to: "/contact", label: "Contact" },
 ];
@@ -48,10 +48,10 @@ const SiteLayout = ({ children }: { children: React.ReactNode }) => {
               </NavLink>
             ))}
             <Link
-              to="/contact"
+              to="/scan"
               className="mono text-[12px] uppercase tracking-[0.14em] bg-foreground text-primary-foreground px-5 py-2.5 hover:bg-ink-soft transition-colors"
             >
-              Request Deployment
+              Scan My Property
             </Link>
           </nav>
 

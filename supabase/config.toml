@@ -19,3 +19,17 @@ verify_jwt = false
 # submit; validation, honeypot and throttling are enforced inside the function.
 [functions.submit-lead]
 verify_jwt = false
+
+# Daily acquisition sweep: invoked by the scheduled job with the internal cron
+# token, or manually from admin with a staff JWT. Both validated in code; there
+# is no unauthenticated path.
+[functions.daily-acquisition]
+verify_jwt = false
+
+# Recovery + compound syncs are invoked by the orchestrator with the shared
+# ingest token rather than a user JWT.
+[functions.recovery-sync]
+verify_jwt = false
+
+[functions.compound-sync]
+verify_jwt = false

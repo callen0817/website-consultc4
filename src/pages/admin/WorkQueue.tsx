@@ -58,6 +58,39 @@ const WorkQueue = () => {
     load();
   }, [load]);
 
+  /**
+   * Records touched by the scheduled acquisition run are flagged pending. They
+   * qualify themselves here — bounded, deterministic, zero AI cost — so new
+   * actionable work appears without anyone pressing a button. Approved drafts
+   * are never overwritten; the store's versioning rules still apply.
+   */
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const { data } = await supabase
+        .from("opportunities")
+        .select("id")
+        .eq("qualification_pending", true)
+        .eq("is_demo", false)
+        .limit(BATCH_LIMIT);
+      const ids = (data ?? []).map((r: Row) => r.id as string);
+      if (cancelled || ids.length === 0) return;
+      try {
+        const result = await qualifyBatch({ ids, generateDrafts: true, limit: BATCH_LIMIT });
+        await supabase.from("opportunities").update({ qualification_pending: false }).in("id", ids);
+        if (cancelled) return;
+        setStats(result);
+        toast.success(`${result.examined} new or changed opportunities qualified automatically`);
+        load();
+      } catch (err) {
+        if (!cancelled) toast.error(err instanceof Error ? err.message : "Automatic qualification failed");
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [load]);
+
   const counts = useMemo(() => {
     const c = {
       highPriority: 0,

@@ -38,7 +38,7 @@ const CampaignLanding = ({ campaign }: { campaign: Campaign }) => {
 
       <header className="fixed inset-x-0 top-0 z-50 border-b border-panel-border bg-panel/80 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
-          <Link to="/v2" className="flex items-center gap-3">
+          <Link to="/" className="flex items-center gap-3">
             <img src={logoWhite} alt="C4 Consulting" className="h-6 w-auto" />
             <span className="mono text-[11px] uppercase tracking-[0.2em]">C4 Consulting</span>
           </Link>
@@ -127,7 +127,7 @@ const CampaignLanding = ({ campaign }: { campaign: Campaign }) => {
           <div className="flex gap-6">
             <a href="mailto:chris@consultc4.com" className="hover:text-panel-foreground">chris@consultc4.com</a>
             <Link to="/privacy" className="hover:text-panel-foreground">Privacy</Link>
-            <Link to="/v2" className="hover:text-panel-foreground">C4</Link>
+            <Link to="/" className="hover:text-panel-foreground">C4</Link>
           </div>
         </div>
       </footer>

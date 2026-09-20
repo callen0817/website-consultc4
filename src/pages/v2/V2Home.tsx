@@ -2,19 +2,29 @@ import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { ArrowRight } from "lucide-react";
-import logoWhite from "@/assets/logo.png";
 import heroTransition from "@/assets/v2-hero-transition.jpg";
+import captureInterior from "@/assets/capture-interior.jpg";
+import captureBuilding from "@/assets/capture-building.jpg";
+import captureFacade from "@/assets/capture-facade.jpg";
+import captureRoof from "@/assets/capture-roof.jpg";
+import captureSite from "@/assets/capture-site.jpg";
+import captureLandscape from "@/assets/capture-landscape.jpg";
+import captureInfrastructure from "@/assets/capture-infrastructure.jpg";
+import captureIndustrial from "@/assets/capture-industrial.jpg";
 import { captureAttribution, trackEvent } from "@/lib/funnel";
+import { capabilities } from "@/data/capabilities";
+import { deployments } from "@/data/deployments";
+import V2Layout, { V2Cta } from "@/components/v2/V2Layout";
 
 const captureables = [
-  "Interior",
-  "Building",
-  "Facade",
-  "Roof",
-  "Site",
-  "Landscape",
-  "Infrastructure",
-  "Other",
+  { label: "Interior", image: captureInterior, alt: "Building interior being laser scanned" },
+  { label: "Building", image: captureBuilding, alt: "Whole commercial building exterior with measured overlay" },
+  { label: "Facade", image: captureFacade, alt: "Ornate building facade documented flat-on" },
+  { label: "Roof", image: captureRoof, alt: "Aerial view of a commercial roof with mechanical units" },
+  { label: "Site", image: captureSite, alt: "Aerial view of an active construction site" },
+  { label: "Landscape", image: captureLandscape, alt: "Aerial view of estate grounds and landscape" },
+  { label: "Infrastructure", image: captureInfrastructure, alt: "Bridge and highway infrastructure at dusk" },
+  { label: "Other", image: captureIndustrial, alt: "Industrial facility with dense pipe racks" },
 ];
 
 const creatables = [
@@ -36,16 +46,7 @@ const chain = [
   { k: "CAD · BIM · Digital", v: "The deliverable your team actually works in." },
 ];
 
-const Cta = ({ label = "Scan My Property", to = "/v2/scan" }: { label?: string; to?: string }) => (
-  <Link
-    to={to}
-    onClick={() => trackEvent("cta_clicked", { payload: { label } })}
-    className="inline-flex items-center gap-3 rounded-full bg-panel-foreground px-8 py-4 text-panel text-base tracking-tight transition-transform duration-300 hover:scale-[1.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-  >
-    {label}
-    <ArrowRight className="h-4 w-4" />
-  </Link>
-);
+const featured = deployments.filter((d) => d.image).slice(0, 3);
 
 const V2Home = () => {
   useEffect(() => {
@@ -54,7 +55,7 @@ const V2Home = () => {
   }, []);
 
   return (
-    <div className="bg-panel text-panel-foreground">
+    <V2Layout>
       <Helmet>
         <title>C4 Consulting — Capture Reality</title>
         <meta
@@ -62,22 +63,6 @@ const V2Home = () => {
           content="C4 Consulting turns buildings, spaces and sites into accurate digital information. LiDAR scanning, Matterport, drone, photogrammetry, Scan-to-BIM and CAD worldwide."
         />
       </Helmet>
-
-      <header className="fixed inset-x-0 top-0 z-50 border-b border-panel-border bg-panel/80 backdrop-blur-xl">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
-          <Link to="/v2" className="flex items-center gap-3">
-            <img src={logoWhite} alt="C4 Consulting" className="h-6 w-auto" />
-            <span className="mono text-[11px] uppercase tracking-[0.2em]">C4 Consulting</span>
-          </Link>
-          <Link
-            to="/v2/scan"
-            onClick={() => trackEvent("cta_clicked", { payload: { label: "nav" } })}
-            className="rounded-full border border-panel-border px-5 py-2 mono text-[11px] uppercase tracking-[0.16em] transition-colors hover:border-panel-foreground"
-          >
-            Scan My Property
-          </Link>
-        </div>
-      </header>
 
       {/* HERO */}
       <section className="relative flex min-h-[100svh] items-end overflow-hidden">
@@ -98,7 +83,7 @@ const V2Home = () => {
             Turn buildings, spaces and sites into accurate digital information.
           </p>
           <div className="mt-10 flex flex-col items-start gap-5 sm:flex-row sm:items-center">
-            <Cta />
+            <V2Cta />
             <a href="#reality" className="mono text-[11px] uppercase tracking-[0.18em] text-panel-muted hover:text-panel-foreground">
               Explore C4
             </a>
@@ -133,18 +118,30 @@ const V2Home = () => {
       </section>
 
       {/* WHAT CAN C4 CAPTURE */}
-      <section className="border-t border-panel-border bg-panel-elevated">
+      <section id="capture" className="border-t border-panel-border bg-panel-elevated">
         <div className="mx-auto max-w-6xl px-6 py-24 sm:py-32">
           <h2 className="font-display text-3xl tracking-tight sm:text-5xl">What can C4 capture?</h2>
-          <div className="mt-12 grid grid-cols-2 gap-px bg-panel-border sm:grid-cols-4">
+          <div className="mt-12 grid grid-cols-1 gap-px bg-panel-border sm:grid-cols-2 lg:grid-cols-4">
             {captureables.map((c) => (
               <Link
-                key={c}
-                to="/v2/scan"
-                onClick={() => trackEvent("cta_clicked", { payload: { card: c, section: "capture" } })}
-                className="flex aspect-[4/3] items-end bg-panel p-5 text-lg tracking-tight transition-colors duration-300 hover:bg-panel-elevated hover:text-accent"
+                key={c.label}
+                to="/scan"
+                onClick={() => trackEvent("cta_clicked", { payload: { card: c.label, section: "capture" } })}
+                className="group relative block aspect-[4/3] overflow-hidden bg-panel"
               >
-                {c}
+                <img
+                  src={c.image}
+                  alt={c.alt}
+                  width={1024}
+                  height={768}
+                  loading="lazy"
+                  decoding="async"
+                  className="absolute inset-0 h-full w-full object-cover opacity-70 transition-all duration-500 group-hover:scale-[1.04] group-hover:opacity-90"
+                />
+                <span className="absolute inset-0 bg-gradient-to-t from-panel via-panel/30 to-transparent" aria-hidden />
+                <span className="absolute inset-x-0 bottom-0 flex items-end p-5 text-lg tracking-tight transition-colors group-hover:text-accent">
+                  {c.label}
+                </span>
               </Link>
             ))}
           </div>
@@ -154,7 +151,7 @@ const V2Home = () => {
             {creatables.map((c) => (
               <Link
                 key={c}
-                to="/v2/scan"
+                to="/scan"
                 onClick={() => trackEvent("cta_clicked", { payload: { card: c, section: "create" } })}
                 className="rounded-full border border-panel-border px-6 py-3 text-sm tracking-tight transition-colors duration-300 hover:border-accent hover:text-accent"
               >
@@ -162,6 +159,72 @@ const V2Home = () => {
               </Link>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* SELECTED WORK */}
+      <section className="border-t border-panel-border">
+        <div className="mx-auto max-w-6xl px-6 py-24 sm:py-32">
+          <div className="flex flex-wrap items-end justify-between gap-6">
+            <div>
+              <p className="mono text-[11px] uppercase tracking-[0.2em] text-accent">Selected work</p>
+              <h2 className="mt-5 max-w-xl font-display text-3xl leading-tight tracking-tight sm:text-5xl">
+                From reality to deliverable.
+              </h2>
+            </div>
+            <Link to="/work" className="mono text-[11px] uppercase tracking-[0.16em] text-panel-muted hover:text-panel-foreground">
+              All work →
+            </Link>
+          </div>
+
+          <div className="mt-14 grid gap-px bg-panel-border sm:grid-cols-3">
+            {featured.map((d) => (
+              <Link key={d.id} to="/work" className="group block bg-panel p-5">
+                <img
+                  src={d.image}
+                  alt={d.alt ?? `${d.name} documentation`}
+                  width={1200}
+                  height={900}
+                  loading="lazy"
+                  decoding="async"
+                  className="aspect-[4/3] w-full object-cover opacity-80 transition-opacity duration-500 group-hover:opacity-100"
+                />
+                <p className="mt-5 mono text-[11px] uppercase tracking-[0.14em] text-panel-muted">{d.sector}</p>
+                <h3 className="mt-2 font-display text-2xl tracking-tight">{d.name}</h3>
+                <p className="mt-3 text-sm leading-relaxed text-panel-muted">{d.subtitle}</p>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* CAPABILITIES */}
+      <section className="border-t border-panel-border bg-panel-elevated">
+        <div className="mx-auto max-w-6xl px-6 py-24 sm:py-32">
+          <p className="mono text-[11px] uppercase tracking-[0.2em] text-accent">Capabilities</p>
+          <h2 className="mt-5 max-w-xl font-display text-3xl leading-tight tracking-tight sm:text-5xl">
+            What C4 does beyond the scan.
+          </h2>
+          <ul className="mt-14 space-y-px">
+            {capabilities.map((c) => (
+              <li key={c.slug}>
+                <Link
+                  to={`/capabilities/${c.slug}`}
+                  className="grid gap-2 border-t border-panel-border py-7 transition-colors hover:bg-panel sm:grid-cols-12 sm:gap-8"
+                >
+                  <span className="mono text-[11px] tracking-[0.18em] text-accent sm:col-span-2">{c.code}</span>
+                  <span className="font-display text-2xl tracking-tight sm:col-span-4">{c.name}</span>
+                  <span className="text-sm leading-relaxed text-panel-muted sm:col-span-6">{c.short}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <Link
+            to="/capabilities"
+            className="mt-10 inline-flex items-center gap-2 mono text-[11px] uppercase tracking-[0.16em] text-panel-muted hover:text-panel-foreground"
+          >
+            All capabilities <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
         </div>
       </section>
 
@@ -174,8 +237,11 @@ const V2Home = () => {
           <p className="mx-auto mt-6 max-w-lg text-lg text-panel-muted">
             Tell us about the project. C4 will suggest the capture plan.
           </p>
-          <div className="mt-10 flex justify-center">
-            <Cta label="Build My Capture Plan" />
+          <div className="mt-10 flex flex-col items-center justify-center gap-5 sm:flex-row">
+            <V2Cta label="Build My Capture Plan" />
+            <Link to="/contact" className="mono text-[11px] uppercase tracking-[0.18em] text-panel-muted hover:text-panel-foreground">
+              Or just talk to C4
+            </Link>
           </div>
         </div>
       </section>
@@ -200,22 +266,11 @@ const V2Home = () => {
         <div className="mx-auto max-w-4xl px-6 py-28 text-center sm:py-36">
           <h2 className="font-display text-4xl tracking-tight sm:text-6xl">Have a space in mind?</h2>
           <div className="mt-10 flex justify-center">
-            <Cta />
+            <V2Cta />
           </div>
         </div>
       </section>
-
-      <footer className="border-t border-panel-border">
-        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-6 py-10 mono text-[11px] tracking-[0.12em] text-panel-muted sm:flex-row sm:justify-between">
-          <p>© {new Date().getFullYear()} C4 Consulting</p>
-          <div className="flex gap-6">
-            <a href="mailto:chris@consultc4.com" className="hover:text-panel-foreground">chris@consultc4.com</a>
-            <Link to="/privacy" className="hover:text-panel-foreground">Privacy</Link>
-            <Link to="/" className="hover:text-panel-foreground">Current site</Link>
-          </div>
-        </div>
-      </footer>
-    </div>
+    </V2Layout>
   );
 };
 
