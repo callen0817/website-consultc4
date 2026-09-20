@@ -191,17 +191,17 @@ export async function upsertPermitEntities(
   if (signalId) {
     const links: Record<string, unknown>[] = [];
     if (out.propertyId) links.push({
-      signal_id: signalId, entity_type: "property", entity_id: out.propertyId,
+      signal_id: signalId, entity_type: "PROPERTY", entity_id: out.propertyId,
       relationship: "OCCURS_AT", match_basis: "permit address / authoritative identifier",
       confidence: "HIGH", link_method: "AUTOMATIC", source: sourceLabel, source_record: r.recordId,
     });
     if (out.projectId) links.push({
-      signal_id: signalId, entity_type: "project", entity_id: out.projectId,
+      signal_id: signalId, entity_type: "PROJECT", entity_id: out.projectId,
       relationship: "EVIDENCE_FOR", match_basis: "permit filing number",
       confidence: "HIGH", link_method: "AUTOMATIC", source: sourceLabel, source_record: r.recordId,
     });
     for (const companyId of out.companyIds) links.push({
-      signal_id: signalId, entity_type: "company", entity_id: companyId,
+      signal_id: signalId, entity_type: "COMPANY", entity_id: companyId,
       relationship: "NAMES_COMPANY", match_basis: "named participant on permit record",
       confidence: "MEDIUM", link_method: "AUTOMATIC", source: sourceLabel, source_record: r.recordId,
     });
