@@ -683,11 +683,11 @@ const Configurator = ({ campaign = null, embedded = false }: Props) => {
                 <ArrowLeft className="h-4 w-4" /> Back
               </button>
             ) : (
-              <Link to="/v2" className="flex items-center gap-2">
+              <Link to="/" className="flex items-center gap-2">
                 <img src={logoWhite} alt="C4 Consulting" className="h-5 w-auto" />
               </Link>
             )}
-            <Link to="/v2" className="mono text-[11px] uppercase tracking-[0.16em] text-panel-muted hover:text-panel-foreground">
+            <Link to="/" className="mono text-[11px] uppercase tracking-[0.16em] text-panel-muted hover:text-panel-foreground">
               Close
             </Link>
           </div>

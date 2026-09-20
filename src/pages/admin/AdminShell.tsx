@@ -67,15 +67,7 @@ const AdminShell = ({ children }: { children: React.ReactNode }) => {
   }
 
   if (!email) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-background px-6">
-        <div className="max-w-sm text-center">
-          <h1 className="font-display text-2xl">C4 Admin</h1>
-          <p className="mt-3 text-sm text-muted-foreground">Sign in to continue.</p>
-          <Link to="/admin/login" className="btn-solid mt-6">Go to sign in</Link>
-        </div>
-      </div>
-    );
+    return <Navigate to="/admin/login" replace />;
   }
 
   if (!isStaff) {

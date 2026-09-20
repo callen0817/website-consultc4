@@ -2,17 +2,16 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
-import Index from "./pages/Index";
-import Capabilities from "./pages/Capabilities";
 import CapabilityDetail from "./pages/CapabilityDetail";
-import Projects from "./pages/Projects";
-import About from "./pages/About";
-import Contact from "./pages/Contact";
 import Shop from "./pages/Shop";
 import ScanarLegacy from "./pages/ScanarLegacy";
 import Privacy from "./pages/Privacy";
 import NotFound from "./pages/NotFound";
 import V2Home from "./pages/v2/V2Home";
+import V2Work from "./pages/v2/V2Work";
+import V2Capabilities from "./pages/v2/V2Capabilities";
+import V2About from "./pages/v2/V2About";
+import V2Contact from "./pages/v2/V2Contact";
 import Configurator from "./pages/v2/Configurator";
 import CampaignLanding from "./pages/v2/CampaignLanding";
 import { CAMPAIGNS } from "./config/campaigns";
@@ -44,20 +43,23 @@ const App = () => (
     <Sonner />
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<Index />} />
-        <Route path="/capabilities" element={<Capabilities />} />
+        {/* Canonical public site */}
+        <Route path="/" element={<V2Home />} />
+        <Route path="/scan" element={<Configurator />} />
+        <Route path="/work" element={<V2Work />} />
+        <Route path="/capabilities" element={<V2Capabilities />} />
         <Route path="/capabilities/:slug" element={<CapabilityDetail />} />
-        <Route path="/services" element={<Navigate to="/capabilities" replace />} />
-        <Route path="/projects" element={<Projects />} />
-        <Route path="/about" element={<About />} />
-        <Route path="/contact" element={<Contact />} />
-        <Route path="/shop" element={<Shop />} />
-        <Route path="/scanar" element={<ScanarLegacy />} />
+        <Route path="/about" element={<V2About />} />
+        <Route path="/contact" element={<V2Contact />} />
         <Route path="/privacy" element={<Privacy />} />
 
-        {/* New experience — under review, not yet replacing the live site */}
-        <Route path="/v2" element={<V2Home />} />
-        <Route path="/v2/scan" element={<Configurator />} />
+        {/* Legacy / redirects */}
+        <Route path="/v2" element={<Navigate to="/" replace />} />
+        <Route path="/v2/scan" element={<Navigate to="/scan" replace />} />
+        <Route path="/projects" element={<Navigate to="/work" replace />} />
+        <Route path="/services" element={<Navigate to="/capabilities" replace />} />
+        <Route path="/shop" element={<Shop />} />
+        <Route path="/scanar" element={<ScanarLegacy />} />
 
         {/* Campaign landing pages — one shared template driven by campaign config */}
         {CAMPAIGNS.map((c) => (

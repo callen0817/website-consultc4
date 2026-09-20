@@ -14,6 +14,60 @@ export type Database = {
   }
   public: {
     Tables: {
+      acquisition_runs: {
+        Row: {
+          detail: Json
+          error_text: string | null
+          finished_at: string | null
+          id: string
+          records_created: number
+          records_examined: number
+          records_skipped: number
+          records_updated: number
+          run_date: string
+          source_slug: string | null
+          started_at: string
+          status: string
+          step: string
+          sweep_id: string | null
+          triggered_by: string
+        }
+        Insert: {
+          detail?: Json
+          error_text?: string | null
+          finished_at?: string | null
+          id?: string
+          records_created?: number
+          records_examined?: number
+          records_skipped?: number
+          records_updated?: number
+          run_date?: string
+          source_slug?: string | null
+          started_at?: string
+          status?: string
+          step: string
+          sweep_id?: string | null
+          triggered_by?: string
+        }
+        Update: {
+          detail?: Json
+          error_text?: string | null
+          finished_at?: string | null
+          id?: string
+          records_created?: number
+          records_examined?: number
+          records_skipped?: number
+          records_updated?: number
+          run_date?: string
+          source_slug?: string | null
+          started_at?: string
+          status?: string
+          step?: string
+          sweep_id?: string | null
+          triggered_by?: string
+        }
+        Relationships: []
+      }
       action_packages: {
         Row: {
           action_timing: string | null
@@ -1596,6 +1650,24 @@ export type Database = {
           },
         ]
       }
+      internal_tokens: {
+        Row: {
+          created_at: string
+          name: string
+          token: string
+        }
+        Insert: {
+          created_at?: string
+          name: string
+          token: string
+        }
+        Update: {
+          created_at?: string
+          name?: string
+          token?: string
+        }
+        Relationships: []
+      }
       invoice_records: {
         Row: {
           address: string | null
@@ -2105,6 +2177,7 @@ export type Database = {
           property_name: string | null
           proposal_state: string | null
           psc_code: string | null
+          qualification_pending: boolean
           recommended_equipment: string | null
           recommended_service: string | null
           recommended_services: string[]
@@ -2219,6 +2292,7 @@ export type Database = {
           property_name?: string | null
           proposal_state?: string | null
           psc_code?: string | null
+          qualification_pending?: boolean
           recommended_equipment?: string | null
           recommended_service?: string | null
           recommended_services?: string[]
@@ -2333,6 +2407,7 @@ export type Database = {
           property_name?: string | null
           proposal_state?: string | null
           psc_code?: string | null
+          qualification_pending?: boolean
           recommended_equipment?: string | null
           recommended_service?: string | null
           recommended_services?: string[]
@@ -3419,6 +3494,10 @@ export type Database = {
       }
       intel_norm: { Args: { t: string }; Returns: string }
       intel_norm_company: { Args: { t: string }; Returns: string }
+      verify_acquisition_cron_token: {
+        Args: { _token: string }
+        Returns: boolean
+      }
     }
     Enums: {
       app_role: "admin" | "staff"
