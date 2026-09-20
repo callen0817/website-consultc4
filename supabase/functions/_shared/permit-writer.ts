@@ -14,6 +14,28 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import type { PermitRecord } from "./permit-adapters.ts";
 import { normalizeOrg, orgTypeForRole, type Classification } from "./permit-classify.ts";
+import { evaluateTerritory, polygonRepresentativePoint, type Territory } from "./territory.ts";
+
+/**
+ * Coordinates the pipeline is allowed to store: those the source published directly,
+ * or a representative point computed from the source's own official polygon. Never
+ * geocoded. `geometrySource` records which of the two applies.
+ */
+function sourcePoint(r: PermitRecord): { latitude: number | null; longitude: number | null; geometrySource: string | null } {
+  if (r.latitude != null && r.longitude != null) {
+    return { latitude: r.latitude, longitude: r.longitude, geometrySource: r.geometrySource ?? "SOURCE_PUBLISHED_COORDINATES" };
+  }
+  if (r.geometry) {
+    const p = polygonRepresentativePoint(r.geometry);
+    if (p) {
+      return {
+        latitude: p.latitude, longitude: p.longitude,
+        geometrySource: `${r.geometrySource ?? "SOURCE_GEOMETRY"}:REPRESENTATIVE_POINT`,
+      };
+    }
+  }
+  return { latitude: null, longitude: null, geometrySource: r.geometrySource ?? null };
+}
 /**
  * Amendment 1 tiers. READY: source supplied coordinates. PENDING: no geometry but
  * an authoritative parcel/building identifier (BIN / Block+Lot / APN) is preserved.
