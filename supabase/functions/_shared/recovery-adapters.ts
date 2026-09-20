@@ -547,15 +547,15 @@ export async function fetchFemaEvents(options: FetchOptions): Promise<AdapterRes
 
 interface NifcFeature {
   attributes: {
-    uniquefireidentifier?: string;
-    incidentname?: string;
-    firediscoverydatetime?: number;
-    firecause?: string;
-    containmentdatetime?: number;
-    controldatetime?: number;
-    dailyacres?: number;
-    percentcontained?: number;
-    incidenttypecategory?: string;
+    poly_IRWINID?: string;
+    poly_IncidentName?: string;
+    poly_FeatureCategory?: string;
+    poly_FeatureStatus?: string;
+    poly_GISAcres?: number;
+    poly_DateCurrent?: number;
+    poly_PolygonDateTime?: number;
+    poly_MapMethod?: string;
+    poly_SourceOID?: number;
   };
   geometry?: {
     rings?: number[][][];
@@ -567,7 +567,9 @@ export async function fetchNifcEvents(options: FetchOptions): Promise<AdapterRes
   const events: RecoveryEvent[] = [];
   let requestCount = 0;
 
-  const url = `https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/Current_Wildland_Fire_Perimeters/FeatureServer/0/query?where=1%3D1&outFields=*&f=json&resultRecordCount=${Math.min(options.limit, 100)}`;
+  // Filter for actual wildfires (not prescribed burns) using FeatureCategory
+  const where = encodeURIComponent("poly_FeatureCategory = 'Wildfire'");
+  const url = `https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/WFIGS_Interagency_Perimeters_Current/FeatureServer/0/query?where=${where}&outFields=*&f=json&resultRecordCount=${Math.min(options.limit, 100)}`;
   requestCount++;
 
   const { data, error } = await fetchJson(url);
@@ -579,7 +581,7 @@ export async function fetchNifcEvents(options: FetchOptions): Promise<AdapterRes
   const features = ((data as { features?: NifcFeature[] })?.features ?? []);
   for (const f of features) {
     const a = f.attributes;
-    const relevance = relevanceFor("wildfire", a.incidentname ?? "");
+    const relevance = relevanceFor("wildfire", a.poly_IncidentName ?? "");
 
     let geometry: EventGeometry | null = null;
     if (f.geometry?.rings && f.geometry.rings.length > 0) {
@@ -600,21 +602,21 @@ export async function fetchNifcEvents(options: FetchOptions): Promise<AdapterRes
     }
 
     events.push({
-      source_event_id: a.uniquefireidentifier ?? `nifc_${a.incidentname ?? "unknown"}`,
+      source_event_id: a.poly_IRWINID ?? `nifc_${a.poly_SourceOID ?? "unknown"}`,
       event_type: "wildfire",
-      official_name: a.incidentname ?? null,
+      official_name: a.poly_IncidentName ?? null,
       source: "nifc",
       source_url: "https://www.nifc.gov/",
       source_agency: "National Interagency Fire Center",
-      source_dataset: "NIFC Current Wildland Fire Perimeters",
-      starts_at: a.firediscoverydatetime ? new Date(a.firediscoverydatetime).toISOString() : null,
-      ends_at: a.controldatetime ? new Date(a.controldatetime).toISOString() : null,
+      source_dataset: "WFIGS Interagency Perimeters Current",
+      starts_at: a.poly_PolygonDateTime ? new Date(a.poly_PolygonDateTime).toISOString() : null,
+      ends_at: null,
       affected_jurisdictions: [],
       geometry,
-      severity: a.firecause ?? null,
-      magnitude: a.dailyacres ?? null,
-      declaration_status: a.controldatetime ? "contained" : a.containmentdatetime ? "contained" : "active",
-      source_updated_at: null,
+      severity: a.poly_FeatureStatus ?? null,
+      magnitude: a.poly_GISAcres ?? null,
+      declaration_status: "active",
+      source_updated_at: a.poly_DateCurrent ? new Date(a.poly_DateCurrent).toISOString() : null,
       service_relevance: relevance.services,
       service_relevance_reasons: relevance.reasons,
       raw_payload: boundedPayload(a),
