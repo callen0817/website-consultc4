@@ -86,9 +86,9 @@ const RecoveryIntelligence = () => {
       supabase.from("recovery_sync_runs").select("*").order("started_at", { ascending: false }).limit(20),
       supabase.from("intel_events").select("*").order("created_at", { ascending: false }).limit(200),
     ]);
-    setSource((src as SourceRow) ?? null);
-    setRuns((runRows as RunRow[]) ?? []);
-    setEvents((evts as EventRow[]) ?? []);
+    setSource((src as unknown as SourceRow) ?? null);
+    setRuns((runRows as unknown as RunRow[]) ?? []);
+    setEvents((evts as unknown as EventRow[]) ?? []);
   };
 
   useEffect(() => { load(); }, []);
