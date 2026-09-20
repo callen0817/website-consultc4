@@ -13,4 +13,4 @@ Allow: /
 User-agent: *
 Allow: /
 
-Sitemap: https://scanar.lovable.app/sitemap.xml
+Sitemap: https://consultc4.com/sitemap.xml
