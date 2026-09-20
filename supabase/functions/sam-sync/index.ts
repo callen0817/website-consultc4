@@ -492,8 +492,19 @@ Deno.serve(async (req) => {
     }
   }
 
+  for (let i = 0; i < candidateRows.length; i += 50) {
+    const chunk = candidateRows.slice(i, i + 50);
+    const { error } = await admin.from("federal_notice_candidates")
+      .upsert(chunk, { onConflict: "notice_id" });
+    if (error) errors.push(`candidates ${i}-${i + chunk.length}: ${error.message}`);
+    else counts.candidatesRetained += chunk.length;
+  }
+
   const summary = {
     ...counts,
+    mode,
+    processed: notices.length,
+    remaining,
     windowDays,
     window: { from: mmddyyyy(from), to: mmddyyyy(to) },
     noticeTypes: noticeTypeDistribution,
