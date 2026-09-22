@@ -29,6 +29,8 @@ const QUEUE = ["CONTACT_FOUND", "DRAFT_READY", "APPROVED", "READY_TO_SEND"];
 const OpportunityOutreach = () => {
   const [rows, setRows] = useState<Row[]>([]);
   const [open, setOpen] = useState<string | null>(null);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [busy, setBusy] = useState(false);
   const navigate = useNavigate();
 
   const load = async () => {
