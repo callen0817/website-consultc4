@@ -157,6 +157,49 @@ const Opportunities = () => {
     return true;
   });
 
+  const allVisibleSelected = visible.length > 0 && visible.every((r) => selected.has(r.id));
+
+  const toggle = (id: string) =>
+    setSelected((prev) => {
+      const next = new Set(prev);
+      next.has(id) ? next.delete(id) : next.add(id);
+      return next;
+    });
+
+  /** Batch actions over the selected rows — deterministic, never sends anything. */
+  const runBatch = async (action: "reclassify" | "approve" | "reject" | "sent") => {
+    const ids = [...selected];
+    if (!ids.length) return;
+    setBusy(true);
+    try {
+      if (action === "reclassify") {
+        const { processed } = await processNewSignals(ids);
+        toast.success(`${processed} opportunit${processed === 1 ? "y" : "ies"} reclassified`);
+      } else {
+        const fields =
+          action === "approve"
+            ? { outreach_status: "READY_TO_SEND", outreach_approved_at: new Date().toISOString() }
+            : action === "sent"
+              ? { outreach_status: "SENT" }
+              : { outreach_status: "NOT_INTERESTED" };
+        const { error } = await supabase
+          .from("opportunities")
+          .update({ ...fields, last_activity_at: new Date().toISOString() })
+          .in("id", ids);
+        if (error) throw error;
+        toast.success(
+          `${ids.length} updated — ${action === "approve" ? "approved for review" : action === "sent" ? "marked sent" : "marked not interested"}`,
+        );
+      }
+      setSelected(new Set());
+      await load();
+    } catch (e: any) {
+      toast.error(e?.message ?? "Batch action failed");
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
     <AdminShell>
       <div className="flex flex-wrap items-end justify-between gap-4">
