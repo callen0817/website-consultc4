@@ -149,11 +149,14 @@ export async function upsertOpportunity(input: OpportunityInput): Promise<Upsert
  * Runs classification, scoring and drafting over records that arrived raw from an
  * ingestion source (n8n / webhook) and have not been researched yet.
  */
-export async function processNewSignals(): Promise<{ processed: number }> {
-  const { data } = await supabase
-    .from("opportunities")
-    .select("id,company,organization_type,website,property_name,address,city,state,country,contact_name,contact_title,email,phone,source,source_url,trigger,trigger_date,square_feet,acres,notes,existing_client,is_demo,kind,permit_relevance,permit_valuation")
-    .eq("outreach_status", "NOT_RESEARCHED");
+export async function processNewSignals(ids?: string[]): Promise<{ processed: number }> {
+  const columns =
+    "id,company,organization_type,website,property_name,address,city,state,country,contact_name,contact_title,email,phone,source,source_url,trigger,trigger_date,square_feet,acres,notes,existing_client,is_demo,kind,permit_relevance,permit_valuation";
+  const query = supabase.from("opportunities").select(columns);
+  const { data } = await (ids && ids.length
+    ? query.in("id", ids)
+    : query.eq("outreach_status", "NOT_RESEARCHED"));
+
 
   let processed = 0;
   for (const r of data ?? []) {
