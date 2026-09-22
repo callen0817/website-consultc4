@@ -314,7 +314,8 @@ const Opportunities = () => {
               {r.outreach_status.replace(/_/g, " ")}
               <span className="block">{ageDays(r.created_at)}d</span>
             </span>
-          </Link>
+            </Link>
+          </div>
         ))}
         {!loading && visible.length === 0 && (
           <p className="py-8 text-sm text-muted-foreground">
