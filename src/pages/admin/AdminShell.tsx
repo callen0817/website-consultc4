@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, NavLink, Navigate, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import logoBlack from "@/assets/logo-black.png";
-import { Loader2 } from "lucide-react";
+import { Loader2, Menu, X } from "lucide-react";
 
 const nav = [
   { to: "/admin", label: "Dashboard", end: true },
@@ -58,6 +58,7 @@ export const useAdminSession = () => {
 const AdminShell = ({ children }: { children: React.ReactNode }) => {
   const { loading, email, isStaff } = useAdminSession();
   const navigate = useNavigate();
+  const [menu, setMenu] = useState(false);
 
   if (loading) {
     return (
@@ -96,12 +97,12 @@ const AdminShell = ({ children }: { children: React.ReactNode }) => {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-3 px-6 py-4">
+        <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-3 sm:px-6 lg:py-4">
           <Link to="/admin" className="flex items-center gap-3">
-            <img src={logoBlack} alt="C4" className="h-6 w-auto" />
+            <img src={logoBlack} alt="C4" className="h-5 w-auto lg:h-6" />
             <span className="mono text-[11px] uppercase tracking-[0.18em]">Admin</span>
           </Link>
-          <nav className="flex flex-1 flex-wrap items-center gap-5">
+          <nav className="hidden flex-1 flex-wrap items-center gap-5 lg:flex">
             {nav.map((n) => (
               <NavLink
                 key={n.to}
@@ -115,18 +116,50 @@ const AdminShell = ({ children }: { children: React.ReactNode }) => {
               </NavLink>
             ))}
           </nav>
-          <button
-            onClick={async () => {
-              await supabase.auth.signOut();
-              navigate("/admin/login");
-            }}
-            className="mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground hover:text-foreground"
-          >
-            Sign out
-          </button>
+          <div className="ml-auto flex items-center gap-4 lg:ml-0">
+            <button
+              onClick={() => setMenu((m) => !m)}
+              aria-label={menu ? "Close admin menu" : "Open admin menu"}
+              aria-expanded={menu}
+              className="lg:hidden"
+            >
+              {menu ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </button>
+            <button
+              onClick={async () => {
+                await supabase.auth.signOut();
+                navigate("/admin/login");
+              }}
+              className="mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground hover:text-foreground"
+            >
+              Sign out
+            </button>
+          </div>
         </div>
+
+        {menu && (
+          <nav className="max-h-[70vh] overflow-y-auto border-t border-border bg-background lg:hidden">
+            <div className="mx-auto grid max-w-7xl grid-cols-2 gap-x-4 px-4 py-2 sm:grid-cols-3 sm:px-6">
+              {nav.map((n) => (
+                <NavLink
+                  key={n.to}
+                  to={n.to}
+                  end={n.end}
+                  onClick={() => setMenu(false)}
+                  className={({ isActive }) =>
+                    `border-b border-border py-2.5 mono text-[11px] uppercase tracking-[0.14em] ${
+                      isActive ? "text-foreground" : "text-muted-foreground"
+                    }`
+                  }
+                >
+                  {n.label}
+                </NavLink>
+              ))}
+            </div>
+          </nav>
+        )}
       </header>
-      <main className="mx-auto max-w-7xl px-6 py-10">{children}</main>
+      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:py-10">{children}</main>
     </div>
   );
 };

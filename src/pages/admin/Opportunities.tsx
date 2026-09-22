@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import AdminShell from "./AdminShell";
 import { supabase } from "@/integrations/supabase/client";
@@ -106,18 +106,23 @@ const Opportunities = () => {
   const [delivery, setDelivery] = useState("ALL");
   const [setAside, setSetAside] = useState("ALL");
   const [onlyContact, setOnlyContact] = useState(false);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [busy, setBusy] = useState(false);
+
+
+  const load = useCallback(async () => {
+    const { data } = await supabase
+      .from("opportunities")
+      .select(SELECT_COLUMNS)
+      .order("priority_score", { ascending: false, nullsFirst: false })
+      .order("created_at", { ascending: false });
+    setRows((data as OpportunityRow[]) ?? []);
+    setLoading(false);
+  }, []);
 
   useEffect(() => {
-    (async () => {
-      const { data } = await supabase
-        .from("opportunities")
-        .select(SELECT_COLUMNS)
-        .order("priority_score", { ascending: false, nullsFirst: false })
-        .order("created_at", { ascending: false });
-      setRows((data as OpportunityRow[]) ?? []);
-      setLoading(false);
-    })();
-  }, []);
+    load();
+  }, [load]);
 
   const options = useMemo(() => {
     const uniq = (list: (string | null)[]) => [...new Set(list.filter(Boolean) as string[])].sort();
@@ -151,6 +156,49 @@ const Opportunities = () => {
     }
     return true;
   });
+
+  const allVisibleSelected = visible.length > 0 && visible.every((r) => selected.has(r.id));
+
+  const toggle = (id: string) =>
+    setSelected((prev) => {
+      const next = new Set(prev);
+      next.has(id) ? next.delete(id) : next.add(id);
+      return next;
+    });
+
+  /** Batch actions over the selected rows — deterministic, never sends anything. */
+  const runBatch = async (action: "reclassify" | "approve" | "reject" | "sent") => {
+    const ids = [...selected];
+    if (!ids.length) return;
+    setBusy(true);
+    try {
+      if (action === "reclassify") {
+        const { processed } = await processNewSignals(ids);
+        toast.success(`${processed} opportunit${processed === 1 ? "y" : "ies"} reclassified`);
+      } else {
+        const fields =
+          action === "approve"
+            ? { outreach_status: "READY_TO_SEND", outreach_approved_at: new Date().toISOString() }
+            : action === "sent"
+              ? { outreach_status: "SENT" }
+              : { outreach_status: "NOT_INTERESTED" };
+        const { error } = await supabase
+          .from("opportunities")
+          .update({ ...fields, last_activity_at: new Date().toISOString() })
+          .in("id", ids);
+        if (error) throw error;
+        toast.success(
+          `${ids.length} updated — ${action === "approve" ? "approved for review" : action === "sent" ? "marked sent" : "marked not interested"}`,
+        );
+      }
+      setSelected(new Set());
+      await load();
+    } catch (e: any) {
+      toast.error(e?.message ?? "Batch action failed");
+    } finally {
+      setBusy(false);
+    }
+  };
 
   return (
     <AdminShell>
@@ -229,17 +277,45 @@ const Opportunities = () => {
         </div>
       </div>
 
-      <p className="mt-6 mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
-        {visible.length} of {rows.length} opportunities
-      </p>
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+        <p className="mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
+          {visible.length} of {rows.length} opportunities
+        </p>
+        <button
+          onClick={() => setSelected(allVisibleSelected ? new Set() : new Set(visible.map((r) => r.id)))}
+          className="mono text-[10px] uppercase tracking-[0.12em] underline"
+        >
+          {allVisibleSelected ? "Clear selection" : `Select all ${visible.length}`}
+        </button>
+      </div>
+
+      {selected.size > 0 && (
+        <div className="sticky top-14 z-30 mt-3 flex flex-wrap items-center gap-3 border border-foreground bg-background p-3 lg:top-[68px]">
+          <span className="mono text-[10px] uppercase tracking-[0.12em]">{selected.size} selected</span>
+          <button disabled={busy} onClick={() => runBatch("reclassify")} className="btn-outline">Reclassify</button>
+          <button disabled={busy} onClick={() => runBatch("approve")} className="btn-solid">Approve drafts</button>
+          <button disabled={busy} onClick={() => runBatch("sent")} className="btn-outline">Mark sent</button>
+          <button disabled={busy} onClick={() => runBatch("reject")} className="btn-outline">Not interested</button>
+          <button onClick={() => setSelected(new Set())} className="mono text-[10px] uppercase tracking-[0.12em] underline">
+            Clear
+          </button>
+        </div>
+      )}
 
       <div className="mt-3 border-t border-border">
         {visible.map((r) => (
-          <Link
+          <div
             key={r.id}
-            to={`/admin/opportunities/${r.id}`}
-            className="grid grid-cols-12 gap-3 border-b border-border py-5 text-sm hover:bg-muted/60"
+            className={`flex items-start gap-3 border-b border-border py-5 text-sm ${selected.has(r.id) ? "bg-muted/60" : "hover:bg-muted/40"}`}
           >
+            <input
+              type="checkbox"
+              aria-label={`Select ${r.company ?? r.title}`}
+              checked={selected.has(r.id)}
+              onChange={() => toggle(r.id)}
+              className="mt-1 h-4 w-4 shrink-0 accent-foreground"
+            />
+            <Link to={`/admin/opportunities/${r.id}`} className="grid flex-1 grid-cols-12 gap-3">
             <span className="col-span-3 sm:col-span-1"><PriorityBadge priority={r.priority} /></span>
             <span className="col-span-9 sm:col-span-3">
               {r.company ?? r.title}
@@ -286,7 +362,8 @@ const Opportunities = () => {
               {r.outreach_status.replace(/_/g, " ")}
               <span className="block">{ageDays(r.created_at)}d</span>
             </span>
-          </Link>
+            </Link>
+          </div>
         ))}
         {!loading && visible.length === 0 && (
           <p className="py-8 text-sm text-muted-foreground">
