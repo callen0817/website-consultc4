@@ -64,11 +64,52 @@ const OpportunityOutreach = () => {
         <Link to="/admin/opportunities" className="btn-outline">All opportunities</Link>
       </div>
 
-      <div className="mt-10 border-t border-border">
+      <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
+        <p className="mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">{rows.length} drafts</p>
+        <button
+          onClick={() => setSelected(allSelected ? new Set() : new Set(rows.map((r) => r.id)))}
+          className="mono text-[10px] uppercase tracking-[0.12em] underline"
+        >
+          {allSelected ? "Clear selection" : `Select all ${rows.length}`}
+        </button>
+      </div>
+
+      {selected.size > 0 && (
+        <div className="sticky top-14 z-30 mt-3 flex flex-wrap items-center gap-3 border border-foreground bg-background p-3 lg:top-[68px]">
+          <span className="mono text-[10px] uppercase tracking-[0.12em]">{selected.size} selected</span>
+          <button disabled={busy} onClick={() => batch({ outreach_status: "READY_TO_SEND", outreach_approved_at: new Date().toISOString() }, "Approved")} className="btn-solid">
+            Approve
+          </button>
+          <button disabled={busy} onClick={() => batch({ outreach_status: "SENT" }, "Marked sent")} className="btn-outline">
+            Mark sent
+          </button>
+          <button disabled={busy} onClick={() => batch({ outreach_status: "NOT_INTERESTED" }, "Rejected")} className="btn-outline">
+            Reject
+          </button>
+          <button onClick={() => setSelected(new Set())} className="mono text-[10px] uppercase tracking-[0.12em] underline">Clear</button>
+        </div>
+      )}
+
+      <div className="mt-6 border-t border-border">
         {rows.map((r) => (
           <div key={r.id} className="border-b border-border py-5">
             <div className="grid grid-cols-12 items-start gap-3 text-sm">
-              <span className="col-span-3 sm:col-span-1"><PriorityBadge priority={r.priority} /></span>
+              <span className="col-span-3 sm:col-span-1 flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  aria-label={`Select ${r.company ?? r.title}`}
+                  checked={selected.has(r.id)}
+                  onChange={() =>
+                    setSelected((prev) => {
+                      const next = new Set(prev);
+                      next.has(r.id) ? next.delete(r.id) : next.add(r.id);
+                      return next;
+                    })
+                  }
+                  className="h-4 w-4 shrink-0 accent-foreground"
+                />
+                <PriorityBadge priority={r.priority} />
+              </span>
               <span className="col-span-9 sm:col-span-3">
                 {r.company ?? r.title}
                 <span className="block text-xs text-muted-foreground">{r.title}</span>
