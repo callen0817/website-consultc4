@@ -110,17 +110,19 @@ const Opportunities = () => {
   const [busy, setBusy] = useState(false);
 
 
-  useEffect(() => {
-    (async () => {
-      const { data } = await supabase
-        .from("opportunities")
-        .select(SELECT_COLUMNS)
-        .order("priority_score", { ascending: false, nullsFirst: false })
-        .order("created_at", { ascending: false });
-      setRows((data as OpportunityRow[]) ?? []);
-      setLoading(false);
-    })();
+  const load = useCallback(async () => {
+    const { data } = await supabase
+      .from("opportunities")
+      .select(SELECT_COLUMNS)
+      .order("priority_score", { ascending: false, nullsFirst: false })
+      .order("created_at", { ascending: false });
+    setRows((data as OpportunityRow[]) ?? []);
+    setLoading(false);
   }, []);
+
+  useEffect(() => {
+    load();
+  }, [load]);
 
   const options = useMemo(() => {
     const uniq = (list: (string | null)[]) => [...new Set(list.filter(Boolean) as string[])].sort();
