@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, NavLink, Navigate, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import logoBlack from "@/assets/logo-black.png";
-import { Loader2 } from "lucide-react";
+import { Loader2, Menu, X } from "lucide-react";
 
 const nav = [
   { to: "/admin", label: "Dashboard", end: true },
@@ -58,6 +58,7 @@ export const useAdminSession = () => {
 const AdminShell = ({ children }: { children: React.ReactNode }) => {
   const { loading, email, isStaff } = useAdminSession();
   const navigate = useNavigate();
+  const [menu, setMenu] = useState(false);
 
   if (loading) {
     return (
