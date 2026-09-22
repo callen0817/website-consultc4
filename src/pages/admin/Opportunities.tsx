@@ -106,6 +106,9 @@ const Opportunities = () => {
   const [delivery, setDelivery] = useState("ALL");
   const [setAside, setSetAside] = useState("ALL");
   const [onlyContact, setOnlyContact] = useState(false);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [busy, setBusy] = useState(false);
+
 
   useEffect(() => {
     (async () => {
