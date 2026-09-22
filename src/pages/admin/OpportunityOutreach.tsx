@@ -54,6 +54,24 @@ const OpportunityOutreach = () => {
     load();
   };
 
+  const allSelected = rows.length > 0 && rows.every((r) => selected.has(r.id));
+
+  /** Batch review over the selected drafts. Nothing is ever sent automatically. */
+  const batch = async (fields: Record<string, unknown>, message: string) => {
+    const ids = [...selected];
+    if (!ids.length) return;
+    setBusy(true);
+    const { error } = await supabase
+      .from("opportunities")
+      .update({ ...fields, last_activity_at: new Date().toISOString() })
+      .in("id", ids);
+    setBusy(false);
+    if (error) return toast.error(error.message);
+    toast.success(`${ids.length} · ${message}`);
+    setSelected(new Set());
+    load();
+  };
+
   return (
     <AdminShell>
       <div className="flex flex-wrap items-end justify-between gap-4">
