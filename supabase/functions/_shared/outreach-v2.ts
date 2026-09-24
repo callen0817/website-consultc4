@@ -78,7 +78,7 @@ const hash = (s: string) => {
 const pick = <T>(seed: string, block: string, list: T[]): T => list[hash(`${seed}:${block}`) % list.length];
 
 const SMALL = new Set(["of", "and", "the", "at", "on", "in", "for"]);
-const KEEP_UPPER = /^(N|S|E|W|NE|NW|SE|SW|US|LLC|LP|LLP|PC|PA|PLLC|AIA|MEP|DC|NY|NYC|LA|II|III|IV)$/;
+const KEEP_UPPER = /^(N|S|E|W|NE|NW|SE|SW|US|LLC|LP|LLP|PC|PA|PLLC|AIA|MEP|DC|NY|NYC|LA|II|III|IV|FM|CR|SR)$/;
 export const titleCase = (s: string) =>
   s
     .toLowerCase()
