@@ -1,6 +1,5 @@
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
-import { Helmet } from "react-helmet-async";
 import { ArrowRight } from "lucide-react";
 import heroTransition from "@/assets/v2-hero-transition.jpg";
 import captureInterior from "@/assets/capture-interior.jpg";
@@ -56,13 +55,6 @@ const V2Home = () => {
 
   return (
     <V2Layout>
-      <Helmet>
-        <title>C4 Consulting — Capture Reality</title>
-        <meta
-          name="description"
-          content="C4 Consulting turns buildings, spaces and sites into accurate digital information. LiDAR scanning, Matterport, drone, photogrammetry, Scan-to-BIM and CAD worldwide."
-        />
-      </Helmet>
 
       {/* HERO */}
       <section className="relative flex min-h-[100svh] items-end overflow-hidden">
@@ -75,7 +67,7 @@ const V2Home = () => {
         />
         <div className="absolute inset-0 bg-gradient-to-t from-panel via-panel/60 to-panel/20" aria-hidden />
         <div className="relative mx-auto w-full max-w-6xl px-6 pb-20 pt-32">
-          <p className="mono text-[11px] uppercase tracking-[0.24em] text-accent">C4 Consulting</p>
+          <p className="mono text-[11px] uppercase tracking-[0.24em] text-accent">C4 Consulting · Reality capture · 3D laser scanning · Scan-to-BIM</p>
           <h1 className="mt-6 font-display text-[3.25rem] leading-[0.95] tracking-tight sm:text-7xl lg:text-8xl">
             Capture reality.
           </h1>
@@ -173,7 +165,7 @@ const V2Home = () => {
               </h2>
             </div>
             <Link to="/work" className="mono text-[11px] uppercase tracking-[0.16em] text-panel-muted hover:text-panel-foreground">
-              All work →
+              All selected work →
             </Link>
           </div>
 

@@ -1,5 +1,4 @@
 import { Link, useParams, Navigate } from "react-router-dom";
-import { Helmet } from "react-helmet-async";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import SiteLayout from "@/components/SiteLayout";
 import PipelineDiagram from "@/components/PipelineDiagram";
@@ -16,24 +15,6 @@ const CapabilityDetail = () => {
 
   return (
     <SiteLayout>
-      <Helmet>
-        <title>{`${cap.name} — ${cap.statement} | C4 Consulting`}</title>
-        <meta name="description" content={`${cap.short} ${cap.statement} Platforms: ${cap.platforms.join(", ")}.`} />
-        <link rel="canonical" href={url} />
-        <meta property="og:title" content={`${cap.name} — C4 Consulting`} />
-        <meta property="og:description" content={cap.statement} />
-        <meta property="og:url" content={url} />
-        <script type="application/ld+json">
-          {JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "Service",
-            name: cap.name,
-            description: cap.short,
-            provider: { "@type": "Organization", name: "C4 Consulting" },
-            serviceType: cap.modules,
-          })}
-        </script>
-      </Helmet>
 
       {/* Hero */}
       <section className="relative bg-panel text-panel-foreground overflow-hidden">

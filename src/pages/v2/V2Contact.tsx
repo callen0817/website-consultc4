@@ -1,4 +1,3 @@
-import { Helmet } from "react-helmet-async";
 import { Link } from "react-router-dom";
 import V2Layout from "@/components/v2/V2Layout";
 
@@ -25,14 +24,6 @@ const V2Contact = () => {
 
   return (
     <V2Layout>
-      <Helmet>
-        <title>Contact — C4 Consulting</title>
-        <meta
-          name="description"
-          content="Contact C4 Consulting to scope reality capture, Scan-to-BIM, CAD or digital twin work. Email chris@consultc4.com."
-        />
-        <link rel="canonical" href="https://consultc4.com/contact" />
-      </Helmet>
 
       <section className="border-b border-panel-border">
         <div className="mx-auto max-w-6xl px-6 pb-16 pt-32 sm:pt-40">

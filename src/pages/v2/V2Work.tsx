@@ -1,5 +1,4 @@
 import { Link } from "react-router-dom";
-import { Helmet } from "react-helmet-async";
 import V2Layout, { V2Cta } from "@/components/v2/V2Layout";
 import { deployments } from "@/data/deployments";
 
@@ -7,14 +6,6 @@ const logoToken = import.meta.env.VITE_LOVABLE_CONNECTOR_LOGO_DEV_API_KEY;
 
 const V2Work = () => (
   <V2Layout>
-    <Helmet>
-      <title>Selected Work — C4 Consulting</title>
-      <meta
-        name="description"
-        content="Selected C4 Consulting work: Fisher Island, Woodward Camp, Bel Air Bay Club, Shattuck Hospital and national retail reality capture and BIM programs."
-      />
-      <link rel="canonical" href="https://consultc4.com/work" />
-    </Helmet>
 
     <section className="border-b border-panel-border">
       <div className="mx-auto max-w-6xl px-6 pb-16 pt-32 sm:pt-40">

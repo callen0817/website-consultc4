@@ -1,18 +1,9 @@
 import { Link } from "react-router-dom";
-import { Helmet } from "react-helmet-async";
 import V2Layout, { V2Cta } from "@/components/v2/V2Layout";
 import { capabilities } from "@/data/capabilities";
 
 const V2Capabilities = () => (
   <V2Layout>
-    <Helmet>
-      <title>Capabilities — C4 Consulting</title>
-      <meta
-        name="description"
-        content="C4 Consulting capabilities: reality capture, BIM intelligence, digital twins, construction automation and technology strategy."
-      />
-      <link rel="canonical" href="https://consultc4.com/capabilities" />
-    </Helmet>
 
     <section className="border-b border-panel-border">
       <div className="mx-auto max-w-6xl px-6 pb-16 pt-32 sm:pt-40">

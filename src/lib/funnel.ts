@@ -57,6 +57,13 @@ export const isPaid = (a: Pick<Attribution, "utm_source" | "utm_medium">) => {
  * Attribution is captured on first touch and never overwritten by later pages,
  * so the original acquisition source survives the whole configurator.
  */
+/** Search-engine referrer with no campaign tags = organic search (first touch only). */
+const organicSource = (): string | null => {
+  if (new URLSearchParams(window.location.search).get("utm_source")) return null;
+  const m = /(google|bing|duckduckgo|yahoo|ecosia|brave)\./i.exec(document.referrer || "");
+  return m ? `organic_${m[1].toLowerCase()}` : null;
+};
+
 export function captureAttribution(opts: { landingVariant?: string; campaignSlug?: string; campaignId?: string } = {}): Attribution {
   const p = new URLSearchParams(window.location.search);
   const stored = localStorage.getItem(ATTR);
@@ -64,14 +71,14 @@ export function captureAttribution(opts: { landingVariant?: string; campaignSlug
   const first = <T,>(...vals: (T | null | undefined)[]) => vals.find((v) => v != null && v !== "") ?? null;
 
   const attribution: Attribution = {
-    lead_source: (first(p.get("source"), p.get("utm_source"), prior.lead_source) as string) ?? "website",
+    lead_source: (first(p.get("source"), p.get("utm_source"), prior.lead_source, organicSource()) as string) ?? "website",
     campaign: first(p.get("utm_campaign"), p.get("campaign"), prior.campaign),
     campaign_slug: first(prior.campaign_slug, opts.campaignSlug),
     campaign_id: first(prior.campaign_id, opts.campaignId),
     landing_variant: first(prior.landing_variant, opts.landingVariant, "home"),
     landing_page: first(prior.landing_page, window.location.pathname),
     utm_source: first(p.get("utm_source"), prior.utm_source),
-    utm_medium: first(p.get("utm_medium"), prior.utm_medium),
+    utm_medium: first(p.get("utm_medium"), prior.utm_medium, organicSource() ? "organic" : null),
     utm_campaign: first(p.get("utm_campaign"), prior.utm_campaign),
     utm_content: first(p.get("utm_content"), prior.utm_content),
     utm_term: first(p.get("utm_term"), prior.utm_term),

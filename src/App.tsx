@@ -6,7 +6,9 @@ import CapabilityDetail from "./pages/CapabilityDetail";
 import Shop from "./pages/Shop";
 import ScanarLegacy from "./pages/ScanarLegacy";
 import Privacy from "./pages/Privacy";
-import NotFound from "./pages/NotFound";
+import { GlobalSeo } from "./seo/Seo";
+import { ServicesIndex, ServicePage, RemotePage, LocationsIndex, LocationPage, ProjectPage, ResourcesIndex, ResourcePage, BrandedNotFound } from "./pages/seo/SeoPages";
+import SeoAdmin from "./pages/admin/SeoAdmin";
 import V2Home from "./pages/v2/V2Home";
 import V2Work from "./pages/v2/V2Work";
 import V2Capabilities from "./pages/v2/V2Capabilities";
@@ -58,7 +60,23 @@ const App = () => (
         <Route path="/v2" element={<Navigate to="/" replace />} />
         <Route path="/v2/scan" element={<Navigate to="/scan" replace />} />
         <Route path="/projects" element={<Navigate to="/work" replace />} />
-        <Route path="/services" element={<Navigate to="/capabilities" replace />} />
+        <Route path="/services" element={<ServicesIndex />} />
+        <Route path="/services/:slug" element={<ServicePage />} />
+        <Route path="/remote-bim" element={<RemotePage slug="remote-bim" />} />
+        <Route path="/remote-scan-to-bim" element={<RemotePage slug="remote-scan-to-bim" />} />
+        <Route path="/remote-point-cloud-to-bim" element={<RemotePage slug="remote-point-cloud-to-bim" />} />
+        <Route path="/remote-point-cloud-to-cad" element={<RemotePage slug="remote-point-cloud-to-cad" />} />
+        <Route path="/locations" element={<LocationsIndex />} />
+        <Route path="/locations/:slug" element={<LocationPage />} />
+        <Route path="/projects/:slug" element={<ProjectPage />} />
+        <Route path="/resources" element={<ResourcesIndex />} />
+        <Route path="/resources/:slug" element={<ResourcePage />} />
+        <Route path="/insights" element={<Navigate to="/resources" replace />} />
+        <Route path="/deployments" element={<Navigate to="/work" replace />} />
+        <Route path="/v2/work" element={<Navigate to="/work" replace />} />
+        <Route path="/v2/about" element={<Navigate to="/about" replace />} />
+        <Route path="/v2/contact" element={<Navigate to="/contact" replace />} />
+        <Route path="/v2/capabilities" element={<Navigate to="/capabilities" replace />} />
         <Route path="/shop" element={<Shop />} />
         <Route path="/scanar" element={<ScanarLegacy />} />
 
@@ -73,6 +91,7 @@ const App = () => (
         <Route path="/admin/queue" element={<WorkQueue />} />
         <Route path="/admin/performance" element={<Performance />} />
         <Route path="/admin/sources" element={<SourceHealth />} />
+        <Route path="/admin/seo" element={<SeoAdmin />} />
         <Route path="/admin/leads" element={<Leads />} />
         <Route path="/admin/leads/:id" element={<LeadDetail />} />
         <Route path="/admin/quotes" element={<Quotes />} />
@@ -95,8 +114,9 @@ const App = () => (
         <Route path="/admin/proposal" element={<ProposalPreview />} />
         <Route path="/admin/invoice" element={<InvoicePreview />} />
         {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-        <Route path="*" element={<NotFound />} />
+        <Route path="*" element={<BrandedNotFound />} />
       </Routes>
+      <GlobalSeo />
 
     </BrowserRouter>
   </QueryClientProvider>

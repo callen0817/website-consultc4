@@ -20,6 +20,7 @@ const nav = [
   { to: "/admin/territories", label: "Territories" },
   { to: "/admin/performance", label: "Performance" },
   { to: "/admin/sources", label: "Daily runs" },
+  { to: "/admin/seo", label: "SEO" },
   { to: "/admin/outreach", label: "Outreach" },
   { to: "/admin/proposal", label: "Proposal" },
   { to: "/admin/invoice", label: "Invoice" },
