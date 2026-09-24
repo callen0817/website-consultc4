@@ -175,7 +175,6 @@ Deno.serve(async (req) => {
     clean.pricing_mode = "CUSTOM_REVIEW";
     clean.next_action = "CALL";
     clean.next_action_reason = program;
-    clean.priority = clean.priority ?? "HIGH";
   }
 
   const now = new Date().toISOString();
