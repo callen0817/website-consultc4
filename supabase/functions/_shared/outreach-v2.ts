@@ -100,9 +100,11 @@ const tidy = (s: string | null | undefined) => {
 };
 
 /** Address display. Rejects values that are clearly not a street address. */
-export const displayAddress = (a?: string | null) => {
-  // Street line only: drop ", City, ST 12345" and trailing "City TX 77449".
-  const street = (a ?? "").split(",")[0].replace(/\s+[A-Za-z .]+\s+[A-Z]{2}\s+\d{5}(-\d{4})?$/, "").trim();
+export const displayAddress = (a?: string | null, city?: string | null) => {
+  // Street line only: drop ", City, ST 12345" and a trailing "City TX 77449".
+  let street = (a ?? "").split(",")[0].replace(/\s+[A-Z]{2}\s+\d{5}(-\d{4})?$/i, "").trim();
+  const c = (city ?? "").trim();
+  if (c && street.toLowerCase().endsWith(" " + c.toLowerCase())) street = street.slice(0, -c.length).trim();
   const t = tidy(street)?.replace(/\b(Nw|Ne|Sw|Se)\b/g, (m) => m.toUpperCase()) ?? null;
   if (!t || t.length > 60 || !/\d/.test(t) || /undefined|null/i.test(t)) return null;
   return t.replace(/,\s*$/, "");
@@ -242,7 +244,7 @@ export function renderOutreachV2(f: V2Facts): V2Draft {
   if (scope) used.scope = label!;
   if (role !== "UNKNOWN") used.role = role;
 
-  const address = displayAddress(f.address);
+  const address = displayAddress(f.address, f.city);
   const place = tidy(f.propertyName) && (tidy(f.propertyName)!.length <= 60) ? tidy(f.propertyName) : address;
   if (address) used.address = address;
   const market =
