@@ -134,6 +134,13 @@
       "when": 1790282823884,
       "tag": "0018_resend_outreach_and_digest",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1790283253626,
+      "tag": "0019_tighten_reference_table_reads",
+      "breakpoints": true
     }
   ]
 }
