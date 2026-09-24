@@ -44,7 +44,7 @@ const V2Layout = ({ children }: { children: React.ReactNode }) => {
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
           <Link to="/" className="flex items-center gap-3">
             <img src={logoWhite} alt="C4 Consulting" className="h-6 w-auto" />
-            <span className="mono text-[11px] uppercase tracking-[0.2em]">C4 Consulting</span>
+            <span className="whitespace-nowrap mono text-[11px] uppercase tracking-[0.2em]">C4 Consulting</span>
           </Link>
 
           <nav className="hidden items-center gap-6 lg:flex">
@@ -64,7 +64,7 @@ const V2Layout = ({ children }: { children: React.ReactNode }) => {
             <Link
               to="/scan"
               onClick={() => trackEvent("cta_clicked", { payload: { label: "nav" } })}
-              className="rounded-full border border-panel-border px-5 py-2 mono text-[11px] uppercase tracking-[0.16em] transition-colors hover:border-panel-foreground"
+              className="whitespace-nowrap rounded-full border border-panel-border px-5 py-2 mono text-[11px] uppercase tracking-[0.16em] transition-colors hover:border-panel-foreground"
             >
               Scan My Property
             </Link>
