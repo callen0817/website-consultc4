@@ -8,6 +8,7 @@ import { NOT_ENOUGH_INFORMATION } from "@/lib/opportunity";
 import { promoteToLead } from "@/lib/opportunityStore";
 import ActionPackagePanel from "@/components/admin/ActionPackagePanel";
 import { toast } from "sonner";
+import { sendApprovedOutreach } from "@/lib/sendOutreach";
 
 interface Participant {
   id: string;
@@ -326,17 +327,18 @@ const OpportunityDetail = () => {
             </button>
             <button
               disabled={saving}
-              onClick={() =>
-                patch(
+              onClick={async () => {
+                await patch(
                   {
                     outreach_subject: subject,
                     outreach_body: body,
                     outreach_status: "READY_TO_SEND",
                     outreach_approved_at: new Date().toISOString(),
                   },
-                  "Approved — ready to send",
-                )
-              }
+                  "Approved",
+                );
+                await sendApprovedOutreach([o.id]);
+              }}
               className="btn-solid"
             >
               Approve
