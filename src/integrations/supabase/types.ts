@@ -1872,6 +1872,7 @@ export type Database = {
           recommended_method: string | null
           reference: string
           referrer: string | null
+          service_interest: string | null
           session_id: string | null
           size_unit: string | null
           size_unknown: boolean
@@ -1954,6 +1955,7 @@ export type Database = {
           recommended_method?: string | null
           reference?: string
           referrer?: string | null
+          service_interest?: string | null
           session_id?: string | null
           size_unit?: string | null
           size_unknown?: boolean
@@ -2036,6 +2038,7 @@ export type Database = {
           recommended_method?: string | null
           reference?: string
           referrer?: string | null
+          service_interest?: string | null
           session_id?: string | null
           size_unit?: string | null
           size_unknown?: boolean

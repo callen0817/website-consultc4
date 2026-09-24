@@ -132,6 +132,12 @@ const V2Layout = ({ children }: { children: React.ReactNode }) => {
                 <Link to="/remote-bim" className="hover:text-panel-foreground">Remote BIM</Link>
               </li>
               <li>
+                <Link to="/services/progress-capture" className="hover:text-panel-foreground">Progress Capture</Link>
+              </li>
+              <li>
+                <Link to="/services/portfolio-capture" className="hover:text-panel-foreground">Portfolio Capture</Link>
+              </li>
+              <li>
                 <Link to="/capabilities" className="hover:text-panel-foreground">Capabilities</Link>
               </li>
               <li>

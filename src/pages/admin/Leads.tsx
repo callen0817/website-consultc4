@@ -81,7 +81,7 @@ export const LeadTable = ({ statuses, title }: { statuses?: string[]; title: str
               {r.company_name && <span className="block text-xs text-muted-foreground">{r.company_name}</span>}
             </span>
             <span className="col-span-4 sm:col-span-2 text-muted-foreground">
-              {r.project_type ?? "—"}
+              {(r.project_type ?? "—").replace(/_/g, " ")}
               {r.campaign_slug && <span className="block mono text-[10px] uppercase tracking-[0.1em]">{r.campaign_slug}</span>}
             </span>
             <span className="col-span-4 sm:col-span-2 text-muted-foreground">

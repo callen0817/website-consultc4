@@ -51,6 +51,7 @@ const LIMITS: Record<string, number> = {
   referrer: 400,
   session_id: 80,
   priority: 20,
+  service_interest: 40,
 };
 
 /** Columns the public form is allowed to set. Anything else is ignored. */
@@ -68,7 +69,14 @@ const ALLOWED = new Set([
   "session_id", "lead_source", "campaign", "campaign_slug", "campaign_id",
   "landing_variant", "landing_page",
   "utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "referrer",
+  "service_interest",
 ]);
+
+/** Account-level programs: consultative sale, never auto-priced. */
+const PROGRAMS: Record<string, string> = {
+  PORTFOLIO_CAPTURE: "Portfolio Capture is an account-level engagement — call to discuss program scope. No automatic proposal.",
+  PROGRESS_CAPTURE: "Progress Capture needs a schedule and scope discussion — call before any proposal.",
+};
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i;
 
@@ -158,6 +166,16 @@ Deno.serve(async (req) => {
     low: (clean.estimate_low as number | null) ?? null,
     high: (clean.estimate_high as number | null) ?? null,
   });
+
+  const program = typeof clean.service_interest === "string" ? PROGRAMS[clean.service_interest] : undefined;
+  if (typeof clean.service_interest === "string" && !program) clean.service_interest = null;
+  if (program) {
+    // Programs never carry a public or automatic price.
+    for (const k of ["estimate_low", "estimate_high", "pricing_calculated"]) clean[k] = null;
+    clean.pricing_mode = "CUSTOM_REVIEW";
+    clean.next_action = "CALL";
+    clean.next_action_reason = program;
+  }
 
   const now = new Date().toISOString();
   const reference = `C4-${now.slice(2, 4)}${now.slice(5, 7)}-${crypto

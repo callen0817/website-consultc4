@@ -81,7 +81,7 @@ export const SERVICES: ServiceContent[] = [
     deliverables: ["Revit (RVT) existing-conditions model", "Registered point cloud (E57 and/or ReCap formats)", "Plans, sections and elevations from the model where scoped"],
     accuracy: `C4 typically provides BIM to LOD 300+ depending on scope. ${ACCURACY}`,
     projectTypes: ["Luxury residential", "Healthcare and occupied facilities", "Commercial and retail", "Hospitality and clubs", "Campus and mixed-use"],
-    related: ["/services/point-cloud-to-bim", "/services/3d-laser-scanning", "/services/existing-conditions", "/services/as-built-documentation"],
+    related: ["/services/point-cloud-to-bim", "/services/3d-laser-scanning", "/services/existing-conditions", "/services/as-built-documentation", "/services/portfolio-capture"],
     work: ["fisher-island-luxury-residential-scan-to-bim", "shattuck-hospital-mep-scan-to-bim"],
     faqs: [
       { q: "What level of development do you model to?", a: "C4 typically provides BIM to LOD 300+ depending on scope. The level is agreed per project and can vary by element — for example architectural elements at one level and MEP at another." },
@@ -192,7 +192,7 @@ export const SERVICES: ServiceContent[] = [
     deliverables: ["Registered point cloud (E57, ReCap RCP/RCS)", "CAD drawings or BIM model when scoped", "Imagery captured during scanning where available"],
     accuracy: ACCURACY,
     projectTypes: ["Commercial buildings", "Residential", "Healthcare", "Industrial facilities", "Historic structures"],
-    related: ["/services/lidar-scanning", "/services/scan-to-bim", "/services/reality-capture", "/resources/how-accurate-is-3d-laser-scanning"],
+    related: ["/services/lidar-scanning", "/services/scan-to-bim", "/services/reality-capture", "/resources/how-accurate-is-3d-laser-scanning", "/services/progress-capture"],
     work: ["fisher-island-luxury-residential-scan-to-bim", "woodward-camp-campus-reality-capture", "shattuck-hospital-mep-scan-to-bim"],
     faqs: [
       { q: "How accurate is 3D laser scanning?", a: ACCURACY },
@@ -253,7 +253,7 @@ export const SERVICES: ServiceContent[] = [
     inputs: ["What you're capturing", "Why — the deliverable and who uses it", "Location and access"],
     deliverables: ["Point clouds", "BIM and CAD", "Matterport virtual tours", "Photogrammetry models and orthomosaics", "Floor plans"],
     projectTypes: ["Buildings and interiors", "Facades and roofs", "Sites and landscape", "Infrastructure", "Industrial facilities"],
-    related: ["/services/3d-laser-scanning", "/services/matterport", "/services/drone-photogrammetry", "/services/scan-to-bim"],
+    related: ["/services/3d-laser-scanning", "/services/matterport", "/services/drone-photogrammetry", "/services/scan-to-bim", "/services/progress-capture", "/services/portfolio-capture"],
     work: ["woodward-camp-campus-reality-capture", "fisher-island-luxury-residential-scan-to-bim"],
     faqs: [{ q: "Which capture method do I need?", a: METHOD_NOTE }],
     image: "building",
@@ -278,7 +278,7 @@ export const SERVICES: ServiceContent[] = [
     deliverables: ["Registered point cloud", "Existing-condition CAD drawings", "Revit existing-conditions model"],
     accuracy: ACCURACY,
     projectTypes: ["Renovation and adaptive reuse", "Healthcare above-ceiling MEP", "Luxury residential", "Commercial and retail"],
-    related: ["/services/as-built-documentation", "/services/scan-to-bim", "/services/point-cloud-to-cad", "/resources/lod-200-vs-300-vs-350-existing-conditions"],
+    related: ["/services/as-built-documentation", "/services/scan-to-bim", "/services/point-cloud-to-cad", "/resources/lod-200-vs-300-vs-350-existing-conditions", "/services/progress-capture", "/services/portfolio-capture"],
     work: ["shattuck-hospital-mep-scan-to-bim", "fisher-island-luxury-residential-scan-to-bim"],
     faqs: [
       { q: "Can you capture above ceilings or inside walls?", a: "Scanning records what is visible. Above-ceiling MEP can be captured where ceiling tiles can be lifted or the space is accessible; concealed elements inside walls cannot be scanned." },
@@ -330,7 +330,7 @@ export const SERVICES: ServiceContent[] = [
     inputs: ["Property and areas to capture", "Purpose of the tour", "Access and staging"],
     deliverables: ["Matterport virtual tour", "Schematic floor plans where available", "Imagery"],
     projectTypes: ["Campus and mixed-use", "Residential", "Construction progress", "Facilities"],
-    related: ["/resources/3d-laser-scanning-vs-matterport", "/services/3d-laser-scanning", "/services/as-built-documentation", "/services/reality-capture"],
+    related: ["/resources/3d-laser-scanning-vs-matterport", "/services/3d-laser-scanning", "/services/as-built-documentation", "/services/reality-capture", "/services/progress-capture"],
     work: ["woodward-camp-campus-reality-capture"],
     faqs: [
       { q: "Is Matterport accurate enough for design?", a: "Matterport is excellent for visual documentation. For design, coordination or fabrication where tolerance matters, C4 recommends laser scanning, sometimes alongside Matterport." },
@@ -356,7 +356,7 @@ export const SERVICES: ServiceContent[] = [
     inputs: ["Site location", "Areas to capture", "Known airspace or property restrictions"],
     deliverables: ["Orthomosaic maps", "Photogrammetry 3D models", "Aerial imagery", "Integration with point cloud, CAD or BIM"],
     projectTypes: ["Roofs", "Sites and landscape", "Campuses", "Exterior facades"],
-    related: ["/services/reality-capture", "/services/lidar-scanning", "/services/existing-conditions"],
+    related: ["/services/reality-capture", "/services/lidar-scanning", "/services/existing-conditions", "/services/progress-capture"],
     work: ["woodward-camp-campus-reality-capture"],
     faqs: [
       { q: "Can you fly anywhere?", a: "No. Drone capture happens only where airspace rules, property permissions and site conditions allow it. Where flight isn't possible, C4 proposes ground-based alternatives." },
@@ -385,7 +385,7 @@ export const REMOTE: ServiceContent[] = [
     inputs: ["Registered point cloud: E57, or Autodesk ReCap RCP/RCS", "Scope and level of development", "Your templates or standards, if any"],
     deliverables: ["Revit/BIM existing-conditions models", "CAD existing-condition drawings", "Data-review notes"],
     projectTypes: ["Architects and engineers", "Scanning and survey firms", "Owners with archived scans", "International projects"],
-    related: ["/remote-scan-to-bim", "/remote-point-cloud-to-bim", "/remote-point-cloud-to-cad", "/services/point-cloud-to-bim"],
+    related: ["/remote-scan-to-bim", "/remote-point-cloud-to-bim", "/remote-point-cloud-to-cad", "/services/point-cloud-to-bim", "/services/portfolio-capture"],
     work: [],
     faqs: [
       { q: "Do you work with customers outside the US?", a: "Yes. Remote BIM/CAD production is geographically independent — C4 works with customers worldwide when usable data is supplied." },
@@ -743,6 +743,10 @@ export const SEO_ROUTES: SeoRoute[] = [
     "C4's reality capture and BIM services: 3D laser scanning, LiDAR, Scan-to-BIM, point cloud to BIM and CAD, Matterport, drone and existing conditions.", "service", 0.9),
   ...SERVICES.map((s) => r(s.path, s.title, s.description, "service", 0.8)),
   ...REMOTE.map((s) => r(s.path, s.title, s.description, "remote", 0.8)),
+  r("/services/progress-capture", "Construction Progress Capture & Reality Documentation | C4 Consulting",
+    "Recurring reality capture through construction and renovation: baseline, milestone and closeout laser scanning, Matterport and drone documentation from C4.", "service", 0.8),
+  r("/services/portfolio-capture", "Portfolio Reality Capture & Scan-to-BIM Programs | C4 Consulting",
+    "Multi-site 3D laser scanning and Scan-to-BIM programs: one C4 relationship and one standardized workflow across your properties, facilities and markets.", "service", 0.8),
   r("/locations", "Service Areas: Where C4 Captures On Site | C4 Consulting",
     "Markets where C4 provides on-site reality capture — Washington DC, New York, Miami, Atlanta, Houston and Los Angeles — plus remote BIM worldwide.", "location", 0.7),
   ...LOCATIONS.map((l) => r(l.path, l.title, l.description, "location", 0.7)),
@@ -770,7 +774,7 @@ export const NOINDEX_PREFIXES = ["/admin", "/scan", "/shop", "/scanar"];
 export const findRoute = (path: string) => SEO_ROUTES.find((x) => x.path === path);
 export const allContentPaths = () => new Set(SEO_ROUTES.map((x) => x.path));
 const STATIC_LABELS: Record<string, string> = {
-  "/": "Home", "/services": "All services", "/locations": "Locations", "/work": "Selected work",
+  "/": "Home", "/services": "All services", "/services/progress-capture": "Progress Capture", "/services/portfolio-capture": "Portfolio Capture", "/locations": "Locations", "/work": "Selected work",
   "/resources": "Resources", "/contact": "Contact C4", "/about": "About C4", "/capabilities": "Capabilities",
 };
 export const labelFor = (path: string): string =>

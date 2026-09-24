@@ -19,7 +19,7 @@ const useLanding = (variant: string) =>
     trackEvent("landing_viewed", { payload: { page: variant } });
   }, [variant]);
 
-const Crumbs = ({ items }: { items: { name: string; path: string }[] }) => (
+export const Crumbs = ({ items }: { items: { name: string; path: string }[] }) => (
   <nav aria-label="Breadcrumb" className="mono text-[11px] uppercase tracking-[0.16em] text-panel-muted">
     <ol className="flex flex-wrap gap-2">
       {items.map((it, i) => (
@@ -51,7 +51,7 @@ const Hero = ({ eyebrow, h1, lede, crumbs, image, alt }: { eyebrow: string; h1: 
   </section>
 );
 
-const Block = ({ title, children }: { title: string; children: React.ReactNode }) => (
+export const Block = ({ title, children }: { title: string; children: React.ReactNode }) => (
   <section className="border-b border-panel-border">
     <div className="mx-auto grid max-w-6xl gap-6 px-6 py-14 lg:grid-cols-12">
       <h2 className="font-display text-2xl tracking-tight sm:text-3xl lg:col-span-4">{title}</h2>
@@ -60,7 +60,7 @@ const Block = ({ title, children }: { title: string; children: React.ReactNode }
   </section>
 );
 
-const List = ({ items }: { items: string[] }) => (
+export const List = ({ items }: { items: string[] }) => (
   <ul className="space-y-3">
     {items.map((i) => (
       <li key={i} className="flex gap-3"><span className="mt-2 h-1 w-3 shrink-0 bg-accent" aria-hidden />{i}</li>
@@ -68,7 +68,7 @@ const List = ({ items }: { items: string[] }) => (
   </ul>
 );
 
-const LinkGrid = ({ paths }: { paths: string[] }) => (
+export const LinkGrid = ({ paths }: { paths: string[] }) => (
   <ul className="grid gap-px bg-panel-border sm:grid-cols-2">
     {paths.map((p) => (
       <li key={p} className="bg-panel">
@@ -198,6 +198,10 @@ export const ServicesIndex = () => {
           </div>
         </div>
       </section>
+      <Block title="Programs">
+        <p className="mb-6">Capture once, capture over time, or standardize capture across many properties.</p>
+        <LinkGrid paths={["/services/progress-capture", "/services/portfolio-capture"]} />
+      </Block>
       <Block title="Remote BIM and CAD">
         <p className="mb-6">Already have scan data? C4 works from supplied point clouds for customers worldwide — no site visit required.</p>
         <LinkGrid paths={REMOTE.map((r) => r.path)} />
@@ -251,6 +255,10 @@ export const LocationPage = () => {
       <Block title="Common project types"><List items={l.projectTypes} /></Block>
       <Block title="Remote BIM"><p className="mb-6">If the building has already been scanned, C4 can model it remotely without scheduling a visit.</p><LinkGrid paths={["/remote-bim", "/services/point-cloud-to-bim"]} /></Block>
       <WorkCards slugs={l.work} label="Related work" />
+      <Block title="Multiple properties?">
+        <p className="mb-6">C4 can coordinate standardized capture across locations in several markets, with remote BIM and CAD production for all of them.</p>
+        <LinkGrid paths={["/services/portfolio-capture", "/services/progress-capture"]} />
+      </Block>
       <Closing />
     </V2Layout>
   );

@@ -8,6 +8,7 @@ import ScanarLegacy from "./pages/ScanarLegacy";
 import Privacy from "./pages/Privacy";
 import { GlobalSeo } from "./seo/Seo";
 import { ServicesIndex, ServicePage, RemotePage, LocationsIndex, LocationPage, ProjectPage, ResourcesIndex, ResourcePage, BrandedNotFound } from "./pages/seo/SeoPages";
+import { PortfolioCapturePage, ProgressCapturePage } from "./pages/seo/ProgramPages";
 import SeoAdmin from "./pages/admin/SeoAdmin";
 import V2Home from "./pages/v2/V2Home";
 import V2Work from "./pages/v2/V2Work";
@@ -61,6 +62,8 @@ const App = () => (
         <Route path="/v2/scan" element={<Navigate to="/scan" replace />} />
         <Route path="/projects" element={<Navigate to="/work" replace />} />
         <Route path="/services" element={<ServicesIndex />} />
+        <Route path="/services/portfolio-capture" element={<PortfolioCapturePage />} />
+        <Route path="/services/progress-capture" element={<ProgressCapturePage />} />
         <Route path="/services/:slug" element={<ServicePage />} />
         <Route path="/remote-bim" element={<RemotePage slug="remote-bim" />} />
         <Route path="/remote-scan-to-bim" element={<RemotePage slug="remote-scan-to-bim" />} />
