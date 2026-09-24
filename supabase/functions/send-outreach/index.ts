@@ -1,0 +1,88 @@
+/**
+ * Sends outreach that C4 has already approved (status READY_TO_SEND) via Resend.
+ * Staff JWT only. Never sends unapproved, demo, already-sent, or priced drafts.
+ * Body: { ids: string[] }  (max 50 per call)
+ */
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+
+const cors = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+const json = (b: unknown, s = 200) =>
+  new Response(JSON.stringify(b), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
+
+const GATEWAY_URL = "https://connector-gateway.lovable.dev/resend";
+const FROM = "Chris Cocca — C4 Consulting <chris@consultc4.com>";
+const REPLY_TO = "chris@consultc4.com";
+const PRICE = /\$\s?\d|\bUSD\b|per\s+(square\s+foot|sf)\b/i;
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response(null, { headers: cors });
+  try {
+    const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
+    const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
+    if (!LOVABLE_API_KEY || !RESEND_API_KEY) return json({ error: "Email sending is not configured" }, 500);
+
+    const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
+      auth: { persistSession: false },
+    });
+    const token = (req.headers.get("authorization") ?? "").replace("Bearer ", "");
+    const { data: u } = await admin.auth.getUser(token);
+    if (!u?.user) return json({ error: "Unauthorized" }, 401);
+    const { data: roles } = await admin.from("user_roles").select("role").eq("user_id", u.user.id);
+    if (!(roles ?? []).some((r: any) => r.role === "admin" || r.role === "staff")) return json({ error: "Forbidden" }, 403);
+
+    const body = await req.json().catch(() => ({}));
+    const ids: string[] = Array.isArray(body.ids) ? body.ids.filter((x: unknown) => typeof x === "string").slice(0, 50) : [];
+    if (!ids.length) return json({ error: "ids required" }, 400);
+
+    const { data: rows, error } = await admin
+      .from("opportunities")
+      .select("id,email,outreach_status,outreach_subject,outreach_body,outreach_sent_at,is_demo")
+      .in("id", ids);
+    if (error) return json({ error: error.message }, 500);
+
+    const results: { id: string; status: "sent" | "skipped" | "failed"; reason?: string }[] = [];
+    for (const r of rows ?? []) {
+      const skip = (reason: string) => results.push({ id: r.id, status: "skipped", reason });
+      if (r.outreach_status !== "READY_TO_SEND") { skip("not approved"); continue; }
+      if (r.outreach_sent_at) { skip("already sent"); continue; }
+      if (r.is_demo) { skip("demo record"); continue; }
+      if (!r.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(r.email)) { skip("no valid email"); continue; }
+      if (!r.outreach_subject || !r.outreach_body) { skip("empty draft"); continue; }
+      if (PRICE.test(r.outreach_subject) || PRICE.test(r.outreach_body)) { skip("draft contains pricing"); continue; }
+
+      const res = await fetch(`${GATEWAY_URL}/emails`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${LOVABLE_API_KEY}`,
+          "X-Connection-Api-Key": RESEND_API_KEY,
+          "Idempotency-Key": `c4-outreach-${r.id}`,
+        },
+        body: JSON.stringify({ from: FROM, to: [r.email], reply_to: REPLY_TO, subject: r.outreach_subject, text: r.outreach_body }),
+      });
+      const text = await res.text();
+      const now = new Date().toISOString();
+      if (!res.ok) {
+        console.error(`Resend failed [${res.status}]: ${text}`);
+        await admin.from("opportunities").update({ outreach_send_error: `[${res.status}] ${text}`.slice(0, 500) }).eq("id", r.id);
+        results.push({ id: r.id, status: "failed", reason: `[${res.status}] ${text}`.slice(0, 200) });
+        continue;
+      }
+      let sendId: string | null = null;
+      try { sendId = JSON.parse(text).id ?? null; } catch { /* ignore */ }
+      await admin.from("opportunities").update({
+        outreach_status: "SENT", outreach_sent_at: now, outreach_send_id: sendId,
+        outreach_send_error: null, last_activity_at: now,
+      }).eq("id", r.id);
+      results.push({ id: r.id, status: "sent" });
+    }
+    const count = (s: string) => results.filter((x) => x.status === s).length;
+    return json({ sent: count("sent"), skipped: count("skipped"), failed: count("failed"), results });
+  } catch (e) {
+    return json({ error: (e as Error).message }, 500);
+  }
+});
