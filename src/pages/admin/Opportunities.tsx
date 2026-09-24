@@ -6,6 +6,7 @@ import { money } from "@/lib/estimate";
 import { OUTREACH_STATUSES } from "@/config/opportunityRules";
 import { NOT_ENOUGH_INFORMATION } from "@/lib/opportunity";
 import { processNewSignals } from "@/lib/opportunityStore";
+import { sendApprovedOutreach } from "@/lib/sendOutreach";
 import { toast } from "sonner";
 
 export interface OpportunityRow {
@@ -187,9 +188,8 @@ const Opportunities = () => {
           .update({ ...fields, last_activity_at: new Date().toISOString() })
           .in("id", ids);
         if (error) throw error;
-        toast.success(
-          `${ids.length} updated — ${action === "approve" ? "approved for review" : action === "sent" ? "marked sent" : "marked not interested"}`,
-        );
+        if (action === "approve") await sendApprovedOutreach(ids);
+        else toast.success(`${ids.length} updated — ${action === "sent" ? "marked sent" : "marked not interested"}`);
       }
       setSelected(new Set());
       await load();

@@ -4,6 +4,7 @@ import AdminShell from "./AdminShell";
 import { supabase } from "@/integrations/supabase/client";
 import { promoteToLead } from "@/lib/opportunityStore";
 import { toast } from "sonner";
+import { sendApprovedOutreach } from "@/lib/sendOutreach";
 import { PriorityBadge } from "./Opportunities";
 
 interface Row {
@@ -97,7 +98,7 @@ const OpportunityOutreach = () => {
       {selected.size > 0 && (
         <div className="sticky top-14 z-30 mt-3 flex flex-wrap items-center gap-3 border border-foreground bg-background p-3 lg:top-[68px]">
           <span className="mono text-[10px] uppercase tracking-[0.12em]">{selected.size} selected</span>
-          <button disabled={busy} onClick={() => batch({ outreach_status: "READY_TO_SEND", outreach_approved_at: new Date().toISOString() }, "Approved")} className="btn-solid">
+          <button disabled={busy} onClick={async () => { const ids = [...selected]; await batch({ outreach_status: "READY_TO_SEND", outreach_approved_at: new Date().toISOString() }, "Approved"); await sendApprovedOutreach(ids); load(); }} className="btn-solid">
             Approve
           </button>
           <button disabled={busy} onClick={() => batch({ outreach_status: "SENT" }, "Marked sent")} className="btn-outline">
@@ -165,7 +166,7 @@ const OpportunityOutreach = () => {
                 <p className="mt-1 break-all text-xs text-muted-foreground">{r.outreach_url ?? r.outreach_landing_page ?? "—"}</p>
                 <div className="mt-5 flex flex-wrap gap-3">
                   <button
-                    onClick={() => patch(r.id, { outreach_status: "READY_TO_SEND", outreach_approved_at: new Date().toISOString() }, "Approved")}
+                    onClick={async () => { await patch(r.id, { outreach_status: "READY_TO_SEND", outreach_approved_at: new Date().toISOString() }, "Approved"); await sendApprovedOutreach([r.id]); load(); }}
                     className="btn-solid"
                   >
                     Approve

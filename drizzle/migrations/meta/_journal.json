@@ -127,6 +127,13 @@
       "when": 1789934887038,
       "tag": "0017_fix_daily_acquisition_http",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1790282823884,
+      "tag": "0018_resend_outreach_and_digest",
+      "breakpoints": true
     }
   ]
 }

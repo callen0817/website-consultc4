@@ -24,4 +24,4 @@
 - [ ] Internal profit math review still open.
 
 ## Daily admin email
-- [ ] USER ACTION: configure a C4-owned sender domain. Once active, add one private, deterministic daily highlights email after acquisition finishes: new opportunities, responses due, proposal movement, source failures, and other actionable exceptions. No paid AI and no customer outreach.
+- [x] Resend connected (consultc4.com verified). Daily highlights email at 11:00 UTC to chris@consultc4.com; approved outreach auto-sends. Original: add one private, deterministic daily highlights email after acquisition finishes: new opportunities, responses due, proposal movement, source failures, and other actionable exceptions. No paid AI and no customer outreach.
