@@ -136,21 +136,23 @@ Deno.serve(async (req) => {
       };
       if (action === "OFFER_OPTIONAL_V2") {
         // Preserve the approved message exactly: keep a history copy, offer V2 alongside.
-        await admin.from("outreach_drafts").insert([
-          { ...base, generator: "LEGACY_V1", template_family: "LEGACY", template_version: "1.0.0", subject: r.outreach_subject ?? "", body: r.outreach_body, status: "APPROVED_PRESERVED", evidence_snapshot: { preserved_from: "opportunities.outreach_body" } },
-          { ...base, version: 2, status: "OPTIONAL_V2" },
-        ]);
+        const h = await admin.from("outreach_drafts").insert({ ...base, version: 1, generator: "LEGACY_V1", template_family: "LEGACY", template_version: "1.0.0", subject: r.outreach_subject ?? "", body: r.outreach_body, status: "APPROVED_PRESERVED", evidence_snapshot: { preserved_from: "opportunities.outreach_body" } });
+        if (h.error) throw h.error;
+        const v = await admin.from("outreach_drafts").insert({ ...base, version: 2, status: "OPTIONAL_V2" });
+        if (v.error) throw v.error;
         result.optionalOffered++;
         result.preservedApproved++;
         continue;
       }
       if (action === "REGENERATE") {
-        await admin.from("outreach_drafts").insert({ ...base, generator: "LEGACY_V1", template_family: "LEGACY", template_version: "1.0.0", subject: r.outreach_subject ?? "", body: r.outreach_body, status: "SUPERSEDED" });
+        const h = await admin.from("outreach_drafts").insert({ ...base, version: 1, generator: "LEGACY_V1", template_family: "LEGACY", template_version: "1.0.0", subject: r.outreach_subject ?? "", body: r.outreach_body, status: "SUPERSEDED" });
+        if (h.error) throw h.error;
       }
       // Only the copy changes; status and every decision stay exactly as they are.
       const { error } = await admin.from("opportunities").update({ outreach_subject: d.subject, outreach_body: d.body }).eq("id", r.id);
       if (error) throw error;
-      await admin.from("outreach_drafts").insert({ ...base, version: 2, status: "ACTIVE_V2" });
+      const v = await admin.from("outreach_drafts").insert({ ...base, version: 2, status: "ACTIVE_V2" });
+      if (v.error) throw v.error;
       if (action === "REGENERATE") result.regenerated++;
       else result.generatedNew++;
     } catch (e) {
