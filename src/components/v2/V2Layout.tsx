@@ -5,8 +5,10 @@ import logoWhite from "@/assets/logo.png";
 import { trackEvent } from "@/lib/funnel";
 
 const nav = [
-  { to: "/work", label: "Selected Work" },
-  { to: "/capabilities", label: "Capabilities" },
+  { to: "/services", label: "Services" },
+  { to: "/work", label: "Work" },
+  { to: "/locations", label: "Locations" },
+  { to: "/resources", label: "Resources" },
   { to: "/about", label: "About" },
   { to: "/contact", label: "Contact" },
 ];
@@ -45,7 +47,7 @@ const V2Layout = ({ children }: { children: React.ReactNode }) => {
             <span className="mono text-[11px] uppercase tracking-[0.2em]">C4 Consulting</span>
           </Link>
 
-          <nav className="hidden items-center gap-7 md:flex">
+          <nav className="hidden items-center gap-6 lg:flex">
             {nav.map((n) => (
               <NavLink
                 key={n.to}
@@ -69,7 +71,7 @@ const V2Layout = ({ children }: { children: React.ReactNode }) => {
           </nav>
 
           <button
-            className="md:hidden"
+            className="lg:hidden"
             aria-label={open ? "Close menu" : "Open menu"}
             onClick={() => setOpen(!open)}
           >
@@ -78,7 +80,7 @@ const V2Layout = ({ children }: { children: React.ReactNode }) => {
         </div>
 
         {open && (
-          <nav className="border-t border-panel-border bg-panel md:hidden">
+          <nav className="border-t border-panel-border bg-panel lg:hidden">
             <div className="mx-auto flex max-w-6xl flex-col px-6 py-3">
               {nav.map((n) => (
                 <NavLink
@@ -127,6 +129,12 @@ const V2Layout = ({ children }: { children: React.ReactNode }) => {
                 <Link to="/scan" className="hover:text-panel-foreground">Scan My Property</Link>
               </li>
               <li>
+                <Link to="/remote-bim" className="hover:text-panel-foreground">Remote BIM</Link>
+              </li>
+              <li>
+                <Link to="/capabilities" className="hover:text-panel-foreground">Capabilities</Link>
+              </li>
+              <li>
                 <Link to="/privacy" className="hover:text-panel-foreground">Privacy</Link>
               </li>
             </ul>
@@ -151,7 +159,7 @@ const V2Layout = ({ children }: { children: React.ReactNode }) => {
         <div className="border-t border-panel-border">
           <div className="mx-auto flex max-w-6xl flex-col gap-2 px-6 py-6 mono text-[11px] tracking-[0.12em] text-panel-muted sm:flex-row sm:justify-between">
             <p>© {new Date().getFullYear()} C4 Consulting</p>
-            <p>DMV · NYC · Miami · Houston · Los Angeles · Worldwide</p>
+            <p>DC · New York · Miami · Atlanta · Houston · Los Angeles · Remote BIM worldwide</p>
           </div>
         </div>
       </footer>

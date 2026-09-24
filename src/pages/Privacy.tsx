@@ -1,4 +1,3 @@
-import { Helmet } from "react-helmet-async";
 import SiteLayout from "@/components/SiteLayout";
 
 const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
@@ -10,13 +9,6 @@ const Section = ({ title, children }: { title: string; children: React.ReactNode
 
 const Privacy = () => (
   <SiteLayout>
-    <Helmet>
-      <title>Privacy Policy | C4 Consulting</title>
-      <meta
-        name="description"
-        content="How C4 Consulting collects, uses and protects the information you submit through this website."
-      />
-    </Helmet>
 
     <div className="container mx-auto max-w-3xl px-6 py-20">
       <p className="mono text-[11px] uppercase tracking-[0.16em] text-accent">Legal</p>

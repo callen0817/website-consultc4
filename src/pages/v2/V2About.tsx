@@ -1,4 +1,3 @@
-import { Helmet } from "react-helmet-async";
 import V2Layout, { V2Cta } from "@/components/v2/V2Layout";
 import captureBuilding from "@/assets/capture-building.jpg";
 
@@ -36,14 +35,6 @@ const record = [
 
 const V2About = () => (
   <V2Layout>
-    <Helmet>
-      <title>About — C4 Consulting</title>
-      <meta
-        name="description"
-        content="C4 Consulting was founded by Christopher Allen, a construction technology executive with 15+ years leading BIM/VDC programs, reality capture initiatives and digital transformation."
-      />
-      <link rel="canonical" href="https://consultc4.com/about" />
-    </Helmet>
 
     <section className="border-b border-panel-border">
       <div className="mx-auto grid max-w-6xl items-end gap-10 px-6 pb-16 pt-32 sm:pt-40 lg:grid-cols-12">
