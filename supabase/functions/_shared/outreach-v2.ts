@@ -101,7 +101,9 @@ const tidy = (s: string | null | undefined) => {
 
 /** Address display. Rejects values that are clearly not a street address. */
 export const displayAddress = (a?: string | null) => {
-  const t = tidy(a);
+  // Street line only: drop ", City, ST 12345" and trailing "City TX 77449".
+  const street = (a ?? "").split(",")[0].replace(/\s+[A-Za-z .]+\s+[A-Z]{2}\s+\d{5}(-\d{4})?$/, "").trim();
+  const t = tidy(street)?.replace(/\b(Nw|Ne|Sw|Se)\b/g, (m) => m.toUpperCase()) ?? null;
   if (!t || t.length > 60 || !/\d/.test(t) || /undefined|null/i.test(t)) return null;
   return t.replace(/,\s*$/, "");
 };
@@ -124,6 +126,8 @@ export const teamName = (company?: string | null) => {
   if (!c || c.length > 32 || /\d/.test(c)) return null;
   if (/\b(trust|trustee|estate|owner|holdings?|properties|realty|associates? of|unknown|n\/a|none|individual|homeowner)\b/i.test(c)) return null;
   if (c.split(/\s+/).length > 4) return null;
+  // Must read as a firm, not a person: require a firm word in the name.
+  if (!/\b(architect\w*|design|studio|construction|builders?|building|contracting|contractors?|engineer\w*|group|partners|associates|restoration|roofing|development|developers|management|consult\w*)\b/i.test(c)) return null;
   return isShouting(c) ? titleCase(c) : c;
 };
 
@@ -274,7 +278,7 @@ export function renderOutreachV2(f: V2Facts): V2Draft {
         : f.signalType === "PERMIT" && address
           ? [
               label ? `I came across the permit for the ${label} at ${address}.` : null,
-              label && scope && DESIGN_SCOPES.includes(scope)
+              label && scope && DESIGN_SCOPES.includes(scope) && ["SCAN_TO_BIM", "FIELD_CONDITIONS", "OWNER_RECORD"].includes(angle)
                 ? `I came across the ${label} permit for ${address} and wanted to reach out in case ${teamRef} still needs existing-condition documentation.`
                 : null,
               label && team ? `I noticed your team is listed on the ${label} permit at ${address}.` : null,
@@ -353,7 +357,7 @@ export function renderOutreachV2(f: V2Facts): V2Draft {
             "Happy to outline what a milestone-based capture plan would look like for the project.",
           ]
         : [
-            scope && DESIGN_SCOPES.includes(scope)
+            scope && DESIGN_SCOPES.includes(scope) && ["SCAN_TO_BIM", "FIELD_CONDITIONS", "OWNER_RECORD"].includes(angle)
               ? "If the existing-conditions scope hasn't been completed yet, I can take a look at the project information and suggest a capture approach."
               : null,
             "Happy to review the project and let you know what capture approach would make sense.",
