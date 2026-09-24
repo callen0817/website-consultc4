@@ -2150,6 +2150,9 @@ export type Database = {
           outreach_approved_by: string | null
           outreach_body: string | null
           outreach_landing_page: string | null
+          outreach_send_error: string | null
+          outreach_send_id: string | null
+          outreach_sent_at: string | null
           outreach_status: string
           outreach_subject: string | null
           outreach_url: string | null
@@ -2265,6 +2268,9 @@ export type Database = {
           outreach_approved_by?: string | null
           outreach_body?: string | null
           outreach_landing_page?: string | null
+          outreach_send_error?: string | null
+          outreach_send_id?: string | null
+          outreach_sent_at?: string | null
           outreach_status?: string
           outreach_subject?: string | null
           outreach_url?: string | null
@@ -2380,6 +2386,9 @@ export type Database = {
           outreach_approved_by?: string | null
           outreach_body?: string | null
           outreach_landing_page?: string | null
+          outreach_send_error?: string | null
+          outreach_send_id?: string | null
+          outreach_sent_at?: string | null
           outreach_status?: string
           outreach_subject?: string | null
           outreach_url?: string | null
@@ -3495,6 +3504,7 @@ export type Database = {
       intel_norm: { Args: { t: string }; Returns: string }
       intel_norm_company: { Args: { t: string }; Returns: string }
       run_daily_acquisition: { Args: never; Returns: number }
+      run_daily_digest: { Args: never; Returns: number }
       verify_acquisition_cron_token: {
         Args: { _token: string }
         Returns: boolean
