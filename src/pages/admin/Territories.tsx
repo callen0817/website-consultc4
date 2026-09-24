@@ -48,21 +48,12 @@ const Territories = () => {
     setLoading(true);
     const [t, p] = await Promise.all([
       supabase.from("service_territories").select("*").order("name"),
-      supabase
-        .from("intel_properties")
-        .select("territory_id,territory_rule_result,territory_capture_tier")
-        .limit(20000),
+      supabase.rpc("territory_coverage"),
     ]);
     if (t.error) setError(t.error.message);
     setRows((t.data ?? []) as Territory[]);
-    const tally = new Map<string, Coverage>();
-    for (const r of (p.data ?? []) as Omit<Coverage, "count">[]) {
-      const key = `${r.territory_id ?? "none"}|${r.territory_rule_result}|${r.territory_capture_tier}`;
-      const existing = tally.get(key);
-      if (existing) existing.count += 1;
-      else tally.set(key, { ...r, count: 1 });
-    }
-    setCoverage([...tally.values()].sort((a, b) => b.count - a.count));
+    // Grouped in the database over every property — no row cap.
+    setCoverage(((p.data ?? []) as unknown as Coverage[]).map((r) => ({ ...r, count: Number(r.count) })));
     setLoading(false);
   };
 

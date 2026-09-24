@@ -3507,12 +3507,38 @@ export type Database = {
       intel_norm: { Args: { t: string }; Returns: string }
       intel_norm_company: { Args: { t: string }; Returns: string }
       opportunity_filter_options: { Args: never; Returns: Json }
+      performance_report: {
+        Args: { _include_test?: boolean }
+        Returns: {
+          actionable: number
+          bucket: string
+          contacted: number
+          dimension: string
+          lost: number
+          opportunities: number
+          proposals: number
+          replied: number
+          revenue: number
+          won: number
+        }[]
+      }
+      permit_intel_stats: { Args: never; Returns: Json }
       run_daily_acquisition: { Args: never; Returns: number }
       run_daily_digest: { Args: never; Returns: number }
+      territory_coverage: {
+        Args: never
+        Returns: {
+          count: number
+          territory_capture_tier: string
+          territory_id: string
+          territory_rule_result: string
+        }[]
+      }
       verify_acquisition_cron_token: {
         Args: { _token: string }
         Returns: boolean
       }
+      work_queue_counts: { Args: never; Returns: Json }
     }
     Enums: {
       app_role: "admin" | "staff"

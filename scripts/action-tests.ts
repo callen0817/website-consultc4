@@ -154,9 +154,13 @@ check(
   });
   check("Architect family selected from title", draft.family === "ARCHITECT", draft.family);
   check("Draft greets by verified first name", draft.body.startsWith("Hi Sarah,"));
-  check("Draft mentions the market", draft.body.includes("the DC area"));
+  check("Draft references the verified property", draft.body.includes("123 Main Street NW") || draft.subject.includes("123 Main Street NW"));
   check("Cold draft contains no pricing", !draftMentionsPricing(draft.body));
-  check("Draft never claims permit knowledge", !/permit|we saw|we noticed|tracking your/i.test(draft.body));
+  // C4_OUTREACH_V2 (approved): may cite the public permit record, never surveillance
+  // phrasing, never a claim that the recipient needs scanning.
+  check("Draft uses no surveillance phrasing", !/we saw|i saw|we noticed|tracking your|monitor/i.test(draft.body));
+  check("Draft never claims the recipient needs scanning", !/you need|you're going to need|you will need/i.test(draft.body));
+  check("Never 'Hi there'", !/hi there/i.test(draft.body));
   check("Template version recorded", draft.templateVersion.length > 0);
   check("Zero AI dependency", draft.containsPricing === false);
 }

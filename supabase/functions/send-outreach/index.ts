@@ -53,6 +53,7 @@ Deno.serve(async (req) => {
       if (!r.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(r.email)) { skip("no valid email"); continue; }
       if (!r.outreach_subject || !r.outreach_body) { skip("empty draft"); continue; }
       if (PRICE.test(r.outreach_subject) || PRICE.test(r.outreach_body)) { skip("draft contains pricing"); continue; }
+      if (/localhost|lovable\.app|127\.0\.0\.1/i.test(r.outreach_body)) { skip("draft links to a non-production address"); continue; }
 
       const res = await fetch(`${GATEWAY_URL}/emails`, {
         method: "POST",

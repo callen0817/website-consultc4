@@ -10,7 +10,9 @@
  *  - a variable that is missing is simply omitted, never guessed
  */
 
-export const TEMPLATE_VERSION = "1.0.0";
+import { renderOutreachV2, OUTREACH_V2_VERSION } from "../../supabase/functions/_shared/outreach-v2";
+
+export const TEMPLATE_VERSION = OUTREACH_V2_VERSION;
 
 export type TemplateFamily =
   | "ARCHITECT"
@@ -210,40 +212,36 @@ const FAMILY_COPY: Record<TemplateFamily, { subject: (i: TemplateInput) => strin
   },
 };
 
-/** Assembles the draft. Every inserted value comes from retained evidence. */
-export function renderOutreachDraft(input: TemplateInput): RenderedDraft {
+/**
+ * Assembles the draft via C4_OUTREACH_V2 (deterministic, zero AI). The family
+ * is still reported for existing filters/analytics.
+ */
+export function renderOutreachDraft(input: TemplateInput & { seed?: string }): RenderedDraft {
   const family = selectTemplateFamily(input);
-  const copy = FAMILY_COPY[family];
-  const used: string[] = [];
-  const name = firstName(input.contactName);
-  if (name) used.push("first_name");
-  if (input.company) used.push("company");
-  if (placeLabel(input)) used.push("property");
-  if (marketPhrase(input)) used.push("market");
-  if (input.services.length) used.push("services");
-
-  const greeting = name ? `Hi ${name},` : "Hello,";
-  const body = [
-    greeting,
-    "",
-    copy.lead(input),
-    "",
-    copy.value(input),
-    "",
-    copy.cta(input),
-    ...(input.link ? ["", input.link] : []),
-    "",
-    (input.signature ?? SIGNATURE).name,
-    (input.signature ?? SIGNATURE).company,
-  ].join("\n");
-
+  const d = renderOutreachV2({
+    seed: input.seed ?? `${input.company ?? ""}|${input.address ?? ""}|${input.propertyName ?? ""}`,
+    signalType: input.inbound ? "INBOUND" : input.address || input.projectCategory ? "PERMIT" : "ACCOUNT",
+    scopeText: input.projectCategory ?? "",
+    organizationType: input.organizationType ?? null,
+    contactName: input.contactName ?? null,
+    contactTitle: input.contactTitle ?? null,
+    company: input.company ?? null,
+    propertyName: input.propertyName ?? null,
+    address: input.address ?? null,
+    city: input.city ?? null,
+    state: input.state ?? null,
+    marketLabel: input.marketLabel ?? null,
+    services: input.services,
+    existingClient: Boolean(input.existingClient),
+    link: input.link ?? null,
+  });
   return {
     family,
-    templateVersion: TEMPLATE_VERSION,
-    subject: copy.subject(input),
-    body,
+    templateVersion: OUTREACH_V2_VERSION,
+    subject: d.subject,
+    body: d.body,
     containsPricing: false,
-    variablesUsed: used,
+    variablesUsed: Object.keys(d.factsUsed),
   };
 }
 

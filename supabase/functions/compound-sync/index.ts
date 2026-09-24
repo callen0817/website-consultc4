@@ -117,6 +117,19 @@ function eventPoint(geometry: Record<string, unknown>): { lat: number; lon: numb
 
 /* ------------------------------------------------------------------- server */
 
+// deno-lint-ignore no-explicit-any
+async function pageAll(fetchPage: (from: number, to: number) => any): Promise<any[]> {
+  // deno-lint-ignore no-explicit-any
+  const out: any[] = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await fetchPage(from, from + 999);
+    if (error) throw new Error(`paged load failed: ${error.message}`);
+    out.push(...(data ?? []));
+    if (!data || data.length < 1000) break;
+  }
+  return out;
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
@@ -167,11 +180,11 @@ Deno.serve(async (req) => {
       .not("geometry", "is", null)
       .gte("starts_at", since)
       .limit(5000);
-    const { data: props } = await supabase.from("intel_properties")
-      .select("id,latitude,longitude,spatial_eligibility")
-      .limit(20000);
-    const { data: elig } = await supabase.from("intel_properties")
-      .select("spatial_eligibility").limit(50000);
+    // Paged reads: a single request is capped at 1,000 rows by the API, which
+    // previously dropped every property/signal past the first 1,000.
+    const props = await pageAll((f, t) => supabase.from("intel_properties")
+      .select("id,latitude,longitude,spatial_eligibility").order("id").range(f, t));
+    const elig = props;
     for (const p of elig ?? []) {
       if (p.spatial_eligibility === "SPATIAL_MATCH_READY") stats.spatialMatchReady++;
       else if (p.spatial_eligibility === "SPATIAL_MATCH_PENDING") stats.spatialMatchPending++;
@@ -234,10 +247,9 @@ Deno.serve(async (req) => {
     }
 
     /* ----------------- match intersections against permit signals + projects */
-    const { data: permits, error: permitErr } = await supabase.from("opportunity_signals")
+    const permits = await pageAll((f, t) => supabase.from("opportunity_signals")
       .select("id,opportunity_id,signal_date,permit_status,trigger,metadata,relevance")
-      .eq("signal_type", "PERMIT").eq("is_demo", false).limit(20000);
-    if (permitErr) throw new Error(`permit signal load failed: ${permitErr.message}`);
+      .eq("signal_type", "PERMIT").eq("is_demo", false).order("id").range(f, t));
     stats.permitSignalsLoaded = (permits ?? []).length;
     const oppIds = [...new Set((permits ?? []).map((s) => s.opportunity_id))];
     // Bounded `in` chunks: a single filter with hundreds of ids overruns the

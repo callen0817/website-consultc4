@@ -387,6 +387,7 @@ export function buildActionPackage(ctx: PackageContext, opts?: { draftStatus?: s
   const draft =
     opts?.generateDraft !== false && act.actionability === "ACTIONABLE" && recipient
       ? renderOutreachDraft({
+          seed: ctx.subjectId,
           organizationType: i.organizationType ?? null,
           contactTitle: recipient.title ?? null,
           contactName: recipient.name,

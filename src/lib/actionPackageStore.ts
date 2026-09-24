@@ -425,7 +425,7 @@ export async function qualifyBatch(opts: {
 
   let query = supabase.from("opportunities").select("*").order("last_activity_at", { ascending: false }).limit(limit);
   if (opts.ids?.length) query = supabase.from("opportunities").select("*").in("id", opts.ids).limit(limit);
-  else if (opts.onlyUnqualified) query = query.is("actionability", null);
+  else if (opts.onlyUnqualified) query = query.is("actionability", null).neq("outreach_status", "NOT_INTERESTED");
 
   const { data, error } = await query;
   if (error) throw error;
@@ -452,16 +452,27 @@ export async function qualifyBatch(opts: {
  * silently replacing the stored package or draft.
  */
 export async function detectOutdated(limit = 200): Promise<{ checked: number; outdated: number }> {
-  const { data } = await supabase
-    .from("action_packages")
-    .select("id,opportunity_id,lead_id,evidence_fingerprint")
-    .eq("is_current", true)
-    .eq("outdated", false)
-    .limit(limit);
+  // Keyset pages over every current package (previously: the same first 200 each time).
+  const data: Row[] = [];
+  let after = "00000000-0000-0000-0000-000000000000";
+  for (;;) {
+    const { data: page } = await supabase
+      .from("action_packages")
+      .select("id,opportunity_id,lead_id,evidence_fingerprint")
+      .eq("is_current", true)
+      .eq("outdated", false)
+      .gt("id", after)
+      .order("id")
+      .limit(limit);
+    const rows = (page ?? []) as Row[];
+    data.push(...rows);
+    if (rows.length < limit) break;
+    after = rows[rows.length - 1].id;
+  }
 
   let outdated = 0;
   let checked = 0;
-  for (const row of (data ?? []) as Row[]) {
+  for (const row of data) {
     const isOpportunity = Boolean(row.opportunity_id);
     const table = isOpportunity ? "opportunities" : "leads";
     const subjectId = row.opportunity_id ?? row.lead_id;

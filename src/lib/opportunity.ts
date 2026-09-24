@@ -19,6 +19,7 @@ import {
 } from "@/config/opportunityRules";
 import { recommendCapture, type Deliverable, type ProjectInput, type ProjectType } from "@/lib/captureRecommendation";
 import { buildEstimate } from "@/lib/estimate";
+import { renderOutreachV2 } from "../../supabase/functions/_shared/outreach-v2";
 
 export interface OpportunityInput {
   kind?: OpportunityKind;
@@ -410,11 +411,9 @@ export interface OutreachDraft {
   relationship: boolean;
 }
 
-const firstName = (name?: string | null) => (name ?? "").trim().split(/\s+/)[0] || "there";
-
 /**
- * Short, specific outreach built only from facts in the record. Claims nothing
- * about invitations, relationships or knowledge C4 does not have.
+ * Outreach is written by C4_OUTREACH_V2 — deterministic, fact-driven, zero AI.
+ * The legacy "Hi there / I saw the permit" writer is retired for new drafts.
  */
 export function draftOutreach(
   input: OpportunityInput,
@@ -423,81 +422,25 @@ export function draftOutreach(
 ): OutreachDraft {
   const campaign = opts.campaign ?? match.landing;
   const link = outreachLink(match.landing, campaign, opts.identifier);
-  const place = input.propertyName || input.address || input.city || null;
-  const kind: OpportunityKind = input.kind ?? (match.trigger ? "PROJECT" : "ACCOUNT");
-  const services = match.services.slice(0, 3).join(", ").toLowerCase();
-
-  if (input.existingClient) {
-    const subject = place ? `C4 on ${place}` : `Next project with C4`;
-    const body = [
-      `Hi ${firstName(input.contactName)},`,
-      "",
-      place && match.triggerLabel
-        ? `Saw ${match.triggerLabel.toLowerCase()} activity at ${place}.`
-        : place
-          ? `Checking in on ${place}.`
-          : "Checking in.",
-      "",
-      `Happy to pick this up the same way as your previous projects — ${services || "capture and documentation"}.`,
-      "",
-      "If the scope is defined, send it over and I'll put a capture plan together.",
-      "",
-      link.url,
-      "",
-      "Christopher",
-      "C4 Consulting",
-    ]
-      .filter((l) => l !== null)
-      .join("\n");
-    return { subject, body, landing: match.landing, url: link.url, relationship: true };
-  }
-
-  if (kind === "ACCOUNT" || !match.trigger) {
-    const subject = `Existing conditions support for ${input.company}`;
-    const body = [
-      `Hi ${firstName(input.contactName)},`,
-      "",
-      `C4 captures existing buildings and delivers the resulting point cloud, CAD, BIM or virtual documentation.`,
-      "",
-      `If ${input.company} has projects in existing buildings, we can support ${services || "existing-conditions documentation"} as needed.`,
-      "",
-      "If that would be useful, I can walk through how a typical project runs.",
-      "",
-      link.url,
-      "",
-      "Christopher",
-      "C4 Consulting",
-    ].join("\n");
-    return { subject, body, landing: match.landing, url: link.url, relationship: false };
-  }
-
-  const topic =
-    match.landing === "drone"
-      ? "Aerial capture"
-      : match.landing === "matterport"
-        ? "Property documentation"
-        : "Existing conditions";
-  const subject = place ? `${topic} for ${place}` : `${topic} for your ${match.trigger.label.toLowerCase()}`;
-  const body = [
-    `Hi ${firstName(input.contactName)},`,
-    "",
-    place
-      ? `I saw the ${match.trigger.label.toLowerCase()} at ${place}.`
-      : `I saw the ${match.trigger.label.toLowerCase()}.`,
-    "",
-    match.landing === "drone"
-      ? "C4 captures roofs and sites from the air and delivers the resulting orthomosaic, site model or measured documentation."
-      : "C4 captures existing buildings and delivers the resulting point cloud, CAD, BIM or virtual documentation for design teams.",
-    "",
-    `If your team still needs ${services || "existing conditions"} for the project, I can put together a capture plan from the project information.`,
-    "",
-    link.url,
-    "",
-    "Christopher",
-    "C4 Consulting",
-  ].join("\n");
-
-  return { subject, body, landing: match.landing, url: link.url, relationship: false };
+  const d = renderOutreachV2({
+    seed: opts.identifier,
+    signalType: input.permitRelevance ? "PERMIT" : input.trigger ? "PERMIT" : "ACCOUNT",
+    scopeText: [input.trigger, input.notes].filter(Boolean).join(" · "),
+    organizationType: input.organizationType ?? null,
+    contactName: input.contactName ?? null,
+    contactTitle: input.contactTitle ?? null,
+    company: input.company ?? null,
+    propertyName: input.propertyName ?? null,
+    address: input.address ?? null,
+    city: input.city ?? null,
+    state: input.state ?? null,
+    squareFeet: input.squareFeet ?? null,
+    services: match.services,
+    existingClient: Boolean(input.existingClient),
+    hasScanData: /point ?cloud|\be57\b|\brcp\b|existing scan/i.test(input.notes ?? ""),
+    link: link.url,
+  });
+  return { subject: d.subject, body: d.body, landing: match.landing, url: link.url, relationship: Boolean(input.existingClient) };
 }
 
 /* ------------------------------------------------------- full record builder */

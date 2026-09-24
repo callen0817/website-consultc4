@@ -74,69 +74,43 @@ const Table = ({ title, buckets }: { title: string; buckets: Bucket[] }) => (
 );
 
 const Performance = () => {
-  const [opps, setOpps] = useState<Row[]>([]);
+  const [agg, setAgg] = useState<Row[]>([]);
   const [outcomes, setOutcomes] = useState<Row[]>([]);
   const [includeTest, setIncludeTest] = useState(false);
 
+  // Buckets are aggregated in the database over every opportunity.
   useEffect(() => {
     (async () => {
-      const { data } = await supabase
-        .from("opportunities")
-        .select("id,source,source_market,recommended_service,permit_relevance,notice_id,actionability,funnel_stage,won_revenue,lost_reason,is_demo")
-        .limit(5000);
-      setOpps((data as Row[]) ?? []);
-      const { data: oc } = await supabase.from("opportunity_outcomes").select("*").limit(5000);
-      setOutcomes((oc as Row[]) ?? []);
+      const { data } = await supabase.rpc("performance_report", { _include_test: includeTest });
+      setAgg((data as Row[]) ?? []);
+      const { data: oc } = await supabase.from("opportunity_outcomes").select("stage,lost_reason,is_test").in("stage", ["LOST"]).range(0, 999);
+      const { count: testCount } = await supabase.from("opportunity_outcomes").select("id", { count: "exact", head: true }).eq("is_test", true);
+      setOutcomes([...((oc as Row[]) ?? []), { __testCount: testCount ?? 0 }]);
     })();
-  }, []);
+  }, [includeTest]);
 
   const report = useMemo(() => {
-    const live = opps.filter((o) => !o.is_demo);
-    const stagesBySubject = new Map<string, Set<string>>();
-    const revenueBySubject = new Map<string, number>();
-    for (const o of outcomes) {
-      if (!includeTest && o.is_test) continue;
-      const id = o.opportunity_id ?? o.lead_id;
-      if (!id) continue;
-      if (!stagesBySubject.has(id)) stagesBySubject.set(id, new Set());
-      stagesBySubject.get(id)!.add(o.stage);
-      if (o.stage === "WON" && o.revenue) revenueBySubject.set(id, Number(o.revenue));
-    }
-
-    const build = (keyOf: (o: Row) => string) => {
-      const map = new Map<string, Bucket>();
-      for (const o of live) {
-        const k = keyOf(o) || "Unattributed";
-        if (!map.has(k)) map.set(k, empty(k));
-        const b = map.get(k)!;
-        b.opportunities++;
-        if (o.actionability === "ACTIONABLE") b.actionable++;
-        const stages = stagesBySubject.get(o.id) ?? new Set<string>();
-        if (stages.has("CONTACTED")) b.contacted++;
-        if (stages.has("REPLIED")) b.replied++;
-        if (stages.has("PROPOSAL")) b.proposals++;
-        if (stages.has("WON")) b.won++;
-        if (stages.has("LOST")) b.lost++;
-        b.revenue += revenueBySubject.get(o.id) ?? 0;
-      }
-      return [...map.values()].sort((a, b) => b.opportunities - a.opportunities);
-    };
-
+    const build = (dim: string): Bucket[] =>
+      agg.filter((r) => r.dimension === dim).map((r) => ({
+        ...empty(r.bucket),
+        opportunities: Number(r.opportunities), actionable: Number(r.actionable), contacted: Number(r.contacted),
+        replied: Number(r.replied), proposals: Number(r.proposals), won: Number(r.won), lost: Number(r.lost), revenue: Number(r.revenue ?? 0),
+      }));
     const lostReasons = new Map<string, number>();
     for (const o of outcomes) {
+      if (o.__testCount !== undefined) continue;
       if (!includeTest && o.is_test) continue;
-      if (o.stage === "LOST") lostReasons.set(o.lost_reason ?? "OTHER", (lostReasons.get(o.lost_reason ?? "OTHER") ?? 0) + 1);
+      lostReasons.set(o.lost_reason ?? "OTHER", (lostReasons.get(o.lost_reason ?? "OTHER") ?? 0) + 1);
     }
-
     return {
-      bySource: build((o) => o.source ?? ""),
-      byMarket: build((o) => o.source_market ?? ""),
-      byService: build((o) => o.recommended_service ?? ""),
-      byEvidence: build((o) => (o.permit_relevance ? "Permit record" : o.notice_id ? "Federal notice" : "Inbound / import")),
+      bySource: build("source"),
+      byMarket: build("market"),
+      byService: build("service"),
+      byEvidence: build("evidence"),
       lostReasons: [...lostReasons.entries()].sort((a, b) => b[1] - a[1]),
-      testOutcomes: outcomes.filter((o) => o.is_test).length,
+      testOutcomes: Number(outcomes.find((o) => o.__testCount !== undefined)?.__testCount ?? 0),
     };
-  }, [opps, outcomes, includeTest]);
+  }, [agg, outcomes, includeTest]);
 
   return (
     <AdminShell>

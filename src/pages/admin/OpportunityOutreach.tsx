@@ -32,18 +32,71 @@ const OpportunityOutreach = () => {
   const [open, setOpen] = useState<string | null>(null);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [busy, setBusy] = useState(false);
+  const [page, setPage] = useState(0);
+  const [total, setTotal] = useState(0);
+  const [q, setQ] = useState("");
+  const [onlyV2, setOnlyV2] = useState(false);
+  const [v2, setV2] = useState<Record<string, { id: string; subject: string; body: string }>>({});
   const navigate = useNavigate();
+  const PAGE = 50;
+  const [withEmail, setWithEmail] = useState(0);
 
+  /** Server-side paging, search and count — never capped at a fetch limit. */
   const load = async () => {
-    const { data } = await supabase
+    let ids: string[] | null = null;
+    if (onlyV2) {
+      const { data } = await supabase.from("outreach_drafts").select("opportunity_id").eq("status", "OPTIONAL_V2").range(0, 999);
+      ids = (data ?? []).map((d) => d.opportunity_id as string);
+    }
+    let query = supabase
       .from("opportunities")
-      .select("id,company,title,contact_name,contact_title,email,priority,outreach_status,outreach_subject,outreach_body,outreach_landing_page,outreach_url,existing_client,is_demo,promoted_lead_id")
-      .in("outreach_status", QUEUE)
-      .order("priority_score", { ascending: false, nullsFirst: false });
-    setRows((data as Row[]) ?? []);
+      .select("id,company,title,contact_name,contact_title,email,priority,outreach_status,outreach_subject,outreach_body,outreach_landing_page,outreach_url,existing_client,is_demo,promoted_lead_id", { count: "exact" })
+      .in("outreach_status", QUEUE);
+    if (ids) query = query.in("id", ids.length ? ids : ["00000000-0000-0000-0000-000000000000"]);
+    const term = q.trim().replace(/[",()]/g, "");
+    if (term) query = query.or(["company", "title", "outreach_subject", "address"].map((c) => `${c}.ilike."%${term}%"`).join(","));
+    const { data, count } = await query
+      .order("priority_score", { ascending: false, nullsFirst: false })
+      .order("id")
+      .range(page * PAGE, page * PAGE + PAGE - 1);
+    const list = (data as Row[]) ?? [];
+    setRows(list);
+    setTotal(count ?? 0);
+    const { count: ec } = await supabase.from("opportunities").select("id", { count: "exact", head: true }).in("outreach_status", QUEUE).not("email", "is", null);
+    setWithEmail(ec ?? 0);
+    if (list.length) {
+      const { data: opt } = await supabase
+        .from("outreach_drafts")
+        .select("id,opportunity_id,subject,body")
+        .eq("status", "OPTIONAL_V2")
+        .in("opportunity_id", list.map((r) => r.id));
+      const m: Record<string, { id: string; subject: string; body: string }> = {};
+      for (const d of opt ?? []) m[d.opportunity_id as string] = { id: d.id, subject: d.subject, body: d.body };
+      setV2(m);
+    }
   };
 
-  useEffect(() => { load(); }, []);
+  useEffect(() => { const t = setTimeout(load, 250); return () => clearTimeout(t); }, [page, q, onlyV2]);
+  useEffect(() => { setPage(0); }, [q, onlyV2]);
+
+  /** Swap in the personal version. The approval/status is left exactly as it is. */
+  const useV2 = async (r: Row) => {
+    const opt = v2[r.id];
+    if (!opt) return;
+    const { error } = await supabase.from("opportunities").update({ outreach_subject: opt.subject, outreach_body: opt.body }).eq("id", r.id);
+    if (error) return toast.error(error.message);
+    await supabase.from("outreach_drafts").update({ status: "ACTIVE_V2" }).eq("id", opt.id);
+    await supabase.from("outreach_drafts").update({ status: "SUPERSEDED" }).eq("opportunity_id", r.id).eq("status", "APPROVED_PRESERVED");
+    toast.success("Personal version now in use — approval unchanged");
+    load();
+  };
+  const keepV1 = async (r: Row) => {
+    const opt = v2[r.id];
+    if (!opt) return;
+    await supabase.from("outreach_drafts").update({ status: "DECLINED_V2" }).eq("id", opt.id);
+    toast.success("Keeping the approved version");
+    load();
+  };
 
   const patch = async (id: string, fields: Record<string, unknown>, message: string) => {
     const { error } = await supabase
@@ -86,12 +139,23 @@ const OpportunityOutreach = () => {
       </div>
 
       <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
-        <p className="mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">{rows.length} drafts</p>
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search company, address, subject…" aria-label="Search outreach" className="w-full border border-border bg-background px-4 py-2 text-sm sm:w-80" />
+        <label className="mono flex items-center gap-2 text-[10px] uppercase tracking-[0.12em]">
+          <input type="checkbox" checked={onlyV2} onChange={(e) => setOnlyV2(e.target.checked)} className="accent-foreground" />
+          New personal version available
+        </label>
+        <p className="mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
+          {total.toLocaleString()} drafts · showing {total ? page * PAGE + 1 : 0}–{page * PAGE + rows.length} · {withEmail.toLocaleString()} with an email address
+        </p>
+        <span className="flex gap-3">
+          <button disabled={page === 0} onClick={() => setPage(page - 1)} className="mono text-[10px] uppercase tracking-[0.12em] underline disabled:opacity-40">Prev</button>
+          <button disabled={(page + 1) * PAGE >= total} onClick={() => setPage(page + 1)} className="mono text-[10px] uppercase tracking-[0.12em] underline disabled:opacity-40">Next</button>
+        </span>
         <button
           onClick={() => setSelected(allSelected ? new Set() : new Set(rows.map((r) => r.id)))}
           className="mono text-[10px] uppercase tracking-[0.12em] underline"
         >
-          {allSelected ? "Clear selection" : `Select all ${rows.length}`}
+          {allSelected ? "Clear selection" : `Select page (${rows.length})`}
         </button>
       </div>
 
@@ -138,6 +202,7 @@ const OpportunityOutreach = () => {
                   <span className="mono text-[9px] uppercase tracking-[0.12em] text-accent">Existing client — relationship outreach</span>
                 )}
                 {r.is_demo && <span className="ml-2 mono text-[9px] uppercase tracking-[0.12em] text-muted-foreground">Demo</span>}
+                {v2[r.id] && <span className="block mono text-[9px] uppercase tracking-[0.12em] text-accent">New personal version available</span>}
               </span>
               <span className="col-span-6 sm:col-span-2 text-muted-foreground">
                 {r.contact_name ?? "No contact"}
@@ -162,6 +227,17 @@ const OpportunityOutreach = () => {
                 <p className="mt-1 text-sm">{r.outreach_subject ?? "—"}</p>
                 <p className="mt-4 mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">Message</p>
                 <pre className="mt-1 whitespace-pre-wrap text-sm">{r.outreach_body ?? "—"}</pre>
+                {v2[r.id] && (
+                  <div className="mt-5 border border-accent p-4">
+                    <p className="mono text-[10px] uppercase tracking-[0.12em] text-accent">New personal version available — your approved version above is unchanged</p>
+                    <p className="mt-2 text-sm">{v2[r.id].subject}</p>
+                    <pre className="mt-1 whitespace-pre-wrap text-sm">{v2[r.id].body}</pre>
+                    <div className="mt-3 flex flex-wrap gap-3">
+                      <button onClick={() => useV2(r)} className="btn-solid">Replace with personal version</button>
+                      <button onClick={() => keepV1(r)} className="btn-outline">Keep approved version</button>
+                    </div>
+                  </div>
+                )}
                 <p className="mt-4 mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">Landing page and attribution</p>
                 <p className="mt-1 break-all text-xs text-muted-foreground">{r.outreach_url ?? r.outreach_landing_page ?? "—"}</p>
                 <div className="mt-5 flex flex-wrap gap-3">
