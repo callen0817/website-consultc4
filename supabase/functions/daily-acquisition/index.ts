@@ -255,16 +255,17 @@ Deno.serve(async (req) => {
   let flagged = 0;
   if (step === "all" || step === "permits") {
     const since = new Date(startedAt - 60_000).toISOString();
-    const { data: touched } = await admin
+    // One set-based update: every record created/changed by this run is queued,
+    // with no row ceiling (previously the first 500 only). The queue flag is the
+    // durable checkpoint; rejected records are never re-queued.
+    const { count, error: flagErr } = await admin
       .from("opportunities")
-      .select("id")
+      .update({ qualification_pending: true }, { count: "exact" })
       .or(`created_at.gte.${since},updated_at.gte.${since}`)
-      .limit(500);
-    const ids = (touched ?? []).map((o) => o.id);
-    if (ids.length > 0) {
-      await admin.from("opportunities").update({ qualification_pending: true }).in("id", ids);
-      flagged = ids.length;
-    }
+      .neq("outreach_status", "NOT_INTERESTED")
+      .eq("qualification_pending", false);
+    if (flagErr) console.error("qualification flagging failed", flagErr.message);
+    flagged = count ?? 0;
   }
 
   const created = results.reduce((sum, r) => sum + num(r.created), 0);
