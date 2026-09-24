@@ -21,6 +21,9 @@ const strongerPriority = (a: string | null, b: string) => {
  * Creates an opportunity, or enriches the existing one when the same company /
  * property / permit is seen again. A second signal never blindly duplicates.
  */
+/** Unsent states whose copy may be regenerated. Everything else is a C4 decision. */
+export const DRAFT_EDITABLE = new Set(["NOT_RESEARCHED", "RESEARCHED", "CONTACT_FOUND", "DRAFT_READY", "NEEDS_REVIEW"]);
+
 export async function upsertOpportunity(input: OpportunityInput): Promise<UpsertResult> {
   const key = dedupeKey(input);
   const built = buildOpportunity(input, key);
@@ -111,6 +114,8 @@ export async function upsertOpportunity(input: OpportunityInput): Promise<Upsert
         "outreach_subject", "outreach_body", "outreach_landing_page", "outreach_url", "utm_content",
         "last_activity_at", "trigger", "trigger_slug", "trigger_date", "source", "source_url", "title",
       ].includes(k);
+      const copy = ["outreach_subject", "outreach_body", "outreach_landing_page", "outreach_url", "utm_content", "outreach_status"].includes(k);
+      if (copy && !DRAFT_EDITABLE.has(String(existing.outreach_status ?? ""))) continue;
       if (derived || current == null || current === "") patch[k] = v;
     }
     const { error } = await supabase
@@ -152,14 +157,28 @@ export async function upsertOpportunity(input: OpportunityInput): Promise<Upsert
 export async function processNewSignals(ids?: string[]): Promise<{ processed: number }> {
   const columns =
     "id,company,organization_type,website,property_name,address,city,state,country,contact_name,contact_title,email,phone,source,source_url,trigger,trigger_date,square_feet,acres,notes,existing_client,is_demo,kind,permit_relevance,permit_valuation";
-  const query = supabase.from("opportunities").select(columns);
-  const { data } = await (ids && ids.length
-    ? query.in("id", ids)
-    : query.eq("outreach_status", "NOT_RESEARCHED"));
-
+  // Chunked so neither a large id list nor the 1,000-row response cap truncates work.
+  const data: any[] = [];
+  if (ids && ids.length) {
+    for (let i = 0; i < ids.length; i += 100) {
+      const { data: part } = await supabase.from("opportunities").select(columns).in("id", ids.slice(i, i + 100));
+      data.push(...(part ?? []));
+    }
+  } else {
+    for (let from = 0; ; from += 500) {
+      const { data: part } = await supabase
+        .from("opportunities")
+        .select(columns)
+        .eq("outreach_status", "NOT_RESEARCHED")
+        .order("id")
+        .range(from, from + 499);
+      data.push(...(part ?? []));
+      if (!part || part.length < 500) break;
+    }
+  }
 
   let processed = 0;
-  for (const r of data ?? []) {
+  for (const r of data) {
     const input: OpportunityInput = {
       kind: r.kind === "ACCOUNT" ? "ACCOUNT" : undefined,
       company: r.company ?? "",
@@ -186,10 +205,26 @@ export async function processNewSignals(ids?: string[]): Promise<{ processed: nu
       permitRelevance: (r.permit_relevance as "HIGH" | "MEDIUM" | "LOW" | null) ?? null,
       permitValuation: r.permit_valuation == null ? null : Number(r.permit_valuation),
     };
-    const built = buildOpportunity(input);
+    const built = buildOpportunity(input, r.id);
+    // Classification refreshes always; copy and status change only where C4 has
+    // not already decided. Approved/sent/rejected records keep their message
+    // and status exactly — a new version is offered separately instead.
+    const status = String(r.outreach_status ?? "NOT_RESEARCHED");
+    const editable = DRAFT_EDITABLE.has(status);
+    const copyFields = editable
+      ? {
+          outreach_subject: built.draft.subject,
+          outreach_body: built.draft.body,
+          outreach_landing_page: `/${built.draft.landing}`,
+          outreach_url: built.draft.url,
+          campaign_slug: built.draft.landing,
+          outreach_status: status === "NOT_RESEARCHED" ? built.outreachStatus : status,
+        }
+      : {};
     const { error } = await supabase
       .from("opportunities")
       .update({
+        ...copyFields,
         kind: built.kind,
         trigger_slug: built.match.trigger?.slug ?? null,
         detected_project_type: built.match.projectType,
@@ -208,12 +243,6 @@ export async function processNewSignals(ids?: string[]): Promise<{ processed: nu
         priority_score: built.score.score,
         priority_reasons: built.score.reasons,
         contact_role_match: built.role,
-        outreach_subject: built.draft.subject,
-        outreach_body: built.draft.body,
-        outreach_landing_page: `/${built.draft.landing}`,
-        outreach_url: built.draft.url,
-        campaign_slug: built.draft.landing,
-        outreach_status: built.outreachStatus,
         last_activity_at: new Date().toISOString(),
       })
       .eq("id", r.id);
