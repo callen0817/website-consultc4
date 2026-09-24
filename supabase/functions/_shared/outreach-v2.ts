@@ -102,7 +102,13 @@ const tidy = (s: string | null | undefined) => {
 /** Address display. Rejects values that are clearly not a street address. */
 export const displayAddress = (a?: string | null, city?: string | null) => {
   // Street line only: drop ", City, ST 12345" and a trailing "City TX 77449".
-  let street = (a ?? "").split(",")[0].replace(/\s+[A-Z]{2}\s+\d{5}(-\d{4})?$/i, "").trim();
+  let street = (a ?? "").split(",")[0].trim();
+  const tail = /\s+([A-Za-z]+)\s+[A-Z]{2}\s+\d{5}(-\d{4})?$/i.exec(street);
+  if (tail) {
+    // Drop the state/zip, and the town word unless it is a street suffix.
+    const suffix = /^(st|street|rd|road|ave|avenue|av|blvd|dr|drive|ln|lane|ct|way|pl|pkwy|hwy|ste|suite|\d+)$/i.test(tail[1]);
+    street = street.slice(0, tail.index) + (suffix ? ` ${tail[1]}` : "");
+  }
   const c = (city ?? "").trim();
   if (c && street.toLowerCase().endsWith(" " + c.toLowerCase())) street = street.slice(0, -c.length).trim();
   const t = tidy(street)?.replace(/\b(Nw|Ne|Sw|Se)\b/g, (m) => m.toUpperCase()) ?? null;
@@ -245,7 +251,9 @@ export function renderOutreachV2(f: V2Facts): V2Draft {
   if (role !== "UNKNOWN") used.role = role;
 
   const address = displayAddress(f.address, f.city);
-  const place = tidy(f.propertyName) && (tidy(f.propertyName)!.length <= 60) ? tidy(f.propertyName) : address;
+  // A property name is used only when it is a real name, not a repeat of the address.
+  const pn = tidy(f.propertyName);
+  const place = pn && pn.length <= 60 && !/\d/.test(pn) ? pn : address;
   if (address) used.address = address;
   const market =
     f.marketLabel || (f.city && f.state ? `${tidy(f.city)}, ${f.state}` : tidy(f.city)) || null;
