@@ -14,7 +14,7 @@ const json = (b: unknown, s = 200) =>
 
 const GATEWAY_URL = "https://connector-gateway.lovable.dev/resend";
 const TO = "chris@consultc4.com";
-const FROM = "C4 Daily <daily@consultc4.com>";
+const FROM = "C4 Daily <notifications@consultc4.com>";
 const SITE = "https://consultc4.lovable.app";
 const esc = (s: unknown) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]!));
 
@@ -86,7 +86,13 @@ ${section("Source issues", li(failures.slice(0, 10).map((f: any) => `<li>${esc(f
     const res = await fetch(`${GATEWAY_URL}/emails`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${LOVABLE_API_KEY}`, "X-Connection-Api-Key": RESEND_API_KEY },
-      body: JSON.stringify({ from: FROM, to: [TO], subject: `C4 daily — ${newOpps.count ?? 0} new, ${toReview.count ?? 0} to review`, html }),
+      body: JSON.stringify({
+        from: FROM,
+        to: [TO],
+        subject: `C4 Daily Brief — ${new Date().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "America/New_York" })}`,
+        html,
+        text: html.replace(/<li>/g, "- ").replace(/<\/(h1|h2|p|li)>/g, "\n").replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/\n{3,}/g, "\n\n").trim(),
+      }),
     });
     const text = await res.text();
     if (!res.ok) {

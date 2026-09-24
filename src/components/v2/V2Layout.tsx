@@ -47,7 +47,7 @@ const V2Layout = ({ children }: { children: React.ReactNode }) => {
             <span className="whitespace-nowrap mono text-[11px] uppercase tracking-[0.2em]">C4 Consulting</span>
           </Link>
 
-          <nav className="hidden items-center gap-6 lg:flex">
+          <nav className="hidden items-center gap-6 xl:flex">
             {nav.map((n) => (
               <NavLink
                 key={n.to}
@@ -71,7 +71,7 @@ const V2Layout = ({ children }: { children: React.ReactNode }) => {
           </nav>
 
           <button
-            className="lg:hidden"
+            className="xl:hidden"
             aria-label={open ? "Close menu" : "Open menu"}
             onClick={() => setOpen(!open)}
           >
@@ -80,7 +80,7 @@ const V2Layout = ({ children }: { children: React.ReactNode }) => {
         </div>
 
         {open && (
-          <nav className="border-t border-panel-border bg-panel lg:hidden">
+          <nav className="border-t border-panel-border bg-panel xl:hidden">
             <div className="mx-auto flex max-w-6xl flex-col px-6 py-3">
               {nav.map((n) => (
                 <NavLink
