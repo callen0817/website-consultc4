@@ -220,6 +220,36 @@ const V2Home = () => {
         </div>
       </section>
 
+      {/* ENGAGEMENT MODELS */}
+      <section className="border-t border-panel-border">
+        <div className="mx-auto max-w-6xl px-6 py-24 sm:py-32">
+          <h2 className="max-w-2xl font-display text-3xl leading-tight tracking-tight sm:text-5xl">
+            Capture once. Capture over time. Capture everywhere.
+          </h2>
+          <div className="mt-14 grid gap-px bg-panel-border sm:grid-cols-3">
+            {[
+              { k: "Project Capture", v: "Document a single property, building or site.", to: "/scan", cta: "Start a project" },
+              { k: "Progress Capture", v: "Create a consistent digital record as the project changes.", to: "/services/progress-capture", cta: "Explore Progress Capture" },
+              { k: "Portfolio Capture", v: "Standardize reality capture across multiple properties and markets.", to: "/services/portfolio-capture", cta: "Explore Portfolio Capture" },
+            ].map((m, i) => (
+              <Link
+                key={m.k}
+                to={m.to}
+                onClick={() => trackEvent("cta_clicked", { payload: { card: m.k, section: "engagement" } })}
+                className="group flex flex-col bg-panel p-7 transition-colors hover:bg-panel-elevated"
+              >
+                <span className="mono text-[11px] tracking-[0.2em] text-accent">{String(i + 1).padStart(2, "0")}</span>
+                <h3 className="mt-6 font-display text-2xl tracking-tight">{m.k}</h3>
+                <p className="mt-3 flex-1 text-sm leading-relaxed text-panel-muted">{m.v}</p>
+                <span className="mt-8 inline-flex items-center gap-2 mono text-[11px] uppercase tracking-[0.16em] text-panel-muted group-hover:text-accent">
+                  {m.cta} <ArrowRight className="h-3.5 w-3.5" />
+                </span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* ONE REQUEST */}
       <section className="border-t border-panel-border">
         <div className="mx-auto max-w-4xl px-6 py-28 text-center sm:py-40">
