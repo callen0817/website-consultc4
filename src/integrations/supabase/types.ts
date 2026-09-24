@@ -3506,6 +3506,7 @@ export type Database = {
       }
       intel_norm: { Args: { t: string }; Returns: string }
       intel_norm_company: { Args: { t: string }; Returns: string }
+      opportunity_filter_options: { Args: never; Returns: Json }
       run_daily_acquisition: { Args: never; Returns: number }
       run_daily_digest: { Args: never; Returns: number }
       verify_acquisition_cron_token: {
