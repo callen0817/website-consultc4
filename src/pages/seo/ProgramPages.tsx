@@ -61,7 +61,7 @@ const Intake = ({
       setMsg(data?.error ?? "We couldn't send your request. Please try again or email chris@consultc4.com.");
       return;
     }
-    trackEvent("lead_submitted", { payload: { interest } });
+    trackEvent("contact_captured", { payload: { interest } });
     setState("done");
     setMsg(`Thank you. C4 will be in touch to schedule a conversation. Reference ${data.reference}.`);
   };
