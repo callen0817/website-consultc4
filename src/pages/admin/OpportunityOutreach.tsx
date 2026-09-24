@@ -39,6 +39,7 @@ const OpportunityOutreach = () => {
   const [v2, setV2] = useState<Record<string, { id: string; subject: string; body: string }>>({});
   const navigate = useNavigate();
   const PAGE = 50;
+  const [withEmail, setWithEmail] = useState(0);
 
   /** Server-side paging, search and count — never capped at a fetch limit. */
   const load = async () => {
@@ -61,6 +62,8 @@ const OpportunityOutreach = () => {
     const list = (data as Row[]) ?? [];
     setRows(list);
     setTotal(count ?? 0);
+    const { count: ec } = await supabase.from("opportunities").select("id", { count: "exact", head: true }).in("outreach_status", QUEUE).not("email", "is", null);
+    setWithEmail(ec ?? 0);
     if (list.length) {
       const { data: opt } = await supabase
         .from("outreach_drafts")
@@ -142,7 +145,7 @@ const OpportunityOutreach = () => {
           New personal version available
         </label>
         <p className="mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
-          {total.toLocaleString()} drafts · showing {total ? page * PAGE + 1 : 0}–{page * PAGE + rows.length} · 0 with email address
+          {total.toLocaleString()} drafts · showing {total ? page * PAGE + 1 : 0}–{page * PAGE + rows.length} · {withEmail.toLocaleString()} with an email address
         </p>
         <span className="flex gap-3">
           <button disabled={page === 0} onClick={() => setPage(page - 1)} className="mono text-[10px] uppercase tracking-[0.12em] underline disabled:opacity-40">Prev</button>
