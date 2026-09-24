@@ -447,7 +447,7 @@ export function factsFromOpportunityRow(row: AnyRow, extra: { companyOpportunity
     address: s(row.address),
     city: s(row.city),
     state: s(row.state),
-    marketLabel: s(row.coverage_market) && !/remote/i.test(String(row.coverage_market)) ? null : null,
+    marketLabel: null,
     squareFeet: row.square_feet == null ? null : Number(row.square_feet),
     services: Array.isArray(row.recommended_services) ? (row.recommended_services as string[]) : [],
     existingClient: Boolean(row.existing_client),
