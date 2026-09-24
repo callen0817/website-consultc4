@@ -78,7 +78,7 @@ const hash = (s: string) => {
 const pick = <T>(seed: string, block: string, list: T[]): T => list[hash(`${seed}:${block}`) % list.length];
 
 const SMALL = new Set(["of", "and", "the", "at", "on", "in", "for"]);
-const KEEP_UPPER = /^(N|S|E|W|NE|NW|SE|SW|US|LLC|LP|LLP|PC|PA|PLLC|AIA|MEP|DC|NY|NYC|LA|II|III|IV|FM|CR|SR)$/;
+const KEEP_UPPER = /^(N|S|E|W|NE|NW|SE|SW|US|LLC|LP|LLP|PC|PA|PLLC|AIA|MEP|DC|NY|NYC|LA|II|III|IV|FM|CR|SR|USA|NE|MD|VA|HVAC|BIM|CAD)$/;
 export const titleCase = (s: string) =>
   s
     .toLowerCase()
@@ -468,6 +468,7 @@ export function factsFromOpportunityRow(row: AnyRow, extra: { companyOpportunity
     companyOpportunityCount: extra.companyOpportunityCount ?? 0,
     hasScanData: /point ?cloud|\be57\b|\brcp\b|\blas\b|existing scan/i.test(String(row.notes ?? "")),
     noticeTitle: row.notice_id ? s(row.title) : null,
-    link: s(row.outreach_url),
+    // Links always point at the production site, whatever host generated them.
+    link: s(row.outreach_url)?.replace(/^https?:\/\/[^/]+/i, "https://consultc4.com") ?? null,
   };
 }
