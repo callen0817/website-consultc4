@@ -156,7 +156,7 @@ export async function upsertOpportunity(input: OpportunityInput): Promise<Upsert
  */
 export async function processNewSignals(ids?: string[]): Promise<{ processed: number }> {
   const columns =
-    "id,company,organization_type,website,property_name,address,city,state,country,contact_name,contact_title,email,phone,source,source_url,trigger,trigger_date,square_feet,acres,notes,existing_client,is_demo,kind,permit_relevance,permit_valuation";
+    "id,company,organization_type,website,property_name,address,city,state,country,contact_name,contact_title,email,phone,source,source_url,trigger,trigger_date,square_feet,acres,notes,existing_client,is_demo,kind,permit_relevance,permit_valuation,outreach_status";
   // Chunked so neither a large id list nor the 1,000-row response cap truncates work.
   const data: any[] = [];
   if (ids && ids.length) {
