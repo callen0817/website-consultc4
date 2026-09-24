@@ -42,115 +42,112 @@ const WorkQueue = () => {
   });
   const [sort, setSort] = useState("priority");
 
+  const [page, setPage] = useState(0);
+  const [total, setTotal] = useState(0);
+  const [counts, setCounts] = useState<Record<string, any>>({});
+  const [drain, setDrain] = useState<string | null>(null);
+  const PAGE = 50;
+  const fKey = JSON.stringify([f, sort]);
+  useEffect(() => setPage(0), [fKey]);
+
+  const loadCounts = useCallback(async () => {
+    const { data } = await supabase.rpc("work_queue_counts");
+    if (data) setCounts(data as Record<string, any>);
+  }, []);
+
+  /** Filtering, sorting, counting and paging all run in the database. */
   const load = useCallback(async () => {
     setLoading(true);
-    const { data } = await supabase
-      .from("opportunities")
-      .select(SELECT)
-      .eq("is_demo", false)
-      .order("last_activity_at", { ascending: false })
-      .limit(2000);
+    let q = supabase.from("opportunities").select(SELECT, { count: "exact" }).eq("is_demo", false);
+    if (f.actionability === "UNQUALIFIED") q = q.is("actionability", null);
+    else if (f.actionability) q = q.eq("actionability", f.actionability);
+    if (f.nextAction) q = q.eq("next_action", f.nextAction);
+    if (f.timing) q = q.eq("action_timing", f.timing);
+    if (f.pricing) q = q.eq("pricing_status", f.pricing);
+    if (f.draft === "NONE") q = q.is("draft_status", null);
+    else if (f.draft) q = q.eq("draft_status", f.draft);
+    if (f.market) q = q.eq("source_market", f.market);
+    if (f.service) q = q.eq("recommended_service", f.service);
+    if (f.priority) q = q.eq("priority", f.priority);
+    if (f.funnel) q = q.eq("funnel_stage", f.funnel);
+    if (f.contactable === "YES") q = q.or("email.not.is.null,phone.not.is.null");
+    if (f.contactable === "NO") q = q.is("email", null).is("phone", null);
+    const order: Record<string, [string, boolean]> = {
+      priority: ["priority_score", false], deadline: ["action_deadline", true], freshness: ["trigger_date", false],
+      value: ["potential_value_high", false], evidence: ["signal_count", false],
+    };
+    const [col, asc] = order[sort] ?? order.priority;
+    const { data, count } = await q
+      .order(col, { ascending: asc, nullsFirst: false })
+      .order("id")
+      .range(page * PAGE, page * PAGE + PAGE - 1);
     setRows((data as Row[]) ?? []);
+    setTotal(count ?? 0);
     setLoading(false);
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fKey, page]);
 
   useEffect(() => {
     load();
   }, [load]);
+  useEffect(() => {
+    loadCounts();
+  }, [loadCounts]);
 
   /**
-   * Records touched by the scheduled acquisition run are flagged pending. They
-   * qualify themselves here — bounded, deterministic, zero AI cost — so new
-   * actionable work appears without anyone pressing a button. Approved drafts
-   * are never overwritten; the store's versioning rules still apply.
+   * Durable queue drain. The daily run flags every new/changed record
+   * (qualification_pending) with no row ceiling. Here the queue is drained in
+   * bounded batches, highest priority and newest first, until empty; each batch
+   * clears only its own flags, so a retry never duplicates work and nothing is
+   * skipped. Rejected (NOT_INTERESTED) records are never touched.
    */
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const { data } = await supabase
-        .from("opportunities")
-        .select("id")
-        .eq("qualification_pending", true)
-        .eq("is_demo", false)
-        .limit(BATCH_LIMIT);
-      const ids = (data ?? []).map((r: Row) => r.id as string);
-      if (cancelled || ids.length === 0) return;
-      try {
-        const result = await qualifyBatch({ ids, generateDrafts: true, limit: BATCH_LIMIT });
-        await supabase.from("opportunities").update({ qualification_pending: false }).in("id", ids);
-        if (cancelled) return;
-        setStats(result);
-        toast.success(`${result.examined} new or changed opportunities qualified automatically`);
+      let done = 0;
+      for (let round = 0; round < 40 && !cancelled; round++) {
+        const { data } = await supabase
+          .from("opportunities")
+          .select("id")
+          .eq("qualification_pending", true)
+          .eq("is_demo", false)
+          .neq("outreach_status", "NOT_INTERESTED")
+          .order("priority_score", { ascending: false, nullsFirst: false })
+          .order("created_at", { ascending: false })
+          .limit(BATCH_LIMIT);
+        const ids = (data ?? []).map((r: Row) => r.id as string);
+        if (ids.length === 0) break;
+        try {
+          const result = await qualifyBatch({ ids, generateDrafts: true, limit: BATCH_LIMIT });
+          await supabase.from("opportunities").update({ qualification_pending: false }).in("id", ids);
+          done += ids.length;
+          if (!cancelled) {
+            setStats(result);
+            setDrain(`${done} queued records qualified…`);
+          }
+        } catch (err) {
+          if (!cancelled) toast.error(err instanceof Error ? err.message : "Automatic qualification failed");
+          break;
+        }
+      }
+      if (cancelled) return;
+      setDrain(null);
+      if (done) {
+        toast.success(`${done} new or changed opportunities qualified automatically`);
         load();
-      } catch (err) {
-        if (!cancelled) toast.error(err instanceof Error ? err.message : "Automatic qualification failed");
+        loadCounts();
       }
     })();
     return () => {
       cancelled = true;
     };
-  }, [load]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
-  const counts = useMemo(() => {
-    const c = {
-      highPriority: 0,
-      actionable: 0,
-      needsReview: 0,
-      notActionable: 0,
-      unqualified: 0,
-      deadlinesThisWeek: 0,
-      draftsToReview: 0,
-      readyToSend: 0,
-      needsContact: 0,
-      needsPricingInfo: 0,
-      replies: 0,
-      outdated: 0,
-    };
-    for (const r of rows) {
-      if (!r.actionability) c.unqualified++;
-      if (r.actionability === "ACTIONABLE") c.actionable++;
-      if (r.actionability === "NEEDS_REVIEW") c.needsReview++;
-      if (r.actionability === "NOT_ACTIONABLE") c.notActionable++;
-      if (r.priority === "HIGH" && r.actionability === "ACTIONABLE") c.highPriority++;
-      if (["OVERDUE", "TODAY", "NEXT_3_DAYS", "NEXT_7_DAYS"].includes(r.action_timing ?? "")) c.deadlinesThisWeek++;
-      if (["DRAFT_READY", "C4_REVIEW"].includes(r.draft_status ?? "")) c.draftsToReview++;
-      if (["APPROVED", "READY_TO_SEND"].includes(r.draft_status ?? "")) c.readyToSend++;
-      if (r.next_action === "FIND_CONTACT") c.needsContact++;
-      if (r.pricing_status === "NEEDS_INFORMATION") c.needsPricingInfo++;
-      if (r.funnel_stage === "REPLIED") c.replies++;
-      if (r.action_package_outdated) c.outdated++;
-    }
-    return c;
-  }, [rows]);
-
-  const markets = useMemo(() => [...new Set(rows.map((r) => r.source_market).filter(Boolean))].sort(), [rows]);
-  const services = useMemo(() => [...new Set(rows.map((r) => r.recommended_service).filter(Boolean))].sort(), [rows]);
-
-  const visible = useMemo(() => {
-    const out = rows.filter((r) => {
-      if (f.actionability && (r.actionability ?? "UNQUALIFIED") !== f.actionability) return false;
-      if (f.nextAction && r.next_action !== f.nextAction) return false;
-      if (f.timing && r.action_timing !== f.timing) return false;
-      if (f.pricing && r.pricing_status !== f.pricing) return false;
-      if (f.draft && (r.draft_status ?? "NONE") !== f.draft) return false;
-      if (f.market && r.source_market !== f.market) return false;
-      if (f.service && r.recommended_service !== f.service) return false;
-      if (f.priority && r.priority !== f.priority) return false;
-      if (f.funnel && r.funnel_stage !== f.funnel) return false;
-      if (f.contactable === "YES" && !(r.email || r.phone)) return false;
-      if (f.contactable === "NO" && (r.email || r.phone)) return false;
-      return true;
-    });
-    const timingRank: Record<string, number> = { OVERDUE: 0, TODAY: 1, NEXT_3_DAYS: 2, NEXT_7_DAYS: 3, NEXT_30_DAYS: 4, NO_KNOWN_DEADLINE: 5 };
-    const priorityRank: Record<string, number> = { HIGH: 0, MEDIUM: 1, LOW: 2 };
-    const sorted = [...out];
-    if (sort === "priority") sorted.sort((a, b) => (priorityRank[a.priority ?? "LOW"] ?? 3) - (priorityRank[b.priority ?? "LOW"] ?? 3));
-    else if (sort === "deadline") sorted.sort((a, b) => (timingRank[a.action_timing ?? "NO_KNOWN_DEADLINE"] ?? 9) - (timingRank[b.action_timing ?? "NO_KNOWN_DEADLINE"] ?? 9));
-    else if (sort === "freshness") sorted.sort((a, b) => String(b.trigger_date ?? "").localeCompare(String(a.trigger_date ?? "")));
-    else if (sort === "value") sorted.sort((a, b) => Number(b.potential_value_high ?? 0) - Number(a.potential_value_high ?? 0));
-    else if (sort === "evidence") sorted.sort((a, b) => Number(b.signal_count ?? 0) - Number(a.signal_count ?? 0));
-    return sorted.slice(0, 300);
-  }, [rows, f, sort]);
+  const c = (k: string) => Number(counts[k] ?? 0);
+  const markets: string[] = counts.markets ?? [];
+  const services: string[] = counts.services ?? [];
+  const visible = rows;
 
   const runBatch = async (onlyUnqualified: boolean) => {
     setBusy(true);
@@ -159,6 +156,7 @@ const WorkQueue = () => {
       setStats(s);
       toast.success(`${s.examined} examined · ${s.actionable} actionable · ${s.draftsGenerated} drafts · 0 AI requests`);
       await load();
+      await loadCounts();
     } catch (e) {
       toast.error((e as Error).message);
     } finally {
@@ -229,18 +227,18 @@ const WorkQueue = () => {
       )}
 
       <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Count label="High priority actionable" value={counts.highPriority} />
-        <Count label="Actionable" value={counts.actionable} />
-        <Count label="Deadlines this week" value={counts.deadlinesThisWeek} />
-        <Count label="Drafts to review" value={counts.draftsToReview} />
-        <Count label="Ready to send" value={counts.readyToSend} hint="C4 sends manually" />
-        <Count label="Needs contact" value={counts.needsContact} />
-        <Count label="Needs pricing information" value={counts.needsPricingInfo} />
-        <Count label="Replies to handle" value={counts.replies} />
-        <Count label="Needs review" value={counts.needsReview} />
-        <Count label="Not actionable" value={counts.notActionable} />
-        <Count label="Not yet qualified" value={counts.unqualified} hint="Run a bounded batch" />
-        <Count label="New evidence — review" value={counts.outdated} />
+        <Count label="High priority actionable" value={c("highPriority")} />
+        <Count label="Actionable" value={c("actionable")} />
+        <Count label="Deadlines this week" value={c("deadlinesThisWeek")} />
+        <Count label="Drafts to review" value={c("draftsToReview")} />
+        <Count label="Ready to send" value={c("readyToSend")} hint="C4 sends manually" />
+        <Count label="Needs contact" value={c("needsContact")} />
+        <Count label="Needs pricing information" value={c("needsPricingInfo")} />
+        <Count label="Replies to handle" value={c("replies")} />
+        <Count label="Needs review" value={c("needsReview")} />
+        <Count label="Not actionable" value={c("notActionable")} />
+        <Count label="Not yet qualified" value={c("unqualified")} hint="Run a bounded batch" />
+        <Count label="New evidence — review" value={c("outdated")} />
       </div>
 
       <div className="mt-10 flex flex-wrap gap-4">
@@ -258,7 +256,11 @@ const WorkQueue = () => {
       </div>
 
       <p className="mt-6 text-xs text-muted-foreground">
-        {loading ? "Loading…" : `${visible.length} shown of ${rows.length} live opportunities`}
+        {loading ? "Loading…" : `${total.toLocaleString()} matching of ${c("total").toLocaleString()} live opportunities · showing ${total ? page * PAGE + 1 : 0}–${page * PAGE + rows.length}`}
+        {drain && <span className="ml-3 text-accent">{drain}</span>}
+        {c("pending") > 0 && !drain && <span className="ml-3">{c("pending")} queued for qualification</span>}
+        <button disabled={page === 0} onClick={() => setPage(page - 1)} className="ml-4 underline disabled:opacity-40">Prev</button>
+        <button disabled={(page + 1) * PAGE >= total} onClick={() => setPage(page + 1)} className="ml-3 underline disabled:opacity-40">Next</button>
       </p>
 
       <div className="mt-4 overflow-x-auto border-t border-border">
