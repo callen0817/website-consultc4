@@ -89,10 +89,19 @@ export const PriorityBadge = ({ priority }: { priority: string | null }) => (
   </span>
 );
 
+const PAGE_SIZE = 50;
+
+/** Quote a value for a PostgREST or() filter so commas/parens can't break it. */
+const pgq = (v: string) => `"${v.replace(/["\\]/g, "")}"`;
+
 const Opportunities = () => {
   const [rows, setRows] = useState<OpportunityRow[]>([]);
+  const [total, setTotal] = useState(0);
+  const [allTotal, setAllTotal] = useState(0);
+  const [page, setPage] = useState(0);
   const [loading, setLoading] = useState(true);
   const [q, setQ] = useState("");
+  const [debouncedQ, setDebouncedQ] = useState("");
   const [priority, setPriority] = useState("ALL");
   const [status, setStatus] = useState("ALL");
   const [kind, setKind] = useState("ALL");
@@ -109,54 +118,72 @@ const Opportunities = () => {
   const [onlyContact, setOnlyContact] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [busy, setBusy] = useState(false);
+  const [options, setOptions] = useState({ sources: [] as string[], markets: [] as string[], services: [] as string[], noticeTypes: [] as string[], setAsides: [] as string[] });
 
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedQ(q.trim()), 300);
+    return () => clearTimeout(t);
+  }, [q]);
 
-  const load = useCallback(async () => {
-    const { data } = await supabase
-      .from("opportunities")
-      .select(SELECT_COLUMNS)
-      .order("priority_score", { ascending: false, nullsFirst: false })
-      .order("created_at", { ascending: false });
-    setRows((data as OpportunityRow[]) ?? []);
-    setLoading(false);
+  useEffect(() => {
+    supabase.rpc("opportunity_filter_options").then(({ data }) => {
+      if (data) setOptions({ sources: [], markets: [], services: [], noticeTypes: [], setAsides: [], ...(data as object) });
+    });
+    supabase.from("opportunities").select("id", { count: "exact", head: true }).then(({ count }) => setAllTotal(count ?? 0));
   }, []);
+
+  const filterKey = JSON.stringify([debouncedQ, priority, status, kind, source, market, service, days, onlyExisting, noticeType, relevance, deadline, delivery, setAside, onlyContact]);
+  useEffect(() => { setPage(0); }, [filterKey]);
+
+  /** All filtering, counting and paging happen in the database — never limited to loaded rows. */
+  const load = useCallback(async () => {
+    setLoading(true);
+    let query = supabase.from("opportunities").select(SELECT_COLUMNS, { count: "exact" });
+    if (priority !== "ALL") query = query.eq("priority", priority);
+    if (status !== "ALL") query = query.eq("outreach_status", status);
+    if (kind !== "ALL") query = query.eq("kind", kind);
+    if (source !== "ALL") query = query.eq("source", source);
+    if (market !== "ALL") query = query.or(`coverage_market.eq.${pgq(market)},and(coverage_market.is.null,city.eq.${pgq(market)})`);
+    if (service !== "ALL") query = query.contains("recommended_services", [service]);
+    if (onlyExisting) query = query.eq("existing_client", true);
+    if (days !== "ALL") query = query.gte("created_at", new Date(Date.now() - Number(days) * 86_400_000).toISOString());
+    if (noticeType !== "ALL") query = query.eq("notice_type", noticeType);
+    if (relevance !== "ALL") query = query.eq("relevance", relevance);
+    if (delivery !== "ALL") query = query.eq("service_delivery_type", delivery);
+    if (setAside !== "ALL") query = query.eq("set_aside", setAside);
+    if (onlyContact) query = query.or("email.not.is.null,contact_name.not.is.null");
+    if (deadline !== "ALL") {
+      const day = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString();
+      if (deadline === "UNKNOWN") query = query.is("response_deadline", null);
+      if (deadline === "EXPIRED") query = query.lt("response_deadline", day(0));
+      if (deadline === "URGENT") query = query.gte("response_deadline", day(0)).lte("response_deadline", day(3));
+      if (deadline === "SOON") query = query.gt("response_deadline", day(3)).lte("response_deadline", day(7));
+      if (deadline === "ACTIVE") query = query.gt("response_deadline", day(7));
+    }
+    if (debouncedQ) {
+      const term = pgq(`%${debouncedQ}%`);
+      query = query.or(["title", "company", "city", "trigger", "contact_name", "source"].map((c) => `${c}.ilike.${term}`).join(","));
+    }
+    const { data, count, error } = await query
+      .order("priority_score", { ascending: false, nullsFirst: false })
+      .order("created_at", { ascending: false })
+      .order("id")
+      .range(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE - 1);
+    if (error) toast.error(error.message);
+    setRows((data as unknown as OpportunityRow[]) ?? []);
+    setTotal(count ?? 0);
+    setLoading(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filterKey, page]);
 
   useEffect(() => {
     load();
   }, [load]);
 
-  const options = useMemo(() => {
-    const uniq = (list: (string | null)[]) => [...new Set(list.filter(Boolean) as string[])].sort();
-    return {
-      sources: uniq(rows.map((r) => r.source)),
-      markets: uniq(rows.map((r) => r.coverage_market ?? r.city)),
-      services: uniq(rows.flatMap((r) => r.recommended_services ?? [])),
-      noticeTypes: uniq(rows.map((r) => r.notice_type)),
-      setAsides: uniq(rows.map((r) => r.set_aside)),
-    };
-  }, [rows]);
-
-  const visible = rows.filter((r) => {
-    if (noticeType !== "ALL" && r.notice_type !== noticeType) return false;
-    if (relevance !== "ALL" && r.relevance !== relevance) return false;
-    if (deadline !== "ALL" && deadlineBucket(r.response_deadline) !== deadline) return false;
-    if (delivery !== "ALL" && r.service_delivery_type !== delivery) return false;
-    if (setAside !== "ALL" && r.set_aside !== setAside) return false;
-    if (onlyContact && !r.email && !r.contact_name) return false;
-    if (priority !== "ALL" && r.priority !== priority) return false;
-    if (status !== "ALL" && r.outreach_status !== status) return false;
-    if (kind !== "ALL" && r.kind !== kind) return false;
-    if (source !== "ALL" && r.source !== source) return false;
-    if (market !== "ALL" && (r.coverage_market ?? r.city) !== market) return false;
-    if (service !== "ALL" && !(r.recommended_services ?? []).includes(service)) return false;
-    if (onlyExisting && !r.existing_client) return false;
-    if (days !== "ALL" && ageDays(r.created_at) > Number(days)) return false;
-    if (q.trim()) {
-      const hay = `${r.title} ${r.company} ${r.city} ${r.trigger} ${r.contact_name} ${r.source}`.toLowerCase();
-      if (!hay.includes(q.trim().toLowerCase())) return false;
-    }
-    return true;
-  });
+  const visible = rows;
+  const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const from = total ? page * PAGE_SIZE + 1 : 0;
+  const to = Math.min(total, page * PAGE_SIZE + rows.length);
 
   const allVisibleSelected = visible.length > 0 && visible.every((r) => selected.has(r.id));
 
@@ -279,14 +306,19 @@ const Opportunities = () => {
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
         <p className="mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
-          {visible.length} of {rows.length} opportunities
+          {total.toLocaleString()} matching · {allTotal.toLocaleString()} total · showing {from}–{to}
         </p>
-        <button
-          onClick={() => setSelected(allVisibleSelected ? new Set() : new Set(visible.map((r) => r.id)))}
-          className="mono text-[10px] uppercase tracking-[0.12em] underline"
-        >
-          {allVisibleSelected ? "Clear selection" : `Select all ${visible.length}`}
-        </button>
+        <div className="flex items-center gap-3">
+          <button disabled={page === 0} onClick={() => setPage(page - 1)} className="mono text-[10px] uppercase tracking-[0.12em] underline disabled:opacity-40">Prev</button>
+          <span className="mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">Page {page + 1} / {pages}</span>
+          <button disabled={page + 1 >= pages} onClick={() => setPage(page + 1)} className="mono text-[10px] uppercase tracking-[0.12em] underline disabled:opacity-40">Next</button>
+          <button
+            onClick={() => setSelected(allVisibleSelected ? new Set() : new Set(visible.map((r) => r.id)))}
+            className="mono text-[10px] uppercase tracking-[0.12em] underline"
+          >
+            {allVisibleSelected ? "Clear selection" : `Select page (${visible.length})`}
+          </button>
+        </div>
       </div>
 
       {selected.size > 0 && (
