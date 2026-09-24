@@ -107,8 +107,18 @@ const Bars = ({ title, rows }: { title: string; rows: [string, number][] }) => {
   );
 };
 
+type Tally = [string, number][];
+interface PermitAgg {
+  total: number; high: number; fresh: number; value: number; withSf: number;
+  markets: Tally; categories: Tally; services: Tally; statuses: Tally; repeatOrgs: Tally;
+  top: PermitRow[];
+}
+
 const PermitIntelligence = () => {
-  const [rows, setRows] = useState<PermitRow[]>([]);
+  const [agg, setAgg] = useState<PermitAgg>({
+    total: 0, high: 0, fresh: 0, value: 0, withSf: 0,
+    markets: [], categories: [], services: [], statuses: [], repeatOrgs: [], top: [],
+  });
   const [sources, setSources] = useState<SourceRow[]>([]);
   const [runs, setRuns] = useState<RunRow[]>([]);
   const [windowDays, setWindowDays] = useState("30");
@@ -117,14 +127,7 @@ const PermitIntelligence = () => {
 
   const load = async () => {
     const [{ data: opp }, { data: src }, { data: run }] = await Promise.all([
-      supabase
-        .from("opportunities")
-        .select(
-          "id,company,title,city,source_market,source_agency,permit_number,permit_status,permit_category,permit_relevance,permit_valuation,permit_issued_date,square_feet,recommended_service,priority,outreach_status,created_at",
-        )
-        .not("permit_relevance", "is", null)
-        .order("created_at", { ascending: false })
-        .limit(1000),
+      supabase.rpc("permit_intel_stats"),
       supabase
         .from("opportunity_sources")
         .select("slug,name,market,agency,dataset,adapter,status,last_run_at,last_cursor,data_quality,update_frequency,access_limits,notes")
@@ -136,7 +139,7 @@ const PermitIntelligence = () => {
         .order("started_at", { ascending: false })
         .limit(12),
     ]);
-    setRows((opp as PermitRow[]) ?? []);
+    if (opp) setAgg(opp as unknown as PermitAgg);
     setSources((src as SourceRow[]) ?? []);
     setRuns((run as RunRow[]) ?? []);
   };
@@ -145,53 +148,10 @@ const PermitIntelligence = () => {
     load();
   }, []);
 
-  const stats = useMemo(() => {
-    const tally = (pick: (r: PermitRow) => string | null) => {
-      const m = new Map<string, number>();
-      for (const r of rows) {
-        const k = pick(r);
-        if (!k) continue;
-        m.set(k, (m.get(k) ?? 0) + 1);
-      }
-      return [...m.entries()].sort((a, b) => b[1] - a[1]);
-    };
-    const fresh = rows.filter((r) => Date.now() - new Date(r.created_at).getTime() < 7 * 86_400_000);
-    return {
-      total: rows.length,
-      high: rows.filter((r) => r.permit_relevance === "HIGH").length,
-      fresh: fresh.length,
-      value: rows.reduce((sum, r) => sum + (r.permit_valuation ?? 0), 0),
-      withSf: rows.filter((r) => r.square_feet != null).length,
-      markets: tally((r) => r.source_market),
-      categories: tally((r) => r.permit_category?.replace(/-/g, " ") ?? null),
-      services: tally((r) => r.recommended_service),
-      statuses: tally((r) => r.permit_status),
-    };
-  }, [rows]);
-
-  const repeatOrgs = useMemo(() => {
-    const m = new Map<string, number>();
-    for (const r of rows) {
-      if (!r.company) continue;
-      m.set(r.company, (m.get(r.company) ?? 0) + 1);
-    }
-    return [...m.entries()].filter(([, n]) => n > 1).sort((a, b) => b[1] - a[1]).slice(0, 12);
-  }, [rows]);
-
-  const top = useMemo(
-    () =>
-      [...rows]
-        .sort((a, b) => {
-          const rank: Record<string, number> = { HIGH: 3, MEDIUM: 2, LOW: 1 };
-          return (
-            (rank[b.permit_relevance ?? ""] ?? 0) - (rank[a.permit_relevance ?? ""] ?? 0) ||
-            (b.square_feet ?? 0) - (a.square_feet ?? 0) ||
-            (b.permit_valuation ?? 0) - (a.permit_valuation ?? 0)
-          );
-        })
-        .slice(0, 10),
-    [rows],
-  );
+  // Every figure comes from a database-side aggregate over all permit records.
+  const stats = agg;
+  const repeatOrgs = agg.repeatOrgs;
+  const top = agg.top;
 
   const runSync = async (slug: string, dryRun: boolean) => {
     const days = windowDays === "CUSTOM" ? Number(custom) : Number(windowDays);
