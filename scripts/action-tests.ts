@@ -13,6 +13,7 @@ import {
   type PackageContext,
 } from "../src/lib/actionPackage";
 import { draftMentionsPricing, renderOutreachDraft, selectTemplateFamily } from "../src/lib/outreachTemplates";
+import { renderOutreachV2 } from "../supabase/functions/_shared/outreach-v2";
 
 let pass = 0;
 let fail = 0;
@@ -173,6 +174,40 @@ check("Existing client family wins", selectTemplateFamily({ services: [], existi
 check("Inbound lead family selected", selectTemplateFamily({ services: [], inbound: true }) === "INBOUND_LEAD");
 check("GC family from title", selectTemplateFamily({ services: [], contactTitle: "Preconstruction Manager" }) === "GENERAL_CONTRACTOR");
 check("Government family from org type", selectTemplateFamily({ services: [], organizationType: "government" }) === "GOVERNMENT");
+
+{
+  const base = {
+    signalType: "PERMIT" as const,
+    scopeText: "renovation",
+    company: "Mathews & Simmons Construction",
+    address: "2901 S Bayshore Dr",
+    services: ["Existing Conditions"],
+  };
+  const organizationOnly = renderOutreachV2({ ...base, seed: "organization-only", organizationType: "general-contractor" });
+  check("Organization-only contact uses Hello", organizationOnly.body.startsWith("Hello,"));
+  check("Organization-only contact never uses a company-team greeting", !/^Hi .* team,/i.test(organizationOnly.body));
+
+  const noPortfolio = renderOutreachV2({ ...base, seed: "one-project", organizationType: "property-owner", companyOpportunityCount: 20 });
+  check("Opportunity count alone never triggers Portfolio Capture", !noPortfolio.body.includes("across more than one property"));
+  const verifiedPortfolio = renderOutreachV2({ ...base, seed: "multi-property", organizationType: "property-owner", verifiedMultiProperty: true });
+  check("Verified multi-property evidence can trigger Portfolio Capture", verifiedPortfolio.body.includes("across more than one property"));
+
+  const neutralTeam = renderOutreachV2({ ...base, seed: "neutral-team", organizationType: null });
+  check("No design evidence uses project-team language", !neutralTeam.body.includes("design team"));
+  const designTeam = renderOutreachV2({ ...base, seed: "design-team", organizationType: "architecture-firm" });
+  check("Verified architecture relationship may use design-team language", designTeam.body.includes("design team"));
+
+  const openings = new Set(
+    Array.from({ length: 40 }, (_, i) => {
+      const draft = renderOutreachV2({ ...base, seed: `opening-${i}`, organizationType: "property-owner" });
+      return draft.body.split("\n\n")[1];
+    }),
+  );
+  check("Permit openings vary deterministically", openings.size >= 4, String(openings.size));
+  const stableA = renderOutreachV2({ ...base, seed: "stable-opening", organizationType: "property-owner" });
+  const stableB = renderOutreachV2({ ...base, seed: "stable-opening", organizationType: "property-owner" });
+  check("Opening selection remains stable for the same record", stableA.body === stableB.body);
+}
 
 /* --------------------------------------------------------------- package */
 {
