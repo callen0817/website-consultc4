@@ -194,10 +194,38 @@ const Opportunities = () => {
       return next;
     });
 
-  /** Batch actions over the selected rows — deterministic, never sends anything. */
-  const runBatch = async (action: "reclassify" | "approve" | "reject" | "sent") => {
+  /** Batch approval preview: previously rejected records are held back by default. */
+  const [approvePlan, setApprovePlan] = useState<{ approvable: string[]; rejected: string[] } | null>(null);
+
+  const planApprove = async () => {
     const ids = [...selected];
     if (!ids.length) return;
+    setBusy(true);
+    const rejected: string[] = [];
+    for (let i = 0; i < ids.length; i += 200) {
+      const { data, error } = await supabase
+        .from("opportunities")
+        .select("id")
+        .in("id", ids.slice(i, i + 200))
+        .eq("outreach_status", "NOT_INTERESTED");
+      if (error) { setBusy(false); return toast.error(error.message); }
+      rejected.push(...(data ?? []).map((r) => r.id as string));
+    }
+    setBusy(false);
+    const rej = new Set(rejected);
+    const approvable = ids.filter((id) => !rej.has(id));
+    if (!rejected.length) return runBatch("approve", approvable);
+    setApprovePlan({ approvable, rejected });
+  };
+
+  /** Batch actions over the selected rows — deterministic, never sends anything. */
+  const runBatch = async (
+    action: "reclassify" | "approve" | "reject" | "sent",
+    idsOverride?: string[],
+    reason?: string,
+  ) => {
+    const ids = idsOverride ?? [...selected];
+    if (!ids.length) { setApprovePlan(null); return toast("Nothing to change"); }
     setBusy(true);
     try {
       if (action === "reclassify") {
@@ -210,21 +238,37 @@ const Opportunities = () => {
             : action === "sent"
               ? { outreach_status: "SENT" }
               : { outreach_status: "NOT_INTERESTED" };
+        const label = action === "approve" ? "Batch approve" : action === "sent" ? "Batch mark sent" : "Batch not interested";
         const { error } = await supabase
           .from("opportunities")
-          .update({ ...fields, last_activity_at: new Date().toISOString() })
+          .update({
+            ...fields,
+            status_change_source: "BATCH_ACTION",
+            status_change_reason: reason ?? label,
+            status_change_batch_id: crypto.randomUUID(),
+            last_activity_at: new Date().toISOString(),
+          })
           .in("id", ids);
         if (error) throw error;
         if (action === "approve") await sendApprovedOutreach(ids);
         else toast.success(`${ids.length} updated — ${action === "sent" ? "marked sent" : "marked not interested"}`);
       }
       setSelected(new Set());
+      setApprovePlan(null);
       await load();
     } catch (e: any) {
       toast.error(e?.message ?? "Batch action failed");
     } finally {
       setBusy(false);
     }
+  };
+
+  const approveWithOverride = async () => {
+    if (!approvePlan) return;
+    const n = approvePlan.rejected.length;
+    if (!window.confirm(`Change ${n} previously rejected opportunit${n === 1 ? "y" : "ies"} from Not Interested to Ready to Send?`)) return;
+    if (approvePlan.approvable.length) await runBatch("approve", approvePlan.approvable);
+    await runBatch("approve", approvePlan.rejected, "Batch approve — intentional rejection override");
   };
 
   return (
