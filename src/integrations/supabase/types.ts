@@ -539,7 +539,9 @@ export type Database = {
           created_at: string
           email: string | null
           email_kind: string | null
+          entity_type_review: boolean
           evidence: Json | null
+          history: Json
           id: string
           observed_at: string | null
           opportunity_id: string
@@ -571,7 +573,9 @@ export type Database = {
           created_at?: string
           email?: string | null
           email_kind?: string | null
+          entity_type_review?: boolean
           evidence?: Json | null
+          history?: Json
           id?: string
           observed_at?: string | null
           opportunity_id: string
@@ -603,7 +607,9 @@ export type Database = {
           created_at?: string
           email?: string | null
           email_kind?: string | null
+          entity_type_review?: boolean
           evidence?: Json | null
+          history?: Json
           id?: string
           observed_at?: string | null
           opportunity_id?: string
@@ -2294,6 +2300,7 @@ export type Database = {
           actionability_reasons: string[]
           address: string | null
           archive_date: string | null
+          archived_at: string | null
           attachments: Json
           award: Json | null
           campaign_slug: string | null
@@ -2319,6 +2326,7 @@ export type Database = {
           eligibility_review: boolean
           email: string | null
           estimated_value: number | null
+          excluded_scope: string | null
           existing_client: boolean
           funnel_stage: string
           funnel_updated_at: string | null
@@ -2363,6 +2371,7 @@ export type Database = {
           potential_value_basis: string | null
           potential_value_high: number | null
           potential_value_low: number | null
+          pre_archive_status: string | null
           pricing_mode: string | null
           pricing_status: string | null
           priority: string | null
@@ -2414,6 +2423,7 @@ export type Database = {
           actionability_reasons?: string[]
           address?: string | null
           archive_date?: string | null
+          archived_at?: string | null
           attachments?: Json
           award?: Json | null
           campaign_slug?: string | null
@@ -2439,6 +2449,7 @@ export type Database = {
           eligibility_review?: boolean
           email?: string | null
           estimated_value?: number | null
+          excluded_scope?: string | null
           existing_client?: boolean
           funnel_stage?: string
           funnel_updated_at?: string | null
@@ -2483,6 +2494,7 @@ export type Database = {
           potential_value_basis?: string | null
           potential_value_high?: number | null
           potential_value_low?: number | null
+          pre_archive_status?: string | null
           pricing_mode?: string | null
           pricing_status?: string | null
           priority?: string | null
@@ -2534,6 +2546,7 @@ export type Database = {
           actionability_reasons?: string[]
           address?: string | null
           archive_date?: string | null
+          archived_at?: string | null
           attachments?: Json
           award?: Json | null
           campaign_slug?: string | null
@@ -2559,6 +2572,7 @@ export type Database = {
           eligibility_review?: boolean
           email?: string | null
           estimated_value?: number | null
+          excluded_scope?: string | null
           existing_client?: boolean
           funnel_stage?: string
           funnel_updated_at?: string | null
@@ -2603,6 +2617,7 @@ export type Database = {
           potential_value_basis?: string | null
           potential_value_high?: number | null
           potential_value_low?: number | null
+          pre_archive_status?: string | null
           pricing_mode?: string | null
           pricing_status?: string | null
           priority?: string | null
