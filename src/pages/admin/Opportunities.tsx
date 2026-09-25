@@ -373,14 +373,31 @@ const Opportunities = () => {
         >
           <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-2 px-4 py-3 sm:gap-3">
             <span className="mono text-[10px] uppercase tracking-[0.12em]">{selected.size} selected</span>
-            <button disabled={busy} onClick={() => runBatch("approve")} className="btn-solid">Approve drafts</button>
+            <button disabled={busy} onClick={planApprove} className="btn-solid">Approve drafts</button>
             <button disabled={busy} onClick={() => runBatch("reject")} className="btn-outline">Not interested</button>
             <button disabled={busy} onClick={() => runBatch("reclassify")} className="btn-outline">Reclassify</button>
             <button disabled={busy} onClick={() => runBatch("sent")} className="btn-outline">Mark sent</button>
-            <button onClick={() => setSelected(new Set())} className="mono text-[10px] uppercase tracking-[0.12em] underline">
+            <button onClick={() => { setSelected(new Set()); setApprovePlan(null); }} className="mono text-[10px] uppercase tracking-[0.12em] underline">
               Clear
             </button>
           </div>
+          {approvePlan && (
+            <div role="alertdialog" aria-label="Approval summary" className="mx-auto flex max-w-7xl flex-wrap items-center gap-2 border-t border-border px-4 py-3 text-sm sm:gap-3">
+              <span>
+                {approvePlan.approvable.length} opportunit{approvePlan.approvable.length === 1 ? "y" : "ies"} will be approved.{" "}
+                {approvePlan.rejected.length} previously rejected will remain Not Interested.
+              </span>
+              <button disabled={busy} onClick={() => runBatch("approve", approvePlan.approvable)} className="btn-solid">
+                Approve {approvePlan.approvable.length}
+              </button>
+              <button disabled={busy} onClick={approveWithOverride} className="btn-outline">
+                Include {approvePlan.rejected.length} previously rejected
+              </button>
+              <button onClick={() => setApprovePlan(null)} className="mono text-[10px] uppercase tracking-[0.12em] underline">
+                Cancel
+              </button>
+            </div>
+          )}
         </div>
       )}
 
