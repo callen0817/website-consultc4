@@ -63,12 +63,26 @@ Deno.serve(async (req) => {
     if (!data || data.length < 1000) break;
   }
   const companyCount = new Map<string, number>();
+  const companyPlaces = new Map<string, Set<string>>();
   for (const r of rows) {
     const k = String(r.company ?? "").trim().toLowerCase();
-    if (k) companyCount.set(k, (companyCount.get(k) ?? 0) + 1);
+    if (k) {
+      companyCount.set(k, (companyCount.get(k) ?? 0) + 1);
+      const place = String(r.address ?? r.property_name ?? "").trim().toLowerCase();
+      if (place) {
+        const places = companyPlaces.get(k) ?? new Set<string>();
+        places.add(place);
+        companyPlaces.set(k, places);
+      }
+    }
   }
-  const facts = (r: Row) =>
-    factsFromOpportunityRow(r, { companyOpportunityCount: companyCount.get(String(r.company ?? "").trim().toLowerCase()) ?? 0 });
+  const facts = (r: Row) => {
+    const companyKey = String(r.company ?? "").trim().toLowerCase();
+    return factsFromOpportunityRow(r, {
+      companyOpportunityCount: companyCount.get(companyKey) ?? 0,
+      verifiedMultiProperty: (companyPlaces.get(companyKey)?.size ?? 0) >= 2,
+    });
+  };
 
   const existingV2 = new Set<string>();
   for (let from = 0; ; from += 1000) {

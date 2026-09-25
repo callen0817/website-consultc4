@@ -44,8 +44,10 @@ export interface V2Facts {
   squareFeet?: number | null;
   services: string[];
   existingClient?: boolean;
-  /** Other opportunities naming the same company (portfolio signal). */
+  /** Other opportunities naming the same company; retained for audit context only. */
   companyOpportunityCount?: number;
+  /** Exact company evidence connects this organization to multiple properties/projects. */
+  verifiedMultiProperty?: boolean;
   /** The record says the prospect already holds scan data. */
   hasScanData?: boolean;
   noticeTitle?: string | null;
@@ -59,7 +61,7 @@ export interface V2Draft {
   angle: Angle;
   scope: Scope | null;
   role: Role;
-  greeting: "FIRST_NAME" | "TEAM" | "HELLO";
+  greeting: "FIRST_NAME" | "HELLO";
   rules: string[];
   factsUsed: Record<string, string | number | boolean>;
   containsPricing: false;
@@ -126,7 +128,7 @@ export const verifiedFirstName = (name?: string | null) => {
 };
 
 const CORP_SUFFIX = /[,.]?\s+(llc|l\.l\.c\.|inc\.?|incorporated|corp\.?|corporation|co\.?|company|ltd\.?|lp|llp|pllc|pc|pa)$/i;
-/** A firm name fit for "Hi {X} team," — short, not a person/trust/holding entity. */
+/** Retained for compatibility with earlier audit tooling; organization names are not used as greetings. */
 export const teamName = (company?: string | null) => {
   let c = (company ?? "").trim();
   if (!c) return null;
@@ -263,16 +265,14 @@ export function renderOutreachV2(f: V2Facts): V2Draft {
 
   /* greeting */
   const first = verifiedFirstName(f.contactName);
-  const team = !first && ["ARCHITECT", "CONTRACTOR", "ENGINEER", "RESTORATION"].includes(role) ? teamName(f.company) : null;
-  const greeting = first ? `Hi ${first},` : team ? `Hi ${team} team,` : "Hello,";
-  const greetingKind = first ? "FIRST_NAME" : team ? "TEAM" : "HELLO";
+  const greeting = first ? `Hi ${first},` : "Hello,";
+  const greetingKind = first ? "FIRST_NAME" : "HELLO";
   rules.push(
-    first ? "greeting: verified contact first name" : team ? "greeting: verified firm name → team greeting" : "greeting: no verified name → Hello",
+    first ? "greeting: verified contact first name" : "greeting: no verified person → Hello",
   );
   if (first) used.first_name = first;
-  if (team) used.company = team;
 
-  const teamRef = role === "ARCHITECT" || role === "ENGINEER" ? "the design team" : role === "CONTRACTOR" ? "your team" : "the project team";
+  const teamRef = role === "ARCHITECT" ? "the design team" : role === "CONTRACTOR" ? "your team" : "the project team";
 
   /* opening */
   const openings: Maybe[] =
@@ -288,10 +288,15 @@ export function renderOutreachV2(f: V2Facts): V2Draft {
         : f.signalType === "PERMIT" && address
           ? [
               label ? `I came across the permit for the ${label} at ${address}.` : null,
+               label ? `I came across the recent permit filing for the ${label} at ${address}.` : null,
+               label ? `I'm reaching out regarding the ${label} at ${address}.` : null,
+               label && ["SCAN_TO_BIM", "FIELD_CONDITIONS", "OWNER_RECORD"].includes(angle)
+                 ? `C4 may be useful for the ${label} at ${address} if existing-condition documentation is still needed.`
+                 : null,
+               place ? `I wanted to reach out regarding ${place} in case reality capture is still part of the project scope.` : null,
               label && scope && DESIGN_SCOPES.includes(scope) && ["SCAN_TO_BIM", "FIELD_CONDITIONS", "OWNER_RECORD"].includes(angle)
                 ? `I came across the ${label} permit for ${address} and wanted to reach out in case ${teamRef} still needs existing-condition documentation.`
                 : null,
-              label && team ? `I noticed your team is listed on the ${label} permit at ${address}.` : null,
               scope === "RECERTIFICATION" ? `I came across the recertification filing for ${address}.` : null,
               !label ? `I came across the recent permit filing for ${address}.` : null,
             ]
@@ -316,7 +321,7 @@ export function renderOutreachV2(f: V2Facts): V2Draft {
         ? `C4 provides LiDAR capture and Scan-to-BIM/CAD for ${scope === "INTERIOR" ? "interior" : "renovation"} projects, so we can handle the site capture through the finished Revit, CAD or point-cloud deliverables.`
         : null,
       `If you're working from existing conditions, C4 can capture the property and provide the point cloud and BIM/CAD documentation for ${teamRef}.`,
-      "We scan existing buildings and model them in Revit or CAD, so the design team works from measured conditions rather than legacy drawings.",
+      `We scan existing buildings and model them in Revit or CAD, so ${teamRef} works from measured conditions rather than legacy drawings.`,
     ],
     FIELD_CONDITIONS: [
       "C4 captures field conditions with 3D laser scanning and delivers registered point clouds and as-built CAD/BIM your team can coordinate against.",
@@ -350,12 +355,12 @@ export function renderOutreachV2(f: V2Facts): V2Draft {
     ],
   };
 
-  /* optional portfolio sentence — only when the company appears repeatedly */
+  /* Optional portfolio sentence — only with verified multi-property/project evidence. */
   const portfolio =
-    angle !== "RELATIONSHIP" && (f.companyOpportunityCount ?? 0) >= 3 && ["OWNER", "PROPERTY_MANAGER", "CONTRACTOR", "ARCHITECT"].includes(role)
+    angle !== "RELATIONSHIP" && f.verifiedMultiProperty === true && ["OWNER", "PROPERTY_MANAGER", "CONTRACTOR", "ARCHITECT"].includes(role)
       ? "If your team works across more than one property, we can also run capture across a portfolio to one consistent documentation standard."
       : null;
-  if (portfolio) rules.push(`portfolio: company appears on ${f.companyOpportunityCount} opportunities → portfolio line`);
+  if (portfolio) rules.push("portfolio: verified organization evidence spans multiple properties/projects");
 
   /* call to action */
   const ctas: Maybe[] =
@@ -447,7 +452,7 @@ type AnyRow = Record<string, unknown>;
 const s = (v: unknown) => (v == null ? null : String(v));
 
 /** Builds V2 facts from a stored opportunity row — only retained fields. */
-export function factsFromOpportunityRow(row: AnyRow, extra: { companyOpportunityCount?: number } = {}): V2Facts {
+export function factsFromOpportunityRow(row: AnyRow, extra: { companyOpportunityCount?: number; verifiedMultiProperty?: boolean } = {}): V2Facts {
   const signalType: SignalType = row.notice_id ? "FEDERAL" : row.permit_relevance || row.permit_number ? "PERMIT" : row.lead_id ? "INBOUND" : "ACCOUNT";
   return {
     seed: String(row.id ?? row.dedupe_key ?? ""),
@@ -466,6 +471,7 @@ export function factsFromOpportunityRow(row: AnyRow, extra: { companyOpportunity
     services: Array.isArray(row.recommended_services) ? (row.recommended_services as string[]) : [],
     existingClient: Boolean(row.existing_client),
     companyOpportunityCount: extra.companyOpportunityCount ?? 0,
+    verifiedMultiProperty: extra.verifiedMultiProperty === true,
     hasScanData: /point ?cloud|\be57\b|\brcp\b|\blas\b|existing scan/i.test(String(row.notes ?? "")),
     noticeTitle: row.notice_id ? s(row.title) : null,
     // Links always point at the production site, whatever host generated them.
