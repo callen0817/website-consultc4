@@ -101,7 +101,7 @@ const OpportunityOutreach = () => {
   const patch = async (id: string, fields: Record<string, unknown>, message: string) => {
     const { error } = await supabase
       .from("opportunities")
-      .update({ ...fields, last_activity_at: new Date().toISOString() })
+      .update({ ...fields, ...("outreach_status" in fields ? { status_change_source: "SINGLE_ACTION", status_change_reason: message } : {}), last_activity_at: new Date().toISOString() })
       .eq("id", id);
     if (error) return toast.error(error.message);
     toast.success(message);
@@ -117,7 +117,7 @@ const OpportunityOutreach = () => {
     setBusy(true);
     const { error } = await supabase
       .from("opportunities")
-      .update({ ...fields, last_activity_at: new Date().toISOString() })
+      .update({ ...fields, ...("outreach_status" in fields ? { status_change_source: "BATCH_ACTION", status_change_reason: message, status_change_batch_id: crypto.randomUUID() } : {}), last_activity_at: new Date().toISOString() })
       .in("id", ids);
     setBusy(false);
     if (error) return toast.error(error.message);
