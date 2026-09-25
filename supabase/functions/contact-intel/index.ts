@@ -124,7 +124,18 @@ async function confirmDomain(name: string, usage: any) {
 
 const PAGE_HINT = /(contact|team|people|staff|leadership|about|our-firm|firm|who-we-are)/i;
 
-async function crawlCompany(domain: string, home: any, usage: any) {
+/** A firm must never become a person. ORG words, the firm's own name, or schema.org Organization → not a person. */
+const ORG_WORDS = /\b(llc|llp|lp|inc|incorporated|corp|corporation|co|company|architecture|architects?|engineering|engineers?|construction|contracting|development|properties|associates|group|studio|design|partners|consulting|services|management|realty|builders?|plan|office)\b/i;
+export function entityKind(candidate: string, orgName: string): "PERSON" | "ORG" | "REVIEW" {
+  const c = norm(candidate); const o = norm(orgName);
+  if (ORG_WORDS.test(candidate)) return "ORG";
+  if (o && (o.includes(c) || c.split(" ").every((t) => o.split(" ").includes(t)))) return "ORG";
+  const parts = candidate.trim().split(/\s+/);
+  if (parts.length < 2 || parts.length > 4) return "REVIEW";
+  return "PERSON";
+}
+
+async function crawlCompany(domain: string, home: any, usage: any, orgName = "") {
   const robots = await get(`https://${domain}/robots.txt`, usage, "robots", 5000);
   const rtxt = robots.ok ? robots.text : "";
   const links = new Set<string>();
@@ -158,7 +169,9 @@ async function crawlCompany(domain: string, home: any, usage: any) {
       const win = i >= 0 ? text.slice(Math.max(0, i - 160), i + 60) : "";
       const nameM = [...win.matchAll(/\b([A-Z][a-z]+(?: [A-Z]\.)? [A-Z][a-zA-Z'-]+)\b/g)].pop();
       const local = e.split("@")[0];
-      emails.push({ email: e, generic: GENERIC_LOCAL.test(local), context: win.trim(), name: GENERIC_LOCAL.test(local) ? null : nameM?.[1] ?? null, url: pg.url });
+      const cand = GENERIC_LOCAL.test(local) ? null : nameM?.[1] ?? null;
+      const kind = cand ? entityKind(cand, orgName) : null;
+      emails.push({ email: e, generic: GENERIC_LOCAL.test(local), context: win.trim(), name: kind === "PERSON" ? cand : null, entityReview: kind === "REVIEW" ? cand : null, url: pg.url });
     }
     for (const m of pg.html.matchAll(/tel:([+\d().\s-]{10,20})/gi)) phones.push({ phone: m[1].trim(), url: pg.url });
     if (!phones.length) { const m = text.match(/\(?\b\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}\b/); if (m && /contact|about/i.test(pg.url)) phones.push({ phone: m[0], url: pg.url }); }
@@ -258,7 +271,7 @@ async function processOpportunity(db: any, runId: string, o: any, usage: any) {
   } else {
     const conf = await confirmDomain(target.name, usage);
     intel = { domain: conf.domain, domain_reason: conf.reason, tried: conf.tried, emails: [], phones: [], form: null, pages: [] };
-    if (conf.domain) Object.assign(intel, await crawlCompany(conf.domain, (conf as any).home, usage));
+    if (conf.domain) Object.assign(intel, await crawlCompany(conf.domain, (conf as any).home, usage, target.name));
     await db.from("intel_companies").update({
       domain: intel.domain, website: intel.domain ? `https://${intel.domain}` : company.website,
       domain_method: intel.domain ? "NAME_DERIVED_CONFIRMED_ON_SITE" : null,
