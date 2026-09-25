@@ -232,7 +232,7 @@ Deno.serve(async (req) => {
       );
     }
     // Recover permittee/owner participants for new NYC records from the same official DOB datasets.
-    await invoke("participant-backfill", { limit: 100 }, "PARTICIPANTS", "nyc-dob-participants");
+    await invoke("participant-backfill", { limit: 60 }, "PARTICIPANTS", "nyc-dob-participants");
   }
 
   /* -------------------------------------------------------------- recovery */
