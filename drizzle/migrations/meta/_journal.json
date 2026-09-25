@@ -176,6 +176,13 @@
       "when": 1790310416657,
       "tag": "0024_opportunity_scope_exclusion",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1790310471674,
+      "tag": "0025_participant_backfill_marker",
+      "breakpoints": true
     }
   ]
 }

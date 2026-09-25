@@ -2357,6 +2357,7 @@ export type Database = {
           outreach_status: string
           outreach_subject: string | null
           outreach_url: string | null
+          participants_backfilled_at: string | null
           permit_applied_date: string | null
           permit_category: string | null
           permit_filed_date: string | null
@@ -2480,6 +2481,7 @@ export type Database = {
           outreach_status?: string
           outreach_subject?: string | null
           outreach_url?: string | null
+          participants_backfilled_at?: string | null
           permit_applied_date?: string | null
           permit_category?: string | null
           permit_filed_date?: string | null
@@ -2603,6 +2605,7 @@ export type Database = {
           outreach_status?: string
           outreach_subject?: string | null
           outreach_url?: string | null
+          participants_backfilled_at?: string | null
           permit_applied_date?: string | null
           permit_category?: string | null
           permit_filed_date?: string | null
@@ -2783,34 +2786,46 @@ export type Database = {
           confidence: string
           created_at: string
           id: string
+          license: string | null
           name: string
           normalized_name: string
+          observed_at: string | null
           opportunity_id: string | null
+          phone: string | null
           role: string
           source: string | null
           source_field: string | null
+          source_record: string | null
         }
         Insert: {
           confidence?: string
           created_at?: string
           id?: string
+          license?: string | null
           name: string
           normalized_name: string
+          observed_at?: string | null
           opportunity_id?: string | null
+          phone?: string | null
           role: string
           source?: string | null
           source_field?: string | null
+          source_record?: string | null
         }
         Update: {
           confidence?: string
           created_at?: string
           id?: string
+          license?: string | null
           name?: string
           normalized_name?: string
+          observed_at?: string | null
           opportunity_id?: string | null
+          phone?: string | null
           role?: string
           source?: string | null
           source_field?: string | null
+          source_record?: string | null
         }
         Relationships: [
           {
