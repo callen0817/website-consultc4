@@ -73,6 +73,7 @@ export interface Classification {
   services: string[];
   equipmentHint: string | null;
   reasons: string[];
+  exclusion?: ScopeExclusion;
 }
 
 export interface ClassifyInput {
@@ -83,10 +84,33 @@ export interface ClassifyInput {
   valuation?: number | null;
 }
 
+/* ---------------- explicit scope exclusions (Christopher's instruction) ---------------- */
+const SIDEWALK = /\b(sidewalks?|side walks?|sidewalk flags?|pedestrian paving|curb(s| and gutter)?|driveway apron)\b/;
+const SOLAR = /\b(solar|photovoltaic|photo-voltaic|pv (system|array|panels?|modules?)|pv\b|inverters?|battery storage|ess)\b/;
+/** Wording that shows a larger C4-relevant project, not a minor sidewalk/solar job. */
+const LARGER_SCOPE = /\b(renovat\w*|alteration\w*|new (building|construction|structure)|addition|interior|fit[- ]?out|facade|façade|re-?roof\w*|roof replacement|demoli\w*|change of use|adaptive reuse|campus|site improvements?|site work|streetscape|reconstruction|mixed[- ]use|multi[- ]?family|build[- ]out|gut|conversion|expansion)\b/;
+export type ScopeExclusion = "EXCLUDED_SCOPE_SIDEWALK" | "EXCLUDED_SCOPE_SOLAR";
+
+/** SIDEWALK/SOLAR-ONLY → excluded. A mention inside a larger relevant project is retained. */
+export function scopeExclusion(text: string, squareFeet?: number | null, valuation?: number | null): ScopeExclusion | null {
+  const hay = norm(text);
+  const larger = LARGER_SCOPE.test(hay) || (squareFeet ?? 0) >= 5000 || (valuation ?? 0) >= 500_000;
+  if (larger) return null;
+  if (SOLAR.test(hay)) return "EXCLUDED_SCOPE_SOLAR";
+  if (SIDEWALK.test(hay)) return "EXCLUDED_SCOPE_SIDEWALK";
+  return null;
+}
+
 /** Deterministic relevance + service fit from the record's own text and numbers. */
 export function classifyPermit(input: ClassifyInput): Classification {
   const hay = [input.description, input.permitType, input.propertyType].map(norm).join(" ");
   const reasons: string[] = [];
+
+  const scope = scopeExclusion(hay, input.squareFeet, input.valuation);
+  if (scope) {
+    return { relevance: "NOT_RELEVANT", category: null, services: [], equipmentHint: null, exclusion: scope,
+      reasons: [`${scope}: ${scope.endsWith("SOLAR") ? "solar-only" : "sidewalk-only"} work with no larger building/site scope.`] };
+  }
 
   const category = PERMIT_CATEGORIES.find((c) => c.keywords.some((k) => hay.includes(k))) ?? null;
   const excluded = EXCLUSION_KEYWORDS.find((k) => hay.includes(k)) ?? null;

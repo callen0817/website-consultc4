@@ -539,7 +539,9 @@ export type Database = {
           created_at: string
           email: string | null
           email_kind: string | null
+          entity_type_review: boolean
           evidence: Json | null
+          history: Json
           id: string
           observed_at: string | null
           opportunity_id: string
@@ -571,7 +573,9 @@ export type Database = {
           created_at?: string
           email?: string | null
           email_kind?: string | null
+          entity_type_review?: boolean
           evidence?: Json | null
+          history?: Json
           id?: string
           observed_at?: string | null
           opportunity_id: string
@@ -603,7 +607,9 @@ export type Database = {
           created_at?: string
           email?: string | null
           email_kind?: string | null
+          entity_type_review?: boolean
           evidence?: Json | null
+          history?: Json
           id?: string
           observed_at?: string | null
           opportunity_id?: string
@@ -2294,6 +2300,7 @@ export type Database = {
           actionability_reasons: string[]
           address: string | null
           archive_date: string | null
+          archived_at: string | null
           attachments: Json
           award: Json | null
           campaign_slug: string | null
@@ -2319,6 +2326,7 @@ export type Database = {
           eligibility_review: boolean
           email: string | null
           estimated_value: number | null
+          excluded_scope: string | null
           existing_client: boolean
           funnel_stage: string
           funnel_updated_at: string | null
@@ -2349,6 +2357,7 @@ export type Database = {
           outreach_status: string
           outreach_subject: string | null
           outreach_url: string | null
+          participants_backfilled_at: string | null
           permit_applied_date: string | null
           permit_category: string | null
           permit_filed_date: string | null
@@ -2363,6 +2372,7 @@ export type Database = {
           potential_value_basis: string | null
           potential_value_high: number | null
           potential_value_low: number | null
+          pre_archive_status: string | null
           pricing_mode: string | null
           pricing_status: string | null
           priority: string | null
@@ -2414,6 +2424,7 @@ export type Database = {
           actionability_reasons?: string[]
           address?: string | null
           archive_date?: string | null
+          archived_at?: string | null
           attachments?: Json
           award?: Json | null
           campaign_slug?: string | null
@@ -2439,6 +2450,7 @@ export type Database = {
           eligibility_review?: boolean
           email?: string | null
           estimated_value?: number | null
+          excluded_scope?: string | null
           existing_client?: boolean
           funnel_stage?: string
           funnel_updated_at?: string | null
@@ -2469,6 +2481,7 @@ export type Database = {
           outreach_status?: string
           outreach_subject?: string | null
           outreach_url?: string | null
+          participants_backfilled_at?: string | null
           permit_applied_date?: string | null
           permit_category?: string | null
           permit_filed_date?: string | null
@@ -2483,6 +2496,7 @@ export type Database = {
           potential_value_basis?: string | null
           potential_value_high?: number | null
           potential_value_low?: number | null
+          pre_archive_status?: string | null
           pricing_mode?: string | null
           pricing_status?: string | null
           priority?: string | null
@@ -2534,6 +2548,7 @@ export type Database = {
           actionability_reasons?: string[]
           address?: string | null
           archive_date?: string | null
+          archived_at?: string | null
           attachments?: Json
           award?: Json | null
           campaign_slug?: string | null
@@ -2559,6 +2574,7 @@ export type Database = {
           eligibility_review?: boolean
           email?: string | null
           estimated_value?: number | null
+          excluded_scope?: string | null
           existing_client?: boolean
           funnel_stage?: string
           funnel_updated_at?: string | null
@@ -2589,6 +2605,7 @@ export type Database = {
           outreach_status?: string
           outreach_subject?: string | null
           outreach_url?: string | null
+          participants_backfilled_at?: string | null
           permit_applied_date?: string | null
           permit_category?: string | null
           permit_filed_date?: string | null
@@ -2603,6 +2620,7 @@ export type Database = {
           potential_value_basis?: string | null
           potential_value_high?: number | null
           potential_value_low?: number | null
+          pre_archive_status?: string | null
           pricing_mode?: string | null
           pricing_status?: string | null
           priority?: string | null
@@ -2768,34 +2786,46 @@ export type Database = {
           confidence: string
           created_at: string
           id: string
+          license: string | null
           name: string
           normalized_name: string
+          observed_at: string | null
           opportunity_id: string | null
+          phone: string | null
           role: string
           source: string | null
           source_field: string | null
+          source_record: string | null
         }
         Insert: {
           confidence?: string
           created_at?: string
           id?: string
+          license?: string | null
           name: string
           normalized_name: string
+          observed_at?: string | null
           opportunity_id?: string | null
+          phone?: string | null
           role: string
           source?: string | null
           source_field?: string | null
+          source_record?: string | null
         }
         Update: {
           confidence?: string
           created_at?: string
           id?: string
+          license?: string | null
           name?: string
           normalized_name?: string
+          observed_at?: string | null
           opportunity_id?: string | null
+          phone?: string | null
           role?: string
           source?: string | null
           source_field?: string | null
+          source_record?: string | null
         }
         Relationships: [
           {

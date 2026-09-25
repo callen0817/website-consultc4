@@ -1,0 +1,2 @@
+ALTER TABLE public.opportunities ADD COLUMN IF NOT EXISTS participants_backfilled_at timestamptz;
+ALTER TABLE public.opportunity_participants ADD COLUMN IF NOT EXISTS phone text, ADD COLUMN IF NOT EXISTS license text, ADD COLUMN IF NOT EXISTS source_record text, ADD COLUMN IF NOT EXISTS observed_at timestamptz;

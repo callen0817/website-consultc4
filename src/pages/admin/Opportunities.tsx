@@ -322,19 +322,25 @@ const Opportunities = () => {
       </div>
 
       {selected.size > 0 && (
-        <div className="sticky top-14 z-30 mt-3 flex flex-wrap items-center gap-3 border border-foreground bg-background p-3 lg:top-[68px]">
-          <span className="mono text-[10px] uppercase tracking-[0.12em]">{selected.size} selected</span>
-          <button disabled={busy} onClick={() => runBatch("reclassify")} className="btn-outline">Reclassify</button>
-          <button disabled={busy} onClick={() => runBatch("approve")} className="btn-solid">Approve drafts</button>
-          <button disabled={busy} onClick={() => runBatch("sent")} className="btn-outline">Mark sent</button>
-          <button disabled={busy} onClick={() => runBatch("reject")} className="btn-outline">Not interested</button>
-          <button onClick={() => setSelected(new Set())} className="mono text-[10px] uppercase tracking-[0.12em] underline">
-            Clear
-          </button>
+        <div
+          role="toolbar"
+          aria-label="Batch actions"
+          className="fixed inset-x-0 bottom-0 z-40 border-t border-foreground bg-background/95 backdrop-blur"
+        >
+          <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-2 px-4 py-3 sm:gap-3">
+            <span className="mono text-[10px] uppercase tracking-[0.12em]">{selected.size} selected</span>
+            <button disabled={busy} onClick={() => runBatch("approve")} className="btn-solid">Approve drafts</button>
+            <button disabled={busy} onClick={() => runBatch("reject")} className="btn-outline">Not interested</button>
+            <button disabled={busy} onClick={() => runBatch("reclassify")} className="btn-outline">Reclassify</button>
+            <button disabled={busy} onClick={() => runBatch("sent")} className="btn-outline">Mark sent</button>
+            <button onClick={() => setSelected(new Set())} className="mono text-[10px] uppercase tracking-[0.12em] underline">
+              Clear
+            </button>
+          </div>
         </div>
       )}
 
-      <div className="mt-3 border-t border-border">
+      <div className={`mt-3 border-t border-border ${selected.size > 0 ? "pb-52 sm:pb-24" : ""}`}>
         {visible.map((r) => (
           <div
             key={r.id}

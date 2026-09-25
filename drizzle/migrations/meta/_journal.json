@@ -169,6 +169,20 @@
       "when": 1790309361192,
       "tag": "0023_contact_intelligence_pilot",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1790310416657,
+      "tag": "0024_opportunity_scope_exclusion",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1790310471674,
+      "tag": "0025_participant_backfill_marker",
+      "breakpoints": true
     }
   ]
 }
