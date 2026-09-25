@@ -340,7 +340,7 @@ const Opportunities = () => {
         </div>
       )}
 
-      <div className={`mt-3 border-t border-border ${selected.size > 0 ? "pb-36 sm:pb-24" : ""}`}>
+      <div className={`mt-3 border-t border-border ${selected.size > 0 ? "pb-52 sm:pb-24" : ""}`}>
         {visible.map((r) => (
           <div
             key={r.id}
