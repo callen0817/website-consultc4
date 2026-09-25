@@ -22,6 +22,7 @@ const nav = [
   { to: "/admin/sources", label: "Daily runs" },
   { to: "/admin/seo", label: "SEO" },
   { to: "/admin/outreach", label: "Outreach" },
+  { to: "/admin/contacts", label: "Contacts" },
   { to: "/admin/proposal", label: "Proposal" },
   { to: "/admin/invoice", label: "Invoice" },
 ];

@@ -29,6 +29,7 @@ import Opportunities from "./pages/admin/Opportunities";
 import OpportunityDetail from "./pages/admin/OpportunityDetail";
 import OpportunityImport from "./pages/admin/OpportunityImport";
 import OpportunityOutreach from "./pages/admin/OpportunityOutreach";
+import ContactReview from "./pages/admin/ContactReview";
 import PermitIntelligence from "./pages/admin/PermitIntelligence";
 import FederalProcurement from "./pages/admin/FederalProcurement";
 import RecoveryIntelligence from "./pages/admin/Recovery";
@@ -104,6 +105,7 @@ const App = () => (
         <Route path="/admin/opportunities/import" element={<OpportunityImport />} />
         <Route path="/admin/opportunities/:id" element={<OpportunityDetail />} />
         <Route path="/admin/outreach" element={<OpportunityOutreach />} />
+        <Route path="/admin/contacts" element={<ContactReview />} />
         <Route path="/admin/permits" element={<PermitIntelligence />} />
         <Route path="/admin/federal" element={<FederalProcurement />} />
         <Route path="/admin/recovery" element={<RecoveryIntelligence />} />

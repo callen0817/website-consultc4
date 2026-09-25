@@ -37,3 +37,7 @@ verify_jwt = false
 # Daily highlights email: scheduler cron token or staff JWT, validated in code.
 [functions.daily-digest]
 verify_jwt = false
+
+# Contact Intelligence pilot: staff JWT or internal cron token, validated in code.
+[functions.contact-intel]
+verify_jwt = false

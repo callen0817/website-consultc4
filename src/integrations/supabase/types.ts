@@ -529,6 +529,173 @@ export type Database = {
         }
         Relationships: []
       }
+      contact_candidates: {
+        Row: {
+          company_id: string | null
+          company_name: string | null
+          company_reused: boolean
+          contact_form_url: string | null
+          contactability: string[]
+          created_at: string
+          email: string | null
+          email_kind: string | null
+          evidence: Json | null
+          id: string
+          observed_at: string | null
+          opportunity_id: string
+          person_name: string | null
+          person_title: string | null
+          phone: string | null
+          project_relationship: string | null
+          result_state: string
+          review_status: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          run_id: string | null
+          selection_reason: string | null
+          source: string | null
+          source_url: string | null
+          target_role: string | null
+          updated_at: string
+          verification_at: string | null
+          verification_provider: string | null
+          verification_result: string | null
+          why_this_person: string | null
+        }
+        Insert: {
+          company_id?: string | null
+          company_name?: string | null
+          company_reused?: boolean
+          contact_form_url?: string | null
+          contactability?: string[]
+          created_at?: string
+          email?: string | null
+          email_kind?: string | null
+          evidence?: Json | null
+          id?: string
+          observed_at?: string | null
+          opportunity_id: string
+          person_name?: string | null
+          person_title?: string | null
+          phone?: string | null
+          project_relationship?: string | null
+          result_state: string
+          review_status?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          run_id?: string | null
+          selection_reason?: string | null
+          source?: string | null
+          source_url?: string | null
+          target_role?: string | null
+          updated_at?: string
+          verification_at?: string | null
+          verification_provider?: string | null
+          verification_result?: string | null
+          why_this_person?: string | null
+        }
+        Update: {
+          company_id?: string | null
+          company_name?: string | null
+          company_reused?: boolean
+          contact_form_url?: string | null
+          contactability?: string[]
+          created_at?: string
+          email?: string | null
+          email_kind?: string | null
+          evidence?: Json | null
+          id?: string
+          observed_at?: string | null
+          opportunity_id?: string
+          person_name?: string | null
+          person_title?: string | null
+          phone?: string | null
+          project_relationship?: string | null
+          result_state?: string
+          review_status?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          run_id?: string | null
+          selection_reason?: string | null
+          source?: string | null
+          source_url?: string | null
+          target_role?: string | null
+          updated_at?: string
+          verification_at?: string | null
+          verification_provider?: string | null
+          verification_result?: string | null
+          why_this_person?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contact_candidates_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "intel_companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contact_candidates_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "intel_company_metrics"
+            referencedColumns: ["company_id"]
+          },
+          {
+            foreignKeyName: "contact_candidates_opportunity_id_fkey"
+            columns: ["opportunity_id"]
+            isOneToOne: false
+            referencedRelation: "opportunities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contact_candidates_run_id_fkey"
+            columns: ["run_id"]
+            isOneToOne: false
+            referencedRelation: "contact_pilot_runs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      contact_pilot_runs: {
+        Row: {
+          created_at: string
+          id: string
+          label: string
+          metrics: Json | null
+          opportunity_ids: string[]
+          processed_ids: string[]
+          selection: Json | null
+          status: string
+          updated_at: string
+          usage: Json
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          label: string
+          metrics?: Json | null
+          opportunity_ids: string[]
+          processed_ids?: string[]
+          selection?: Json | null
+          status?: string
+          updated_at?: string
+          usage?: Json
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          label?: string
+          metrics?: Json | null
+          opportunity_ids?: string[]
+          processed_ids?: string[]
+          selection?: Json | null
+          status?: string
+          updated_at?: string
+          usage?: Json
+        }
+        Relationships: []
+      }
       contractor_capabilities: {
         Row: {
           contractor_id: string | null
@@ -1036,9 +1203,16 @@ export type Database = {
           canonical_name: string
           city: string | null
           company_type: string | null
+          contact_form_url: string | null
           country: string | null
           created_at: string
+          domain: string | null
+          domain_confirmed_at: string | null
+          domain_method: string | null
           email: string | null
+          enriched_at: string | null
+          enrichment_detail: Json | null
+          enrichment_status: string | null
           id: string
           normalized_name: string
           phone: string | null
@@ -1053,9 +1227,16 @@ export type Database = {
           canonical_name: string
           city?: string | null
           company_type?: string | null
+          contact_form_url?: string | null
           country?: string | null
           created_at?: string
+          domain?: string | null
+          domain_confirmed_at?: string | null
+          domain_method?: string | null
           email?: string | null
+          enriched_at?: string | null
+          enrichment_detail?: Json | null
+          enrichment_status?: string | null
           id?: string
           normalized_name: string
           phone?: string | null
@@ -1070,9 +1251,16 @@ export type Database = {
           canonical_name?: string
           city?: string | null
           company_type?: string | null
+          contact_form_url?: string | null
           country?: string | null
           created_at?: string
+          domain?: string | null
+          domain_confirmed_at?: string | null
+          domain_method?: string | null
           email?: string | null
+          enriched_at?: string | null
+          enrichment_detail?: Json | null
+          enrichment_status?: string | null
           id?: string
           normalized_name?: string
           phone?: string | null
@@ -2113,6 +2301,8 @@ export type Database = {
           company: string | null
           company_id: string | null
           confidence: string | null
+          contact_approved_at: string | null
+          contact_candidate_id: string | null
           contact_confidence: string | null
           contact_name: string | null
           contact_role_match: string | null
@@ -2231,6 +2421,8 @@ export type Database = {
           company?: string | null
           company_id?: string | null
           confidence?: string | null
+          contact_approved_at?: string | null
+          contact_candidate_id?: string | null
           contact_confidence?: string | null
           contact_name?: string | null
           contact_role_match?: string | null
@@ -2349,6 +2541,8 @@ export type Database = {
           company?: string | null
           company_id?: string | null
           confidence?: string | null
+          contact_approved_at?: string | null
+          contact_candidate_id?: string | null
           contact_confidence?: string | null
           contact_name?: string | null
           contact_role_match?: string | null
