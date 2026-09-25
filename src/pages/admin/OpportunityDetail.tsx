@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
+import StatusHistory from "@/components/admin/StatusHistory";
 import AdminShell from "./AdminShell";
 import { supabase } from "@/integrations/supabase/client";
 import { money } from "@/lib/estimate";
@@ -75,13 +76,19 @@ const OpportunityDetail = () => {
     })();
   }, [id]);
 
+  const [histKey, setHistKey] = useState(0);
   const patch = async (fields: Record<string, unknown>, message: string) => {
     setSaving(true);
     const { error } = await supabase
       .from("opportunities")
-      .update({ ...fields, last_activity_at: new Date().toISOString() })
+      .update({
+        ...fields,
+        ...("outreach_status" in fields ? { status_change_source: "SINGLE_ACTION", status_change_reason: message } : {}),
+        last_activity_at: new Date().toISOString(),
+      })
       .eq("id", id);
     setSaving(false);
+    setHistKey((k) => k + 1);
     if (error) return toast.error(error.message);
     setO({ ...o, ...fields });
     toast.success(message);
@@ -115,6 +122,10 @@ const OpportunityDetail = () => {
           {o.is_demo && <span className="mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">Demo record</span>}
         </div>
       </div>
+
+      <Section title="Status history">
+        <StatusHistory id={id!} refreshKey={histKey} />
+      </Section>
 
       <Section title="Why this exists">
         <Row label="Source" value={o.source} />

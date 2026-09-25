@@ -2405,6 +2405,9 @@ export type Database = {
           square_feet: number | null
           stage: string
           state: string | null
+          status_change_batch_id: string | null
+          status_change_reason: string | null
+          status_change_source: string | null
           title: string
           trigger: string | null
           trigger_date: string | null
@@ -2529,6 +2532,9 @@ export type Database = {
           square_feet?: number | null
           stage?: string
           state?: string | null
+          status_change_batch_id?: string | null
+          status_change_reason?: string | null
+          status_change_source?: string | null
           title: string
           trigger?: string | null
           trigger_date?: string | null
@@ -2653,6 +2659,9 @@ export type Database = {
           square_feet?: number | null
           stage?: string
           state?: string | null
+          status_change_batch_id?: string | null
+          status_change_reason?: string | null
+          status_change_source?: string | null
           title?: string
           trigger?: string | null
           trigger_date?: string | null
@@ -3009,6 +3018,50 @@ export type Database = {
           update_frequency?: string | null
         }
         Relationships: []
+      }
+      opportunity_status_history: {
+        Row: {
+          batch_id: string | null
+          change_source: string
+          changed_at: string
+          changed_by: string | null
+          id: string
+          new_status: string | null
+          opportunity_id: string
+          previous_status: string | null
+          reason: string | null
+        }
+        Insert: {
+          batch_id?: string | null
+          change_source: string
+          changed_at?: string
+          changed_by?: string | null
+          id?: string
+          new_status?: string | null
+          opportunity_id: string
+          previous_status?: string | null
+          reason?: string | null
+        }
+        Update: {
+          batch_id?: string | null
+          change_source?: string
+          changed_at?: string
+          changed_by?: string | null
+          id?: string
+          new_status?: string | null
+          opportunity_id?: string
+          previous_status?: string | null
+          reason?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "opportunity_status_history_opportunity_id_fkey"
+            columns: ["opportunity_id"]
+            isOneToOne: false
+            referencedRelation: "opportunities"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       outreach_drafts: {
         Row: {
