@@ -40,7 +40,7 @@ Deno.serve(async (req) => {
 
     const { data: rows, error } = await admin
       .from("opportunities")
-      .select("id,email,outreach_status,outreach_subject,outreach_body,outreach_sent_at,is_demo")
+      .select("id,email,outreach_status,outreach_subject,outreach_body,outreach_sent_at,is_demo,contact_approved_at")
       .in("id", ids);
     if (error) return json({ error: error.message }, 500);
 
@@ -51,6 +51,7 @@ Deno.serve(async (req) => {
       if (r.outreach_sent_at) { skip("already sent"); continue; }
       if (r.is_demo) { skip("demo record"); continue; }
       if (!r.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(r.email)) { skip("no valid email"); continue; }
+      if (!r.contact_approved_at) { skip("contact not approved by C4"); continue; }
       if (!r.outreach_subject || !r.outreach_body) { skip("empty draft"); continue; }
       if (PRICE.test(r.outreach_subject) || PRICE.test(r.outreach_body)) { skip("draft contains pricing"); continue; }
       if (/localhost|lovable\.app|127\.0\.0\.1/i.test(r.outreach_body)) { skip("draft links to a non-production address"); continue; }
