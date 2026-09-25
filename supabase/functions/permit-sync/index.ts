@@ -180,7 +180,12 @@ Deno.serve(async (req) => {
         valuation: r.valuation,
       });
 
-      if (c.relevance === "NOT_RELEVANT") { counts.notRelevant++; continue; }
+      if (c.relevance === "NOT_RELEVANT") {
+        counts.notRelevant++;
+        // Sidewalk-/solar-only scopes never become Opportunities; counted for the run report.
+        if (c.exclusion) (counts as Record<string, number>)[c.exclusion] = ((counts as Record<string, number>)[c.exclusion] ?? 0) + 1;
+        continue;
+      }
       counts.relevant++;
       if (c.relevance === "HIGH") counts.high++;
       else if (c.relevance === "MEDIUM") counts.medium++;
