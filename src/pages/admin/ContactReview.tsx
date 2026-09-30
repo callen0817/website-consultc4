@@ -60,7 +60,7 @@ const ContactReview = () => {
     }
     setHistory(h);
   };
-  useEffect(() => { load(); /* eslint-disable-next-line */ }, [state]);
+  useEffect(() => { load(); /* eslint-disable-next-line */ }, [state, pendingOnly]);
 
   const act = async (c: any, status: string) => {
     const { data: u } = await supabase.auth.getUser();

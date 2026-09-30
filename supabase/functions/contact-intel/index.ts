@@ -261,7 +261,9 @@ async function processOpportunity(db: any, runId: string, o: any, usage: any, ct
     const c = link?.intel_companies;
     if (c?.canonical_name) {
       linkedCompany = c;
-      target = { role: String(link.role ?? c.company_type ?? "company").toLowerCase(), name: c.canonical_name, source_field: link.source_field, source: link.source, isOrg: true, singleAsset: false };
+      const rawRole = String(link.role ?? c.company_type ?? "company").toLowerCase();
+      const normalizedRole = pref.order.find((role) => rawRole.includes(role)) ?? rawRole;
+      target = { role: normalizedRole, name: c.canonical_name, source_field: link.source_field, source: link.source, isOrg: true, singleAsset: false };
       evidence.steps.push(`Reused verified C4 project-company link (${link.source ?? "retained evidence"}).`);
     }
   }

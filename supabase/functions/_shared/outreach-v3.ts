@@ -45,7 +45,7 @@ export function renderOutreachV3(f: V3Facts) {
   const label = scopeLabel(scope);
   const direct = f.recipientContext === "DIRECT_PROJECT";
   const general = f.recipientContext === "GENERAL_COMPANY";
-  const first = general ? null : verifiedFirstName(f.contactName);
+  const first = general || !["DIRECT_PROJECT", "COMPANY_PERSON"].includes(f.recipientContext ?? "UNKNOWN") ? null : verifiedFirstName(f.contactName);
   const greeting = first ? `Hi ${first},` : "Hello,";
   const project = place ? `the ${label} at ${place}` : `the ${label}${f.city ? ` in ${tidy(f.city)}` : ""}`;
 

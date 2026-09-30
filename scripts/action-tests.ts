@@ -196,6 +196,8 @@ check("Government family from org type", selectTemplateFamily({ services: [], or
   check("V3 allows discussing pricing without dollar amounts", /pricing/i.test(a.body) && !/\$\s?\d|\bUSD\b|\/sf\b/i.test(a.body));
   check("V3 uses neutral framing for company contacts", !/your project|you're managing|your renovation/i.test(a.body));
   check("V3 records zero pricing amounts", a.containsPricing === false);
+  const unknown = renderOutreachV3({ ...facts, recipientContext: "UNKNOWN" });
+  check("V3 does not greet an unapproved future recipient by name", unknown.body.startsWith("Hello,"));
   const variants = new Set(Array.from({ length: 20 }, (_, i) => renderOutreachV3({ ...facts, seed: `v3-${i}` }).body));
   check("V3 varies deterministically across records", variants.size >= 6, String(variants.size));
 }

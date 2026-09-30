@@ -123,10 +123,17 @@ const OpportunityOutreach = () => {
 
   const generateV3 = async () => {
     setVersionBusy(true);
-    const { data, error } = await supabase.functions.invoke("outreach-v3-rollout", { body: { mode: "generate" } });
+    let made = 0;
+    let remaining = 1;
+    while (remaining > 0) {
+      const { data, error } = await supabase.functions.invoke("outreach-v3-rollout", { body: { mode: "generate", limit: 150 } });
+      if (error) { setVersionBusy(false); return toast.error(error.message); }
+      made += Number(data.generated ?? 0);
+      remaining = Number(data.remaining ?? 0);
+      if (!data.generated || data.errors?.length) break;
+    }
     setVersionBusy(false);
-    if (error) return toast.error(error.message);
-    toast.success(`Generated ${data.generated} optional sales drafts. Existing approved drafts unchanged.`);
+    toast.success(`Generated ${made} optional sales drafts. Existing approved drafts unchanged.`);
     load();
   };
 

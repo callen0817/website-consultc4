@@ -5,7 +5,7 @@ import { z } from "npm:zod@3.25.76";
 import { factsFromOpportunityRow, OUTREACH_V3_VERSION, renderOutreachV3 } from "../_shared/outreach-v3.ts";
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
-const Body = z.object({ mode: z.enum(["report", "generate", "replace"]), ids: z.array(z.string().uuid()).max(500).optional() });
+const Body = z.object({ mode: z.enum(["report", "generate", "replace"]), ids: z.array(z.string().uuid()).max(500).optional(), limit: z.number().int().min(1).max(250).optional() });
 const COLS = "id,company,organization_type,contact_name,contact_title,email,contact_candidate_id,property_name,address,city,state,square_feet,recommended_services,existing_client,notes,notice_id,title,permit_relevance,permit_number,permit_type,permit_category,trigger,detected_project_type,lead_id,outreach_status,outreach_subject,outreach_body,outreach_url,is_demo,outreach_sent_at";
 
 Deno.serve(async (req) => {
@@ -17,7 +17,7 @@ Deno.serve(async (req) => {
   if (!(roles ?? []).some((r: any) => ["admin", "staff"].includes(r.role))) return json({ error: "Forbidden" }, 403);
   const parsed = Body.safeParse(await req.json().catch(() => ({})));
   if (!parsed.success) return json({ error: parsed.error.flatten().fieldErrors }, 400);
-  const { mode, ids } = parsed.data;
+  const { mode, ids, limit = 150 } = parsed.data;
 
   const rows: any[] = [];
   for (let from = 0; ; from += 1000) {
@@ -34,7 +34,8 @@ Deno.serve(async (req) => {
   if (mode === "report") return json({ eligible: rows.length, generated: existing.size, remaining: rows.length - existing.size, emailsSent: 0, aiRequests: 0, statusChanges: 0, approvedDraftChanges: 0 });
 
   let generated = 0; let replaced = 0; let skipped = 0; const errors: string[] = [];
-  for (const r of rows) {
+  const work = mode === "generate" ? rows.filter((r) => !existing.has(r.id)).slice(0, limit) : rows;
+  for (const r of work) {
     try {
       let draft = existing.get(r.id);
       if (!draft && mode === "generate") {
@@ -65,5 +66,5 @@ Deno.serve(async (req) => {
       }
     } catch (e) { errors.push(`${r.id}: ${(e as Error).message}`); }
   }
-  return json({ generator: OUTREACH_V3_VERSION, eligible: rows.length, generated, replaced, skipped, errors, emailsSent: 0, aiRequests: 0, statusChanges: 0 });
+  return json({ generator: OUTREACH_V3_VERSION, eligible: rows.length, generated, replaced, skipped, remaining: Math.max(0, rows.length - existing.size - generated), errors, emailsSent: 0, aiRequests: 0, statusChanges: 0, approvedDraftChanges: replaced });
 });
