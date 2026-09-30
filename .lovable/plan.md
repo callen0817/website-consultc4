@@ -20,6 +20,7 @@ Process every current Ready-to-Send opportunity through one free-only contact sw
 - Add a one-time full-sweep mode that reconciles the entire Ready-to-Send population immediately.
 - Process internal/cache-only classifications across all records without the normal small-pass restriction.
 - Run external website/domain work in bounded resumable batches so timeouts do not lose progress.
+- Define “sweep complete” precisely: report records that exhausted every currently available permitted stage separately from records still waiting for free credits or future continuation. Merely assigning an initial classification is not completion.
 - Preserve the normal daily 10:00/10:20/10:40 UTC continuation schedule after the sweep.
 - Read Hunter and ZeroBounce balances before use, enforce free-plan-only operation, stop each provider at zero, and continue all work not needing that provider.
 - Never buy credits, incur overages, send email, modify approved copy, or change opportunity status.
@@ -27,6 +28,7 @@ Process every current Ready-to-Send opportunity through one free-only contact sw
 ## 3. Normalize contactability and reporting
 - Map every Ready-to-Send record to a clear operational state: Contact Ready, Contact Review, Company Contact Only, Phone Only, Contact Form Only, Individual Only, No Participant, No Contact Found, or Waiting for Free Credits.
 - Preserve the more detailed evidence class for direct-project, relevant-company-person, general-company, public, inferred-verified, and risky/catch-all emails.
+- Count a legitimate general company mailbox at a verified participating company as successful email coverage, while labeling it separately from named-person email.
 - Update the Contacts page to show the complete queue, provider balances, sweep progress, coverage totals, and duplicate-recipient/company warnings.
 - Report totals requested by C4: people, companies, confirmed domains, unique/duplicate recipients, reusable company intelligence, email classes, phones/forms, provider calls and balances, records requiring no external lookup, and explicit zero counts for sends, status changes, approved-draft changes, AI use, and paid spend.
 
@@ -39,7 +41,7 @@ Process every current Ready-to-Send opportunity through one free-only contact sw
 - Add tests for deterministic variation, 80–150-word target length, strong non-open-ended calls to action, safe recipient framing, and pricing/fabrication guards.
 
 ## 5. Preserve drafts and approvals
-- Generate V3 as an optional version for every unsent Ready-to-Send opportunity; do not silently replace current approved V2 or manually edited copy.
+- Generate V3 independently of contact discovery as an optional version for every eligible unsent Ready-to-Send opportunity, including records without a contact yet; do not silently replace current approved V2 or manually edited copy.
 - Add per-record Keep Current / Replace with V3 controls.
 - Add a confirmed batch action for replacing eligible unsent, unlocked V2 drafts with V3.
 - Preserve the exact prior draft in version history; never touch sent drafts, manually locked drafts without confirmation, contact approval, or opportunity status.
@@ -51,6 +53,7 @@ Process every current Ready-to-Send opportunity through one free-only contact sw
 - Deploy the changed backend functions.
 - Capture before counts for Ready to Send, statuses, approved drafts, and sent emails.
 - Run the one-time full sweep to completion through resumable passes, then capture the requested final report and prove: emails sent = 0, statuses changed = 0, approved drafts changed = 0, paid spend = $0.
+- The final report must state: total Ready to Send; sendable email found; contacts awaiting approval; general company mailboxes; named-person verified emails; inferred and independently verified emails; waiting only for free credits; genuinely exhausted with no email; email coverage percentage; V3 generated out of all eligible unsent opportunities; paid spend $0; AI use 0; migration/test sends 0; status changes 0; existing approved-draft changes 0.
 - Publish only after the acceptance checks pass, then return the system to its normal daily schedule and freeze it again.
 
 ## Boundaries
