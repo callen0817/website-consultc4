@@ -45,7 +45,7 @@ const OpportunityOutreach = () => {
   const load = async () => {
     let ids: string[] | null = null;
     if (onlyV2) {
-      const { data } = await supabase.from("outreach_drafts").select("opportunity_id").eq("status", "OPTIONAL_V2").range(0, 999);
+       const { data } = await supabase.from("outreach_drafts").select("opportunity_id").in("status", ["OPTIONAL_V2", "OPTIONAL_V3"]).range(0, 1999);
       ids = (data ?? []).map((d) => d.opportunity_id as string);
     }
     let query = supabase
@@ -68,7 +68,7 @@ const OpportunityOutreach = () => {
       const { data: opt } = await supabase
         .from("outreach_drafts")
         .select("id,opportunity_id,subject,body")
-        .eq("status", "OPTIONAL_V2")
+         .in("status", ["OPTIONAL_V3", "OPTIONAL_V2"])
         .in("opportunity_id", list.map((r) => r.id));
       const m: Record<string, { id: string; subject: string; body: string }> = {};
       for (const d of opt ?? []) m[d.opportunity_id as string] = { id: d.id, subject: d.subject, body: d.body };
@@ -79,21 +79,22 @@ const OpportunityOutreach = () => {
   useEffect(() => { const t = setTimeout(load, 250); return () => clearTimeout(t); }, [page, q, onlyV2]);
   useEffect(() => { setPage(0); }, [q, onlyV2]);
 
-  /** Swap in the personal version. The approval/status is left exactly as it is. */
+   /** Swap in the selected optional version. The approval/status is left exactly as it is. */
   const useV2 = async (r: Row) => {
     const opt = v2[r.id];
     if (!opt) return;
     const { error } = await supabase.from("opportunities").update({ outreach_subject: opt.subject, outreach_body: opt.body }).eq("id", r.id);
     if (error) return toast.error(error.message);
-    await supabase.from("outreach_drafts").update({ status: "ACTIVE_V2" }).eq("id", opt.id);
-    await supabase.from("outreach_drafts").update({ status: "SUPERSEDED" }).eq("opportunity_id", r.id).eq("status", "APPROVED_PRESERVED");
-    toast.success("Personal version now in use — approval unchanged");
+     const { data: draft } = await supabase.from("outreach_drafts").select("generator").eq("id", opt.id).single();
+     await supabase.from("outreach_drafts").update({ status: draft?.generator?.includes("V3") ? "ACTIVE_V3" : "ACTIVE_V2", is_current: true }).eq("id", opt.id);
+     await supabase.from("outreach_drafts").update({ status: "SUPERSEDED", is_current: false }).eq("opportunity_id", r.id).in("status", ["APPROVED_PRESERVED", "ACTIVE_V2"]);
+     toast.success("Selected version now in use — approval unchanged and nothing sent");
     load();
   };
   const keepV1 = async (r: Row) => {
     const opt = v2[r.id];
     if (!opt) return;
-    await supabase.from("outreach_drafts").update({ status: "DECLINED_V2" }).eq("id", opt.id);
+     await supabase.from("outreach_drafts").update({ status: "DECLINED" }).eq("id", opt.id);
     toast.success("Keeping the approved version");
     load();
   };
@@ -142,7 +143,7 @@ const OpportunityOutreach = () => {
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search company, address, subject…" aria-label="Search outreach" className="w-full border border-border bg-background px-4 py-2 text-sm sm:w-80" />
         <label className="mono flex items-center gap-2 text-[10px] uppercase tracking-[0.12em]">
           <input type="checkbox" checked={onlyV2} onChange={(e) => setOnlyV2(e.target.checked)} className="accent-foreground" />
-          New personal version available
+           New optional version available
         </label>
         <p className="mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
           {total.toLocaleString()} drafts · showing {total ? page * PAGE + 1 : 0}–{page * PAGE + rows.length} · {withEmail.toLocaleString()} with an email address
@@ -202,7 +203,7 @@ const OpportunityOutreach = () => {
                   <span className="mono text-[9px] uppercase tracking-[0.12em] text-accent">Existing client — relationship outreach</span>
                 )}
                 {r.is_demo && <span className="ml-2 mono text-[9px] uppercase tracking-[0.12em] text-muted-foreground">Demo</span>}
-                {v2[r.id] && <span className="block mono text-[9px] uppercase tracking-[0.12em] text-accent">New personal version available</span>}
+                 {v2[r.id] && <span className="block mono text-[9px] uppercase tracking-[0.12em] text-accent">New sales version available</span>}
               </span>
               <span className="col-span-6 sm:col-span-2 text-muted-foreground">
                 {r.contact_name ?? "No contact"}
@@ -229,11 +230,11 @@ const OpportunityOutreach = () => {
                 <pre className="mt-1 whitespace-pre-wrap text-sm">{r.outreach_body ?? "—"}</pre>
                 {v2[r.id] && (
                   <div className="mt-5 border border-accent p-4">
-                    <p className="mono text-[10px] uppercase tracking-[0.12em] text-accent">New personal version available — your approved version above is unchanged</p>
+                     <p className="mono text-[10px] uppercase tracking-[0.12em] text-accent">New sales version available — your approved version above is unchanged</p>
                     <p className="mt-2 text-sm">{v2[r.id].subject}</p>
                     <pre className="mt-1 whitespace-pre-wrap text-sm">{v2[r.id].body}</pre>
                     <div className="mt-3 flex flex-wrap gap-3">
-                      <button onClick={() => useV2(r)} className="btn-solid">Replace with personal version</button>
+                       <button onClick={() => useV2(r)} className="btn-solid">Replace with sales version</button>
                       <button onClick={() => keepV1(r)} className="btn-outline">Keep approved version</button>
                     </div>
                   </div>

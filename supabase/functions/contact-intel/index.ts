@@ -571,6 +571,13 @@ async function runQueue(db: any, body: any) {
   const comps = await pageAll((a, b) => db.from("intel_companies").select("normalized_name,domain").not("domain", "is", null).range(a, b));
   const domains = new Map<string, string>(comps.map((c) => [c.normalized_name, c.domain]));
   const partsBy = new Map<string, any[]>(); for (const p of partRows) partsBy.set(p.opportunity_id, [...(partsBy.get(p.opportunity_id) ?? []), p]);
+  const projectIds = [...new Set(opps.map((o) => o.intel_project_id).filter(Boolean))];
+  const linkedByProject = new Map<string, any[]>();
+  for (let i = 0; i < projectIds.length; i += 200) {
+    const { data } = await db.from("intel_project_companies").select("project_id,role,source,source_field,review_required,intel_companies(canonical_name)")
+      .in("project_id", projectIds.slice(i, i + 200)).eq("review_required", false);
+    for (const link of data ?? []) linkedByProject.set(link.project_id, [...(linkedByProject.get(link.project_id) ?? []), link]);
+  }
   const latestCand = new Map<string, any>(); for (const c of candRows) if (!latestCand.has(c.opportunity_id)) latestCand.set(c.opportunity_id, c);
   const qBy = new Map<string, any>(qRows.map((r) => [r.opportunity_id, r]));
   const hasChannel = (c: any) => c && ((c.email && ["VERIFIED", "PUBLIC_VERIFIED", "INFERRED_VERIFIED", "PUBLIC_UNVERIFIED", "CATCH_ALL_OR_RISKY"].includes(c.result_state)) || !(c.contactability ?? []).includes("NO_CONTACT_CHANNEL_FOUND"));
@@ -579,7 +586,8 @@ async function runQueue(db: any, body: any) {
   const now = new Date().toISOString();
   const rows: any[] = []; const eligible: any[] = [];
   for (const o of opps) {
-    const parts = participants(partsBy.get(o.id) ?? []);
+    const synthetic = (linkedByProject.get(o.intel_project_id) ?? []).map((l: any) => ({ role: l.role ?? "company", name: l.intel_companies?.canonical_name, source_field: l.source_field, source: l.source }));
+    const parts = participants([...(partsBy.get(o.id) ?? []), ...synthetic]);
     const t = tierFor(parts, domains);
     const prev = qBy.get(o.id); const cand = latestCand.get(o.id);
     const changed = !prev || prev.evidence_signature !== t.signature;

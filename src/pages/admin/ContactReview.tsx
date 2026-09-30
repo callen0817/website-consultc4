@@ -4,7 +4,7 @@ import AdminShell from "./AdminShell";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
-const STATES = ["ALL", "VERIFIED", "PUBLIC_UNVERIFIED", "CATCH_ALL_OR_RISKY", "CANDIDATE_ONLY", "NO_CONTACT_FOUND"];
+const STATES = ["ALL", "PUBLIC_VERIFIED", "INFERRED_VERIFIED", "VERIFIED", "PUBLIC_UNVERIFIED", "CATCH_ALL_OR_RISKY", "CANDIDATE_ONLY", "NO_CONTACT_FOUND"];
 const ACTIONS = [
   ["APPROVED", "Approve contact"], ["REJECTED", "Reject"], ["WRONG_PERSON", "Wrong person"],
   ["WRONG_COMPANY", "Wrong company"], ["COMPANY_CONTACT", "Keep as company contact"], ["RESEARCH_LATER", "Research later"],
@@ -67,13 +67,13 @@ const ContactReview = () => {
     const { error } = await supabase.from("contact_candidates").update({ review_status: status, reviewed_at: new Date().toISOString(), reviewed_by: u.user?.id }).eq("id", c.id);
     if (error) return toast.error(error.message);
     // Approval only associates the contact. It never sends.
-    if (status === "APPROVED" && c.email && ["VERIFIED", "PUBLIC_UNVERIFIED"].includes(c.result_state) && c.email_kind !== "GENERAL") {
+    if (status === "APPROVED" && c.email && ["VERIFIED", "PUBLIC_VERIFIED", "INFERRED_VERIFIED", "PUBLIC_UNVERIFIED"].includes(c.result_state)) {
       const { error: e2 } = await supabase.from("opportunities").update({
-        email: c.email, contact_name: c.person_name, contact_title: c.person_title, contact_source: c.source_url,
+        email: c.email, contact_name: c.email_kind === "GENERAL" ? null : c.person_name, contact_title: c.email_kind === "GENERAL" ? "Company contact" : c.person_title, contact_source: c.source_url,
         contact_confidence: c.result_state, contact_approved_at: new Date().toISOString(), contact_candidate_id: c.id,
       }).eq("id", c.opportunity_id);
       if (e2) return toast.error(e2.message);
-      toast.success("Contact approved and attached. Nothing was sent.");
+      toast.success(`${c.email_kind === "GENERAL" ? "Company mailbox" : "Contact"} approved and attached. Nothing was sent.`);
     } else toast.success(status === "APPROVED" ? "Approved as intelligence only — this contact cannot unlock email sending." : "Saved");
     load();
   };
@@ -90,7 +90,7 @@ const ContactReview = () => {
   return (
     <AdminShell>
       <h1 className="font-display text-4xl">Contact review</h1>
-      <p className="mt-2 text-sm text-muted-foreground">Phase 1 free-only pilot. Approving a contact never sends an email.</p>
+      <p className="mt-2 text-sm text-muted-foreground">Free-only maximum coverage queue. Approving a contact never sends an email.</p>
 
       {queue && (
         <div className="mt-6 border border-border p-4">
@@ -148,7 +148,8 @@ const ContactReview = () => {
                 <Row k="Observed" v={c.observed_at?.slice(0, 10)} />
                 <Row k="Verification" v={c.verification_provider ? `${c.verification_provider}: ${c.verification_result} (${c.verification_at?.slice(0, 10)})` : "Not verified"} />
                 <Row k="Company reuse" v={c.company_reused ? "Existing company intelligence reused" : "Researched fresh"} />
-                <Row k="Overcontact" v={h ? `${h.opps} pilot opportunities with this company · ${h.ready} ready to send · ${h.sent} already emailed` : "—"} />
+                 <Row k="Recipient reuse" v={c.email ? `${rows.filter((x) => x.email === c.email).length} visible approved opportunities propose this recipient` : "—"} />
+                 <Row k="Overcontact" v={h ? `${h.opps} opportunities with this company · ${h.ready} ready to send · ${h.sent} already emailed` : "—"} />
               </div>
               <div className="mt-3 flex flex-wrap gap-2">
                 {ACTIONS.map(([s, l]) => <button key={s} onClick={() => act(c, s)} className={s === "APPROVED" ? "btn-solid" : "btn-outline"}>{l}</button>)}
