@@ -14,18 +14,41 @@ const Row = ({ k, v }: { k: string; v: React.ReactNode }) => (
   <div className="grid grid-cols-3 gap-2 text-xs"><span className="mono uppercase tracking-[0.1em] text-muted-foreground">{k}</span><span className="col-span-2 break-words">{v ?? "—"}</span></div>
 );
 
+const QUEUE_LABELS: [string, string][] = [
+  ["APPROVED", "Contact approved"], ["AWAITING_REVIEW", "Found · awaiting review"], ["QUEUED", "Research queued"],
+  ["NO_CONTACT_FOUND", "No contact found"], ["REVIEWED", "Reviewed, not approved"], ["NO_PARTICIPANT", "No participant available"],
+  ["WAITING_CREDITS", "Waiting for free credits"],
+];
+
 const ContactReview = () => {
   const [rows, setRows] = useState<any[]>([]);
   const [metrics, setMetrics] = useState<any>(null);
   const [state, setState] = useState("ALL");
+  const [pendingOnly, setPendingOnly] = useState(true);
   const [history, setHistory] = useState<Record<string, any>>({});
+  const [queue, setQueue] = useState<{ counts: Record<string, number>; attempted: number; ops: any } | null>(null);
+
+  const loadQueue = async () => {
+    const counts: Record<string, number> = {};
+    await Promise.all(QUEUE_LABELS.map(async ([s]) => {
+      const { count } = await supabase.from("contact_queue").select("opportunity_id", { count: "exact", head: true }).eq("state", s);
+      counts[s] = count ?? 0;
+    }));
+    const { count: attempted } = await supabase.from("contact_queue").select("opportunity_id", { count: "exact", head: true }).gt("attempts", 0);
+    const { count: rts } = await supabase.from("opportunities").select("id", { count: "exact", head: true }).eq("outreach_status", "READY_TO_SEND").eq("is_demo", false);
+    counts.READY_TO_SEND = rts ?? 0;
+    const { data: ops } = await supabase.from("contact_pilot_runs").select("usage").eq("label", "OPERATIONAL_QUEUE").maybeSingle();
+    setQueue({ counts, attempted: attempted ?? 0, ops: ops?.usage ?? null });
+  };
 
   const load = async () => {
     let q = supabase.from("contact_candidates").select("*, opportunities(id,title,company,city,source_market,outreach_status,outreach_sent_at,email,contact_approved_at)").order("result_state").limit(200);
     if (state !== "ALL") q = q.eq("result_state", state);
+    if (pendingOnly) q = q.eq("review_status", "PENDING");
     const { data, error } = await q;
     if (error) toast.error(error.message);
     setRows(data ?? []);
+    loadQueue();
     const { data: run } = await supabase.from("contact_pilot_runs").select("metrics").eq("label", "PHASE1_PILOT").maybeSingle();
     setMetrics(run?.metrics ?? null);
     // Overcontact context per company
@@ -69,20 +92,31 @@ const ContactReview = () => {
       <h1 className="font-display text-4xl">Contact review</h1>
       <p className="mt-2 text-sm text-muted-foreground">Phase 1 free-only pilot. Approving a contact never sends an email.</p>
 
-      {metrics && (
-        <div className="mt-6 grid grid-cols-2 gap-3 border border-border p-4 sm:grid-cols-4">
-          {[["Verified email yield", pct(metrics.VERIFIED_EMAIL_YIELD)], ["Public email yield", pct(metrics.PUBLIC_EMAIL_YIELD)], ["Contactable yield", pct(metrics.CONTACTABLE_YIELD)], ["Company reuse", pct(metrics.COMPANY_REUSE_RATE)],
-            ["Unique companies", metrics.unique_companies], ["Domains confirmed", metrics.official_domains_confirmed], ["Named people", metrics.relevant_named_people], ["Paid spend", "$0"]].map(([k, v]) => (
-            <div key={k as string}><p className="mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">{k}</p><p className="font-display text-2xl">{v}</p></div>
-          ))}
+      {queue && (
+        <div className="mt-6 border border-border p-4">
+          <p className="mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">Daily contact research · free credits only · never sends</p>
+          <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {[["Ready to send", queue.counts.READY_TO_SEND], ...QUEUE_LABELS.map(([s, l]) => [l, queue.counts[s] ?? 0]), ["Research attempted", queue.attempted]].map(([k, v]) => (
+              <div key={k as string}><p className="mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">{k}</p><p className="font-display text-2xl">{v}</p></div>
+            ))}
+          </div>
+          {queue.ops?.providers && (
+            <p className="mt-3 text-xs text-muted-foreground">
+              Hunter: {queue.ops.providers.hunter.find_remaining} free credits left{queue.ops.providers.hunter.paused ? " (paused)" : ""}
+              {queue.ops.providers.hunter.reset_date ? ` · resets ${queue.ops.providers.hunter.reset_date}` : ""} · ZeroBounce: {queue.ops.providers.zerobounce.remaining} free credits left
+              {queue.ops.providers.zerobounce.paused ? " (paused)" : ""} · last run {queue.ops.last_run_at?.slice(0, 16).replace("T", " ")} UTC · paid spend $0
+            </p>
+          )}
         </div>
       )}
+      {metrics && <p className="mt-2 text-xs text-muted-foreground">Pilot (50 records): {pct(metrics.VERIFIED_EMAIL_YIELD)} verified email yield, {pct(metrics.CONTACTABLE_YIELD)} contactable.</p>}
 
-      <label className="mt-6 flex items-center gap-2">
+      <label className="mt-6 flex flex-wrap items-center gap-2">
         <span className="mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">Result</span>
         <select value={state} onChange={(e) => setState(e.target.value)} className="border border-border bg-background px-2 py-1.5 text-xs">
           {STATES.map((s) => <option key={s} value={s}>{s.replace(/_/g, " ")}</option>)}
         </select>
+        <span className="ml-3 flex items-center gap-1 text-xs"><input type="checkbox" checked={pendingOnly} onChange={(e) => setPendingOnly(e.target.checked)} className="accent-foreground" /> Awaiting review only</span>
         <span className="text-xs text-muted-foreground">{rows.length} shown</span>
       </label>
 
