@@ -25,3 +25,8 @@
 
 ## Daily admin email
 - [x] Resend connected (consultc4.com verified). Daily highlights email at 11:00 UTC to chris@consultc4.com; approved outreach auto-sends. Original: add one private, deterministic daily highlights email after acquisition finishes: new opportunities, responses due, proposal movement, source failures, and other actionable exceptions. No paid AI and no customer outreach.
+
+## Approved operational release — maximum email coverage + outreach V3
+- [ ] Run a durable, free-only full Contact Intelligence sweep across every current Ready-to-Send opportunity; distinguish exhausted records from those waiting for free credits, count general company mailboxes as coverage, and preserve every status, approval, draft, and sent record.
+- [ ] Generate optional deterministic C4_OUTREACH_V3 sales drafts independently for every eligible unsent Ready-to-Send opportunity, with zero AI and no automatic sending.
+- [ ] Verify and report coverage, provider usage, V3 completion, zero paid spend, zero migration/test sends, zero status changes, and zero existing approved-draft changes; then restore the normal daily queue and refreeze.
