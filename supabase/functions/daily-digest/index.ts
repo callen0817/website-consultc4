@@ -68,8 +68,9 @@ Deno.serve(async (req) => {
     const { data: cRuns } = await admin.from("acquisition_runs").select("detail").eq("step", "CONTACTS").gte("started_at", since);
     const qCount = async (s: string) => (await admin.from("contact_queue").select("opportunity_id", { count: "exact", head: true }).eq("state", s)).count ?? 0;
     const sum = (k: string) => (cRuns ?? []).reduce((a: number, r: any) => a + Number(r.detail?.[k] ?? 0), 0);
+    const { count: companyMailboxes } = await admin.from("contact_candidates").select("id", { count: "exact", head: true }).eq("email_kind", "GENERAL").eq("review_status", "PENDING");
     const contact = { researched: sum("researched"), found: sum("contacts_found"), verified: sum("verified"),
-      awaiting: await qCount("AWAITING_REVIEW"), noParticipant: await qCount("NO_PARTICIPANT"), waiting: await qCount("WAITING_CREDITS"), runs: contactRuns.length };
+      awaiting: await qCount("AWAITING_REVIEW"), general: companyMailboxes ?? 0, noParticipant: await qCount("NO_PARTICIPANT"), waiting: await qCount("WAITING_CREDITS"), runs: contactRuns.length };
 
     const li = (items: string[]) => items.length ? `<ul>${items.join("")}</ul>` : `<p style="color:#777">None.</p>`;
     const section = (t: string, inner: string) =>
@@ -88,7 +89,7 @@ ${section(`New inbound leads (${realLeads.length})`, li(realLeads.map((l: any) =
 ${section(`Proposals that moved (${(proposals.data ?? []).length})`, li((proposals.data ?? []).map((p: any) =>
   `<li>${esc(p.proposal_number ?? "Proposal")} — ${esc(p.status ?? p.state ?? "updated")}</li>`)))}
 ${section("Outreach sent (24h)", `<p>${sent.count ?? 0} message(s)</p>`)}
-${section("Contact research", `<ul><li>${contact.researched} researched</li><li>${contact.found} contacts found</li><li>${contact.verified} verified emails</li><li>${contact.awaiting} awaiting your review — <a href="${SITE}/admin/contacts">open contacts</a></li><li>${contact.noParticipant} no participant available</li><li>${contact.waiting} waiting for free credits</li></ul>`)}
+${section("Contact research", `<ul><li>${contact.researched} researched</li><li>${contact.found} contacts found</li><li>${contact.verified} verified named emails</li><li>${contact.general} general company mailboxes</li><li>${contact.awaiting} awaiting your review — <a href="${SITE}/admin/contacts">open contacts</a></li><li>${contact.noParticipant} no participant available</li><li>${contact.waiting} waiting for free credits</li></ul>`)}
 ${section("Source issues", li(failures.slice(0, 10).map((f: any) => `<li>${esc(f.source_slug)} — ${esc(f.status)}${f.error_text ? ": " + esc(String(f.error_text).slice(0, 120)) : ""}</li>`)))}
 <p style="margin-top:28px"><a href="${SITE}/admin/queue">Open the work queue →</a></p></div>`;
 
