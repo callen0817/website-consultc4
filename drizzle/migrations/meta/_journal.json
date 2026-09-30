@@ -197,6 +197,13 @@
       "when": 1790799159875,
       "tag": "0027_contact_queue",
       "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1790801950216,
+      "tag": "0028_contact_sweep_state_and_lock",
+      "breakpoints": true
     }
   ]
 }

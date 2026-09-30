@@ -668,6 +668,8 @@ export type Database = {
           created_at: string
           id: string
           label: string
+          lease_expires_at: string | null
+          lease_holder: string | null
           metrics: Json | null
           opportunity_ids: string[]
           processed_ids: string[]
@@ -680,6 +682,8 @@ export type Database = {
           created_at?: string
           id?: string
           label: string
+          lease_expires_at?: string | null
+          lease_holder?: string | null
           metrics?: Json | null
           opportunity_ids: string[]
           processed_ids?: string[]
@@ -692,6 +696,8 @@ export type Database = {
           created_at?: string
           id?: string
           label?: string
+          lease_expires_at?: string | null
+          lease_holder?: string | null
           metrics?: Json | null
           opportunity_ids?: string[]
           processed_ids?: string[]
@@ -705,6 +711,8 @@ export type Database = {
       contact_queue: {
         Row: {
           attempts: number
+          contactability_state: string | null
+          email_evidence_class: string | null
           evidence_signature: string | null
           last_attempt_at: string | null
           last_candidate_id: string | null
@@ -712,11 +720,14 @@ export type Database = {
           next_retry_at: string | null
           opportunity_id: string
           state: string
+          sweep_version: string | null
           tier: number
           updated_at: string
         }
         Insert: {
           attempts?: number
+          contactability_state?: string | null
+          email_evidence_class?: string | null
           evidence_signature?: string | null
           last_attempt_at?: string | null
           last_candidate_id?: string | null
@@ -724,11 +735,14 @@ export type Database = {
           next_retry_at?: string | null
           opportunity_id: string
           state?: string
+          sweep_version?: string | null
           tier: number
           updated_at?: string
         }
         Update: {
           attempts?: number
+          contactability_state?: string | null
+          email_evidence_class?: string | null
           evidence_signature?: string | null
           last_attempt_at?: string | null
           last_candidate_id?: string | null
@@ -736,6 +750,7 @@ export type Database = {
           next_retry_at?: string | null
           opportunity_id?: string
           state?: string
+          sweep_version?: string | null
           tier?: number
           updated_at?: string
         }
@@ -3821,6 +3836,10 @@ export type Database = {
       }
     }
     Functions: {
+      acquire_contact_queue_lease: {
+        Args: { _holder: string; _ttl_seconds?: number }
+        Returns: boolean
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -3847,6 +3866,10 @@ export type Database = {
         }[]
       }
       permit_intel_stats: { Args: never; Returns: Json }
+      release_contact_queue_lease: {
+        Args: { _holder: string }
+        Returns: undefined
+      }
       run_contact_queue: { Args: never; Returns: number }
       run_daily_acquisition: { Args: never; Returns: number }
       run_daily_digest: { Args: never; Returns: number }
