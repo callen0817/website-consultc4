@@ -45,6 +45,7 @@ Deno.serve(async (req) => {
     if (error) return json({ error: error.message }, 500);
 
     const results: { id: string; status: "sent" | "skipped" | "failed"; reason?: string }[] = [];
+    const recipientClaims = new Set<string>();
     for (const r of rows ?? []) {
       const skip = (reason: string) => results.push({ id: r.id, status: "skipped", reason });
       if (r.outreach_status !== "READY_TO_SEND") { skip("not approved"); continue; }
@@ -55,6 +56,12 @@ Deno.serve(async (req) => {
       if (!r.outreach_subject || !r.outreach_body) { skip("empty draft"); continue; }
       if (PRICE.test(r.outreach_subject) || PRICE.test(r.outreach_body)) { skip("draft contains pricing"); continue; }
       if (/localhost|lovable\.app|127\.0\.0\.1/i.test(r.outreach_body)) { skip("draft links to a non-production address"); continue; }
+      const recipient = r.email.trim().toLowerCase();
+      if (recipientClaims.has(recipient)) { skip("recipient already included in this send"); continue; }
+      const { count: priorRecipientSends } = await admin.from("opportunities").select("id", { count: "exact", head: true })
+        .ilike("email", recipient).not("outreach_sent_at", "is", null).neq("id", r.id);
+      if ((priorRecipientSends ?? 0) > 0) { skip("recipient already emailed by C4 outreach"); continue; }
+      recipientClaims.add(recipient);
 
       const res = await fetch(`${GATEWAY_URL}/emails`, {
         method: "POST",
