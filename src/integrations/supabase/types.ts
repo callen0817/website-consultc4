@@ -702,6 +702,53 @@ export type Database = {
         }
         Relationships: []
       }
+      contact_queue: {
+        Row: {
+          attempts: number
+          evidence_signature: string | null
+          last_attempt_at: string | null
+          last_candidate_id: string | null
+          last_result: string | null
+          next_retry_at: string | null
+          opportunity_id: string
+          state: string
+          tier: number
+          updated_at: string
+        }
+        Insert: {
+          attempts?: number
+          evidence_signature?: string | null
+          last_attempt_at?: string | null
+          last_candidate_id?: string | null
+          last_result?: string | null
+          next_retry_at?: string | null
+          opportunity_id: string
+          state?: string
+          tier: number
+          updated_at?: string
+        }
+        Update: {
+          attempts?: number
+          evidence_signature?: string | null
+          last_attempt_at?: string | null
+          last_candidate_id?: string | null
+          last_result?: string | null
+          next_retry_at?: string | null
+          opportunity_id?: string
+          state?: string
+          tier?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contact_queue_opportunity_id_fkey"
+            columns: ["opportunity_id"]
+            isOneToOne: true
+            referencedRelation: "opportunities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       contractor_capabilities: {
         Row: {
           contractor_id: string | null
@@ -3800,6 +3847,7 @@ export type Database = {
         }[]
       }
       permit_intel_stats: { Args: never; Returns: Json }
+      run_contact_queue: { Args: never; Returns: number }
       run_daily_acquisition: { Args: never; Returns: number }
       run_daily_digest: { Args: never; Returns: number }
       territory_coverage: {
