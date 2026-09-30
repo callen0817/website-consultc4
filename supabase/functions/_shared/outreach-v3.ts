@@ -1,6 +1,5 @@
 /** C4_OUTREACH_V3 — deterministic sales-driven project outreach. Zero AI. */
 import {
-  PRICE_PATTERN,
   classifyRole,
   classifyScope,
   displayAddress,
@@ -12,6 +11,7 @@ import {
 } from "./outreach-v2.ts";
 
 export const OUTREACH_V3_VERSION = "C4_OUTREACH_V3@1.0.0";
+const PROHIBITED_PRICE = /\$\s?\d|\bUSD\b|\bestimate of\b|\bper square foot\b|\/sf\b|\bvaluation\b|\bmillion\b/i;
 
 export interface V3Facts extends V2Facts {
   recipientContext?: "DIRECT_PROJECT" | "COMPANY_PERSON" | "GENERAL_COMPANY" | "UNKNOWN";
@@ -123,7 +123,7 @@ export function renderOutreachV3(f: V3Facts) {
       : [`Reality Capture — ${subjectBase}`, `Existing Conditions — ${subjectBase}`, `${subjectBase} — Existing Conditions`];
   const body = [greeting, "", pick(f.seed, "opening-v3", openings), "", pick(f.seed, "value-v3", values[angle]), "", credibility, "", pick(f.seed, "cta-v3", ctas), ...(f.link ? ["", f.link] : []), "", "Christopher", "C4 Consulting"].join("\n");
   const subject = pick(f.seed, "subject-v3", subjects);
-  if (PRICE_PATTERN.test(body) || PRICE_PATTERN.test(subject)) throw new Error("C4_OUTREACH_V3 refused pricing language");
+  if (PROHIBITED_PRICE.test(body) || PROHIBITED_PRICE.test(subject)) throw new Error("C4_OUTREACH_V3 refused pricing amounts");
   return {
     generator: OUTREACH_V3_VERSION,
     subject, body, angle, scope, role,

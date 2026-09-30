@@ -14,6 +14,7 @@ import {
 } from "../src/lib/actionPackage";
 import { draftMentionsPricing, renderOutreachDraft, selectTemplateFamily } from "../src/lib/outreachTemplates";
 import { renderOutreachV2 } from "../supabase/functions/_shared/outreach-v2";
+import { renderOutreachV3 } from "../supabase/functions/_shared/outreach-v3";
 
 let pass = 0;
 let fail = 0;
@@ -174,6 +175,30 @@ check("Existing client family wins", selectTemplateFamily({ services: [], existi
 check("Inbound lead family selected", selectTemplateFamily({ services: [], inbound: true }) === "INBOUND_LEAD");
 check("GC family from title", selectTemplateFamily({ services: [], contactTitle: "Preconstruction Manager" }) === "GENERAL_CONTRACTOR");
 check("Government family from org type", selectTemplateFamily({ services: [], organizationType: "government" }) === "GOVERNMENT");
+
+{
+  const facts = {
+    seed: "v3-sales-test",
+    signalType: "PERMIT" as const,
+    scopeText: "renovation alteration",
+    company: "ABC Architecture LLC",
+    contactName: "Sarah Smith",
+    address: "125 Main Street",
+    city: "Washington",
+    state: "DC",
+    services: ["Scan-to-BIM"],
+    recipientContext: "COMPANY_PERSON" as const,
+  };
+  const a = renderOutreachV3(facts);
+  const b = renderOutreachV3(facts);
+  check("V3 is deterministic", a.body === b.body && a.subject === b.subject);
+  check("V3 has a directed next action", /send me|route this|copy them/i.test(a.body));
+  check("V3 allows discussing pricing without dollar amounts", /pricing/i.test(a.body) && !/\$\s?\d|\bUSD\b|\/sf\b/i.test(a.body));
+  check("V3 uses neutral framing for company contacts", !/your project|you're managing|your renovation/i.test(a.body));
+  check("V3 records zero pricing amounts", a.containsPricing === false);
+  const variants = new Set(Array.from({ length: 20 }, (_, i) => renderOutreachV3({ ...facts, seed: `v3-${i}` }).body));
+  check("V3 varies deterministically across records", variants.size >= 6, String(variants.size));
+}
 
 {
   const base = {
