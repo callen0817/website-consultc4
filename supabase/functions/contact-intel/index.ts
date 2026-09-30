@@ -14,7 +14,8 @@ const UA = "C4ContactResearch/1.0 (+https://consultc4.com; chris@consultc4.com)"
 const ORG = /\b(LLC|L\.L\.C|INC|CORP|CORPORATION|COMPANY|LLP|PLLC|P\.?C\.?|DPC|LTD|GROUP|ARCHITECTS?|ARCHITECTURE|ENGINEERING|ENGINEERS?|CONSTRUCTION|BUILDERS?|DESIGN|STUDIO|ASSOCIATES|PARTNERS|MANAGEMENT|DEVELOPMENT|PROPERTIES|REALTY|SERVICES|CONTRACTING|CONTRACTORS?|ROOFING|ELECTRIC|PLUMBING|MECHANICAL|HOLDINGS|TRUST|CHURCH|UNIVERSITY|SCHOOL|HOSPITAL|AUTHORITY|DEPARTMENT)\b/i;
 const JUNK = /^(not applicable|n\/?a|none|unknown|attn.*|self|owner|same|tbd|-+)$/i;
 const SUFFIX = /\b(llc|l l c|inc|incorporated|corp|corporation|co|company|ltd|limited|lp|llp|pllc|plc|p c|pc|dpc|ra|aia|pe|the)\b/g;
-const GENERIC_LOCAL = /^(info|office|contact|hello|admin|mail|general|inquir(y|ies)|team|studio|sales|marketing|careers|jobs|hr|support|reception|webmaster|press|media|billing|accounts?)$/i;
+const GENERIC_LOCAL = /^(info|office|contact|hello|admin|mail|general|inquir(y|ies)|team|studio|sales|marketing|projects?|estimating|preconstruction|bim|vdc|businessdevelopment|reception|press|media)$/i;
+const INAPPROPRIATE_LOCAL = /^(billing|accounts?|accounts[-_.]?payable|ap|privacy|legal|abuse|noreply|no[-_.]?reply|support|careers|jobs|hr|webmaster)$/i;
 const PARKED = /(domain (is )?for sale|buy this domain|parked free|domain has expired|godaddy\.com\/domains|this domain may be for sale|hugedomains)/i;
 
 const ROLE_TITLES: Record<string, RegExp[]> = {
@@ -164,6 +165,7 @@ async function crawlCompany(domain: string, home: any, usage: any, orgName = "")
     for (const e of mails) {
       const host = e.split("@")[1] ?? "";
       if (!(host === domain || host.endsWith("." + domain))) continue; // business domain only
+      if (INAPPROPRIATE_LOCAL.test(e.split("@")[0])) continue;
       if (seen.has(e)) continue; seen.add(e);
       const i = text.toLowerCase().indexOf(e);
       const win = i >= 0 ? text.slice(Math.max(0, i - 160), i + 60) : "";
@@ -244,9 +246,27 @@ async function processOpportunity(db: any, runId: string, o: any, usage: any, ct
 
   const orgs = parts.filter((p) => p.isOrg && !p.singleAsset);
   const ordered = pref.order.flatMap((r) => orgs.filter((p) => p.role === r));
-  const target = ordered[0] ?? null;
+  let target = ordered[0] ?? null;
   const namedPeople = parts.filter((p) => !p.isOrg);
   const base = { run_id: runId, opportunity_id: o.id, evidence, observed_at: new Date().toISOString() };
+
+  // Existing C4 project-company links are verified retained evidence and may be
+  // stronger than a sparse permit participant row. Reuse them before declaring
+  // a record participant-less; never infer a company from proximity or industry.
+  let linkedCompany: any = null;
+  if (!target && o.intel_project_id) {
+    const { data: links } = await db.from("intel_project_companies").select("role,source,source_field,confidence,company_id,intel_companies(*)")
+      .eq("project_id", o.intel_project_id).eq("review_required", false).order("confidence", { ascending: false }).limit(10);
+    const link = pref.order.map((role) => (links ?? []).find((x: any) => String(x.role).toLowerCase().includes(role))).find(Boolean) ?? links?.[0];
+    const c = link?.intel_companies;
+    if (c?.canonical_name) {
+      linkedCompany = c;
+      const rawRole = String(link.role ?? c.company_type ?? "company").toLowerCase();
+      const normalizedRole = pref.order.find((role) => rawRole.includes(role)) ?? rawRole;
+      target = { role: normalizedRole, name: c.canonical_name, source_field: link.source_field, source: link.source, isOrg: true, singleAsset: false };
+      evidence.steps.push(`Reused verified C4 project-company link (${link.source ?? "retained evidence"}).`);
+    }
+  }
 
   if (!target) {
     const person = namedPeople.find((p) => pref.order.includes(p.role)) ?? namedPeople[0];
@@ -264,7 +284,8 @@ async function processOpportunity(db: any, runId: string, o: any, usage: any, ct
   const reason = `${pref.rule}. Selected ${target.role} "${target.name}" named on the permit (${target.source_field ?? "participant"}).`;
   const n = norm(target.name);
   // Company reuse: existing C4 company intelligence first.
-  let { data: company } = await db.from("intel_companies").select("*").eq("normalized_name", n).maybeSingle();
+  let company = linkedCompany;
+  if (!company) ({ data: company } = await db.from("intel_companies").select("*").eq("normalized_name", n).maybeSingle());
   if (!company) {
     const { data: al } = await db.from("intel_company_aliases").select("company_id").eq("normalized_alias", n).limit(1);
     if (al?.[0]) ({ data: company } = await db.from("intel_companies").select("*").eq("id", al[0].company_id).maybeSingle());
@@ -296,6 +317,17 @@ async function processOpportunity(db: any, runId: string, o: any, usage: any, ct
     for (const e of intel.emails ?? []) {
       const { data: ex } = await db.from("intel_contacts").select("id").eq("company_id", company.id).eq("email", e.email).maybeSingle();
       if (!ex) await db.from("intel_contacts").insert({ company_id: company.id, full_name: e.name, email: e.email, source: "Official company website", source_url: e.url, confidence: "PUBLISHED" });
+    }
+  }
+  intel = intel ?? { domain: company?.domain ?? null, emails: [], phones: [], form: company?.contact_form_url ?? null, pages: [] };
+  intel.domain = intel.domain ?? company?.domain ?? null;
+  intel.form = intel.form ?? company?.contact_form_url ?? null;
+  if (!intel.phones?.length && company?.phone) intel.phones = [{ phone: company.phone, url: company.website }];
+  const { data: knownContacts } = await db.from("intel_contacts").select("full_name,title,email,phone,source,source_url,confidence").eq("company_id", company.id);
+  for (const c of knownContacts ?? []) {
+    if (c.email && !(intel.emails ?? []).some((e: any) => e.email === c.email)) {
+      const local = c.email.split("@")[0] ?? "";
+      if (!INAPPROPRIATE_LOCAL.test(local)) (intel.emails ??= []).push({ email: c.email, generic: GENERIC_LOCAL.test(local), context: `${c.title ?? ""} ${c.confidence ?? ""}`, name: c.full_name, url: c.source_url, cached: true });
     }
   }
   evidence.steps.push(intel?.domain_reason ?? "");
@@ -362,12 +394,13 @@ async function processOpportunity(db: any, runId: string, o: any, usage: any, ct
       else ver = await verify(email, usage);
     }
     state = stateFromVerification(ver?.result);
-    if (emailKind === "PERSON_FINDER" && state !== "VERIFIED") state = "CANDIDATE_ONLY"; // inferred ≠ sendable
+    if (emailKind === "PERSON_FINDER") state = state === "VERIFIED" ? "INFERRED_VERIFIED" : "CANDIDATE_ONLY";
+    else if (state === "VERIFIED") state = "PUBLIC_VERIFIED";
     if (state === "INVALID") { evidence.steps.push(`${email} failed verification (${ver.result}); discarded.`); email = null; state = "NO_CONTACT_FOUND"; }
   }
   const phone = intel?.phones?.[0]?.phone ?? null;
   const contactability: string[] = [];
-  if (email && emailKind !== "GENERAL" && ["VERIFIED", "PUBLIC_UNVERIFIED"].includes(state)) contactability.push("DIRECT_EMAIL_AVAILABLE");
+  if (email && emailKind !== "GENERAL" && ["VERIFIED", "PUBLIC_VERIFIED", "INFERRED_VERIFIED", "PUBLIC_UNVERIFIED"].includes(state)) contactability.push("DIRECT_EMAIL_AVAILABLE");
   if (phone) contactability.push("PUBLIC_BUSINESS_PHONE_AVAILABLE");
   if (intel?.form) contactability.push("OFFICIAL_CONTACT_FORM_AVAILABLE");
   if (email && emailKind === "GENERAL") contactability.push("COMPANY_GENERAL_CONTACT_AVAILABLE");
@@ -507,8 +540,11 @@ async function runQueue(db: any, body: any) {
   const started = Date.now();
   const budget = Math.min(Number(body.budgetMs) || TIME_BUDGET_MS, 130_000);
   const maxRecords = Math.min(Number(body.limit) || 500, 500);
+  const leaseHolder = crypto.randomUUID();
   let { data: ops } = await db.from("contact_pilot_runs").select("*").eq("label", "OPERATIONAL_QUEUE").maybeSingle();
   if (!ops) ({ data: ops } = await db.from("contact_pilot_runs").insert({ label: "OPERATIONAL_QUEUE", opportunity_ids: [], processed_ids: [], selection: {}, usage: {}, status: "ACTIVE" }).select("*").single());
+  const { data: acquired } = await db.rpc("acquire_contact_queue_lease", { _holder: leaseHolder, _ttl_seconds: 180 });
+  if (!acquired) return { locked: true, message: "Another contact run is active.", paid_spend: 0, emails_sent: 0 };
   const { data: runRow } = await db.from("acquisition_runs").insert({ step: "CONTACTS", source_slug: "contact-intelligence", triggered_by: body.triggeredBy ?? "CRON", status: "RUNNING" }).select("id").single();
 
   // Free allowances, re-read every run so paused providers resume automatically after reset.
@@ -521,7 +557,7 @@ async function runQueue(db: any, body: any) {
   if (body.simulateNoCredits) { usage.hunter.find_remaining = 0; usage.hunter.remaining = 0; usage.zerobounce.remaining = 0; }
   const startCredits = { hunter_find: usage.hunter.find_remaining, hunter_verify: usage.hunter.remaining, zerobounce: usage.zerobounce.remaining };
 
-  const opps = await pageAll((a, b) => db.from("opportunities").select("id,title,city,state,email,permit_category,recommended_service,source_market,contact_approved_at")
+  const opps = await pageAll((a, b) => db.from("opportunities").select("id,title,city,state,email,permit_category,recommended_service,source_market,contact_approved_at,intel_project_id")
     .eq("outreach_status", "READY_TO_SEND").eq("is_demo", false).order("id").range(a, b));
   const ids = opps.map((o) => o.id);
   const partRows: any[] = []; const candRows: any[] = []; const qRows: any[] = [];
@@ -537,27 +573,37 @@ async function runQueue(db: any, body: any) {
   const comps = await pageAll((a, b) => db.from("intel_companies").select("normalized_name,domain").not("domain", "is", null).range(a, b));
   const domains = new Map<string, string>(comps.map((c) => [c.normalized_name, c.domain]));
   const partsBy = new Map<string, any[]>(); for (const p of partRows) partsBy.set(p.opportunity_id, [...(partsBy.get(p.opportunity_id) ?? []), p]);
+  const projectIds = [...new Set(opps.map((o) => o.intel_project_id).filter(Boolean))];
+  const linkedByProject = new Map<string, any[]>();
+  for (let i = 0; i < projectIds.length; i += 200) {
+    const { data } = await db.from("intel_project_companies").select("project_id,role,source,source_field,review_required,intel_companies(canonical_name)")
+      .in("project_id", projectIds.slice(i, i + 200)).eq("review_required", false);
+    for (const link of data ?? []) linkedByProject.set(link.project_id, [...(linkedByProject.get(link.project_id) ?? []), link]);
+  }
   const latestCand = new Map<string, any>(); for (const c of candRows) if (!latestCand.has(c.opportunity_id)) latestCand.set(c.opportunity_id, c);
   const qBy = new Map<string, any>(qRows.map((r) => [r.opportunity_id, r]));
-  const hasChannel = (c: any) => c && ((c.email && ["VERIFIED", "PUBLIC_UNVERIFIED", "CATCH_ALL_OR_RISKY"].includes(c.result_state)) || !(c.contactability ?? []).includes("NO_CONTACT_CHANNEL_FOUND"));
+  const hasChannel = (c: any) => c && ((c.email && ["VERIFIED", "PUBLIC_VERIFIED", "INFERRED_VERIFIED", "PUBLIC_UNVERIFIED", "CATCH_ALL_OR_RISKY"].includes(c.result_state)) || !(c.contactability ?? []).includes("NO_CONTACT_CHANNEL_FOUND"));
 
   // Reconcile every Ready-to-Send record into exactly one queue state.
   const now = new Date().toISOString();
   const rows: any[] = []; const eligible: any[] = [];
   for (const o of opps) {
-    const parts = participants(partsBy.get(o.id) ?? []);
+    const synthetic = (linkedByProject.get(o.intel_project_id) ?? []).map((l: any) => ({ role: l.role ?? "company", name: l.intel_companies?.canonical_name, source_field: l.source_field, source: l.source }));
+    const parts = participants([...(partsBy.get(o.id) ?? []), ...synthetic]);
     const t = tierFor(parts, domains);
     const prev = qBy.get(o.id); const cand = latestCand.get(o.id);
     const changed = !prev || prev.evidence_signature !== t.signature;
     const r: any = { opportunity_id: o.id, tier: t.tier, state: prev?.state ?? "QUEUED", evidence_signature: prev?.evidence_signature ?? null,
       attempts: prev?.attempts ?? 0, last_attempt_at: prev?.last_attempt_at ?? null, next_retry_at: prev?.next_retry_at ?? null,
-      last_candidate_id: prev?.last_candidate_id ?? cand?.id ?? null, last_result: prev?.last_result ?? null, updated_at: now };
+      last_candidate_id: prev?.last_candidate_id ?? cand?.id ?? null, last_result: prev?.last_result ?? null, updated_at: now,
+      contactability_state: prev?.contactability_state ?? null, email_evidence_class: prev?.email_evidence_class ?? null, sweep_version: "MAX_COVERAGE_2026_09" };
     if (o.contact_approved_at) { r.state = "APPROVED"; rows.push(r); continue; }
     if (cand && cand.review_status === "PENDING" && hasChannel(cand)) { r.state = "AWAITING_REVIEW"; r.last_candidate_id = cand.id; rows.push(r); continue; }
     if (prev?.state === "AWAITING_REVIEW" && cand && cand.review_status !== "PENDING") { r.state = "REVIEWED"; r.next_retry_at = addDays(RETRY_DAYS); }
     if (t.tier === 5) {
       if (changed || !["NO_PARTICIPANT", "NO_CONTACT_FOUND"].includes(r.state)) {
         r.state = t.people ? "NO_CONTACT_FOUND" : "NO_PARTICIPANT"; r.evidence_signature = t.signature;
+        r.contactability_state = t.people ? "INDIVIDUAL_ONLY" : "NO_PARTICIPANT";
         r.last_result = t.people ? "Only individuals named; no firm to research. No external lookup." : "No named company or person on the permit evidence. No external lookup.";
         r.next_retry_at = null;
       }
@@ -584,8 +630,8 @@ async function runQueue(db: any, body: any) {
         stats.researched++;
         await db.from("contact_candidates").update({ review_status: "SUPERSEDED" }).eq("opportunity_id", o.id).eq("review_status", "PENDING").neq("id", res.candidateId ?? "00000000-0000-0000-0000-000000000000");
         const found = hasChannel({ email: res.email, result_state: res.state, contactability: res.contactability });
-        if (found) { r.state = "AWAITING_REVIEW"; stats.contacts_found++; if (res.state === "VERIFIED" && res.emailKind !== "GENERAL") stats.verified++; }
-        else { r.state = "NO_CONTACT_FOUND"; r.next_retry_at = addDays(RETRY_DAYS); stats.no_contact++;
+        if (found) { r.state = "AWAITING_REVIEW"; r.contactability_state = res.email ? (res.emailKind === "GENERAL" ? "COMPANY_CONTACT_ONLY" : "CONTACT_REVIEW") : res.contactability?.includes("PUBLIC_BUSINESS_PHONE_AVAILABLE") ? "PHONE_ONLY" : "CONTACT_FORM_ONLY"; r.email_evidence_class = res.emailKind === "GENERAL" ? "GENERAL_COMPANY_EMAIL" : res.state; stats.contacts_found++; if (["VERIFIED", "PUBLIC_VERIFIED", "INFERRED_VERIFIED"].includes(res.state) && res.emailKind !== "GENERAL") stats.verified++; }
+        else { r.state = "NO_CONTACT_FOUND"; r.contactability_state = "NO_CONTACT_FOUND"; r.next_retry_at = addDays(RETRY_DAYS); stats.no_contact++;
           if (res.candidateId) await db.from("contact_candidates").update({ review_status: "NO_CHANNEL" }).eq("id", res.candidateId); }
         r.last_candidate_id = res.candidateId; r.last_result = `${res.state}${res.email ? ` · ${res.email}` : ""}`;
         r.attempts += 1; r.last_attempt_at = new Date().toISOString();
@@ -606,6 +652,7 @@ async function runQueue(db: any, body: any) {
   await db.from("contact_pilot_runs").update({ usage: { providers, last_run: detail, last_run_at: new Date().toISOString() } }).eq("id", ops.id);
   if (runRow) await db.from("acquisition_runs").update({ status: stats.errors && !stats.researched ? "DEGRADED" : "SUCCESS", finished_at: new Date().toISOString(),
     records_examined: opps.length, records_created: stats.contacts_found, records_updated: stats.researched, records_skipped: opps.length - stats.researched, detail }).eq("id", runRow.id);
+  await db.rpc("release_contact_queue_lease", { _holder: leaseHolder });
   return detail;
 }
 
@@ -623,7 +670,7 @@ Deno.serve(async (req) => {
     if (!ok) return json({ error: "Unauthorized" }, 401);
     const body = await req.json().catch(() => ({}));
     const mode = body.mode;
-    if (mode === "queue") return json(await runQueue(db, body));
+    if (mode === "queue" || mode === "sweep") return json(await runQueue(db, { ...body, limit: mode === "sweep" ? 500 : body.limit }));
 
     if (mode === "select") {
       const { data: existing } = await db.from("contact_pilot_runs").select("id").eq("label", "PHASE1_PILOT").maybeSingle();
