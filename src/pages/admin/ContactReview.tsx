@@ -20,11 +20,29 @@ const QUEUE_LABELS: [string, string][] = [
   ["WAITING_CREDITS", "Waiting for free credits"],
 ];
 
+const BD_LOCAL = /^(newbusiness|new-business|businessdevelopment|business-development|projects?|sales|estimating|precon|preconstruction|bd|proposals?)$/i;
+
+/** Human-facing contact type, ordered by how much scrutiny each needs. */
+function contactType(c: any): { key: string; label: string } {
+  const local = (c.email ?? "").split("@")[0] ?? "";
+  if (c.email_kind === "PERSON_FINDER" && c.result_state === "INFERRED_VERIFIED") return { key: "HUNTER_VERIFIED", label: "Hunter verified" };
+  if (c.result_state === "VERIFIED" || c.result_state === "PUBLIC_VERIFIED") return { key: "PUBLISHED_NAMED", label: "Published named person" };
+  if (c.email_kind === "GENERAL" && BD_LOCAL.test(local)) return { key: "BD_INBOX", label: "New-business / projects inbox" };
+  if (c.email_kind === "GENERAL") return { key: "GENERAL_INBOX", label: "General company inbox" };
+  if (c.email && (c.email_kind === "PERSON" || c.person_name)) return { key: "PUBLISHED_NAMED", label: "Published named person" };
+  if (c.result_state === "INFERRED_VERIFIED") return { key: "INFERRED_VERIFIED", label: "Inferred + verified" };
+  if (c.result_state === "PUBLIC_UNVERIFIED") return { key: "PUBLISHED_UNVERIFIED", label: "Published, unverified" };
+  if (!c.email) return { key: "NO_EMAIL", label: "No email — phone/form only" };
+  return { key: c.result_state, label: c.result_state.replace(/_/g, " ") };
+}
+
 const ContactReview = () => {
   const [rows, setRows] = useState<any[]>([]);
   const [metrics, setMetrics] = useState<any>(null);
   const [state, setState] = useState("ALL");
+  const [typeFilter, setTypeFilter] = useState("ALL");
   const [pendingOnly, setPendingOnly] = useState(true);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
   const [history, setHistory] = useState<Record<string, any>>({});
   const [queue, setQueue] = useState<{ counts: Record<string, number>; attempted: number; ops: any } | null>(null);
 
@@ -78,6 +96,36 @@ const ContactReview = () => {
     load();
   };
 
+  const batchAct = async (status: string) => {
+    const targets = rows.filter((c) => selected.has(c.id));
+    if (!targets.length) return;
+    if (status === "APPROVED") {
+      const attachable = targets.filter((c) => c.email && ["VERIFIED", "PUBLIC_VERIFIED", "INFERRED_VERIFIED", "PUBLIC_UNVERIFIED"].includes(c.result_state));
+      if (attachable.length < targets.length && !confirm(`${targets.length - attachable.length} selected contact(s) have no sendable email and will be approved as intelligence only. Continue?`)) return;
+    }
+    const { data: u } = await supabase.auth.getUser();
+    const now = new Date().toISOString();
+    let attached = 0;
+    for (const c of targets) {
+      const { error } = await supabase.from("contact_candidates").update({ review_status: status, reviewed_at: now, reviewed_by: u.user?.id }).eq("id", c.id);
+      if (error) { toast.error(error.message); continue; }
+      // Approval only associates the contact. It never sends.
+      if (status === "APPROVED" && c.email && ["VERIFIED", "PUBLIC_VERIFIED", "INFERRED_VERIFIED", "PUBLIC_UNVERIFIED"].includes(c.result_state)) {
+        const { error: e2 } = await supabase.from("opportunities").update({
+          email: c.email, contact_name: c.email_kind === "GENERAL" ? null : c.person_name, contact_title: c.email_kind === "GENERAL" ? "Company contact" : c.person_title, contact_source: c.source_url,
+          contact_confidence: c.result_state, contact_approved_at: now, contact_candidate_id: c.id,
+        }).eq("id", c.opportunity_id);
+        if (e2) { toast.error(e2.message); continue; }
+        attached++;
+      }
+    }
+    toast.success(`${targets.length} contact(s) ${status === "APPROVED" ? `approved, ${attached} attached to their opportunity` : "updated"}. Nothing was sent.`);
+    setSelected(new Set());
+    load();
+  };
+
+  const toggle = (id: string) => setSelected((s) => { const n = new Set(s); n.has(id) ? n.delete(id) : n.add(id); return n; });
+
   const send = async (c: any) => {
     const { data, error } = await supabase.functions.invoke("send-outreach", { body: { ids: [c.opportunity_id] } });
     if (error) return toast.error(error.message);
@@ -86,6 +134,11 @@ const ContactReview = () => {
   };
 
   const pct = (x?: number) => (x == null ? "—" : `${Math.round(x * 100)}%`);
+
+  const typed = rows.map((c) => ({ ...c, _type: contactType(c) }));
+  const typeCounts = typed.reduce<Record<string, number>>((m, c) => { m[c._type.key] = (m[c._type.key] ?? 0) + 1; return m; }, {});
+  const visible = typeFilter === "ALL" ? typed : typed.filter((c) => c._type.key === typeFilter);
+  const allVisibleSelected = visible.length > 0 && visible.every((c) => selected.has(c.id));
 
   return (
     <AdminShell>
@@ -117,18 +170,43 @@ const ContactReview = () => {
           {STATES.map((s) => <option key={s} value={s}>{s.replace(/_/g, " ")}</option>)}
         </select>
         <span className="ml-3 flex items-center gap-1 text-xs"><input type="checkbox" checked={pendingOnly} onChange={(e) => setPendingOnly(e.target.checked)} className="accent-foreground" /> Awaiting review only</span>
-        <span className="text-xs text-muted-foreground">{rows.length} shown</span>
+        <span className="text-xs text-muted-foreground">{visible.length} shown</span>
+      </label>
+
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        <span className="mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">Contact type</span>
+        {["ALL", ...Object.keys(typeCounts)].map((k) => (
+          <button key={k} onClick={() => setTypeFilter(k)} className={typeFilter === k ? "btn-solid" : "btn-outline"}>
+            {k === "ALL" ? `All (${typed.length})` : `${typed.find((c) => c._type.key === k)?._type.label ?? k} (${typeCounts[k]})`}
+          </button>
+        ))}
+      </div>
+
+      {selected.size > 0 && (
+        <div className="sticky top-2 z-10 mt-3 flex flex-wrap items-center gap-2 border border-border bg-background p-3">
+          <span className="mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">{selected.size} selected</span>
+          <button onClick={() => batchAct("APPROVED")} className="btn-solid">Approve selected</button>
+          <button onClick={() => batchAct("REJECTED")} className="btn-outline">Reject selected</button>
+          <button onClick={() => batchAct("RESEARCH_LATER")} className="btn-outline">Research later</button>
+          <button onClick={() => setSelected(new Set())} className="btn-outline">Clear</button>
+        </div>
+      )}
+      <label className="mt-3 flex items-center gap-2 text-xs">
+        <input type="checkbox" checked={allVisibleSelected} onChange={() => setSelected(allVisibleSelected ? new Set() : new Set(visible.map((c) => c.id)))} className="accent-foreground" /> Select all shown
       </label>
 
       <div className="mt-4 space-y-4">
-        {rows.map((c) => {
+        {visible.map((c) => {
           const o = c.opportunities; const h = history[c.company_id];
           const sendable = o?.outreach_status === "READY_TO_SEND" && !o?.outreach_sent_at && o?.contact_approved_at && o?.email;
           return (
             <div key={c.id} className="border border-border p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <Link to={`/admin/opportunities/${c.opportunity_id}`} className="underline text-sm">{o?.title ?? c.opportunity_id}</Link>
-                <span className="mono text-[10px] uppercase tracking-[0.12em] text-accent">{c.result_state.replace(/_/g, " ")} · {c.review_status}</span>
+                <label className="flex items-center gap-2">
+                  <input type="checkbox" checked={selected.has(c.id)} onChange={() => toggle(c.id)} className="accent-foreground" />
+                  <Link to={`/admin/opportunities/${c.opportunity_id}`} className="underline text-sm">{o?.title ?? c.opportunity_id}</Link>
+                </label>
+                <span className="mono text-[10px] uppercase tracking-[0.12em] text-accent">{c._type.label} · {c.result_state.replace(/_/g, " ")} · {c.review_status}</span>
               </div>
               <div className="mt-3 grid gap-1 md:grid-cols-2 md:gap-x-8">
                 <Row k="Market" v={o?.source_market} />
