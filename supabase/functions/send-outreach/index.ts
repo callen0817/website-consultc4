@@ -28,11 +28,17 @@ Deno.serve(async (req) => {
     const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
       auth: { persistSession: false },
     });
-    const token = (req.headers.get("authorization") ?? "").replace("Bearer ", "");
-    const { data: u } = await admin.auth.getUser(token);
-    if (!u?.user) return json({ error: "Unauthorized" }, 401);
-    const { data: roles } = await admin.from("user_roles").select("role").eq("user_id", u.user.id);
-    if (!(roles ?? []).some((r: any) => r.role === "admin" || r.role === "staff")) return json({ error: "Forbidden" }, 403);
+    const cronTok = req.headers.get("x-c4-cron-token");
+    if (cronTok) {
+      const { data: okTok } = await admin.rpc("verify_acquisition_cron_token", { _token: cronTok });
+      if (!okTok) return json({ error: "Unauthorized" }, 401);
+    } else {
+      const token = (req.headers.get("authorization") ?? "").replace("Bearer ", "");
+      const { data: u } = await admin.auth.getUser(token);
+      if (!u?.user) return json({ error: "Unauthorized" }, 401);
+      const { data: roles } = await admin.from("user_roles").select("role").eq("user_id", u.user.id);
+      if (!(roles ?? []).some((r: any) => r.role === "admin" || r.role === "staff")) return json({ error: "Forbidden" }, 403);
+    }
 
     const body = await req.json().catch(() => ({}));
     const ids: string[] = Array.isArray(body.ids) ? body.ids.filter((x: unknown) => typeof x === "string").slice(0, 50) : [];
