@@ -28,7 +28,7 @@ Deno.serve(async (req) => {
   }
   const existing = new Map<string, any>();
   for (let i = 0; i < rows.length; i += 200) {
-    const { data } = await db.from("outreach_drafts").select("*").eq("generator", OUTREACH_V3_VERSION).in("opportunity_id", rows.slice(i, i + 200).map((r) => r.id));
+    const { data } = await db.from("outreach_drafts").select("*").eq("generator", OUTREACH_V3_VERSION).in("opportunity_id", rows.slice(i, i + 200).map((r) => r.id)).order("version", { ascending: false });
     for (const d of data ?? []) existing.set(d.opportunity_id, d);
   }
   if (mode === "report") return json({ eligible: rows.length, generated: existing.size, remaining: rows.length - existing.size, emailsSent: 0, aiRequests: 0, statusChanges: 0, approvedDraftChanges: 0 });
@@ -45,13 +45,18 @@ Deno.serve(async (req) => {
           recipientContext = c?.email_kind === "GENERAL" ? "GENERAL_COMPANY" : /permit|project/i.test(c?.project_relationship ?? "") ? "DIRECT_PROJECT" : "COMPANY_PERSON";
         }
         const d = renderOutreachV3({ ...factsFromOpportunityRow(r), recipientContext });
+        const { data: versions, error: versionError } = await db.from("outreach_drafts").select("version").eq("opportunity_id", r.id).order("version", { ascending: false }).limit(1);
+        if (versionError) throw versionError;
+        const nextVersion = Number(versions?.[0]?.version ?? 0) + 1;
         const { data, error } = await db.from("outreach_drafts").insert({
-          opportunity_id: r.id, version: 3, is_current: false, generator: OUTREACH_V3_VERSION,
+          opportunity_id: r.id, version: nextVersion, is_current: false, generator: OUTREACH_V3_VERSION,
           template_family: d.angle, template_version: OUTREACH_V3_VERSION, recipient_name: r.contact_name,
           recipient_role: d.role, recipient_email: r.email, subject: d.subject, body: d.body,
           evidence_snapshot: { facts: d.factsUsed, rules: d.rules, ai_requests: 0 }, status: "OPTIONAL_V3", contains_pricing: false,
         }).select("*").single();
         if (error) throw error; draft = data; generated++;
+        const supersede = await db.from("outreach_drafts").update({ status: "SUPERSEDED", is_current: false }).eq("opportunity_id", r.id).eq("status", "OPTIONAL_V3").neq("id", draft.id);
+        if (supersede.error) throw supersede.error;
       } else if (mode === "generate") { skipped++; }
       if (mode === "replace") {
         if (!draft || draft.status !== "OPTIONAL_V3") { skipped++; continue; }

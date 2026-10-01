@@ -70,7 +70,8 @@ const OpportunityOutreach = () => {
         .from("outreach_drafts")
          .select("id,opportunity_id,subject,body,generator")
          .in("status", ["OPTIONAL_V3", "OPTIONAL_V2"])
-        .in("opportunity_id", list.map((r) => r.id));
+        .in("opportunity_id", list.map((r) => r.id))
+        .order("version", { ascending: false });
        const m: Record<string, { id: string; subject: string; body: string; generator: string }> = {};
        for (const d of opt ?? []) if (!m[d.opportunity_id as string] || d.generator.includes("V3")) m[d.opportunity_id as string] = { id: d.id, subject: d.subject, body: d.body, generator: d.generator };
       setV2(m);
