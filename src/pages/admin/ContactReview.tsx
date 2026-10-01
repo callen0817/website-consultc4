@@ -195,14 +195,17 @@ const ContactReview = () => {
       </label>
 
       <div className="mt-4 space-y-4">
-        {rows.map((c) => {
+        {visible.map((c) => {
           const o = c.opportunities; const h = history[c.company_id];
           const sendable = o?.outreach_status === "READY_TO_SEND" && !o?.outreach_sent_at && o?.contact_approved_at && o?.email;
           return (
             <div key={c.id} className="border border-border p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <Link to={`/admin/opportunities/${c.opportunity_id}`} className="underline text-sm">{o?.title ?? c.opportunity_id}</Link>
-                <span className="mono text-[10px] uppercase tracking-[0.12em] text-accent">{c.result_state.replace(/_/g, " ")} · {c.review_status}</span>
+                <label className="flex items-center gap-2">
+                  <input type="checkbox" checked={selected.has(c.id)} onChange={() => toggle(c.id)} className="accent-foreground" />
+                  <Link to={`/admin/opportunities/${c.opportunity_id}`} className="underline text-sm">{o?.title ?? c.opportunity_id}</Link>
+                </label>
+                <span className="mono text-[10px] uppercase tracking-[0.12em] text-accent">{c._type.label} · {c.result_state.replace(/_/g, " ")} · {c.review_status}</span>
               </div>
               <div className="mt-3 grid gap-1 md:grid-cols-2 md:gap-x-8">
                 <Row k="Market" v={o?.source_market} />
