@@ -176,7 +176,7 @@ const ContactReview = () => {
         <span className="mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">Contact type</span>
         {["ALL", ...Object.keys(typeCounts)].map((k) => (
           <button key={k} onClick={() => setTypeFilter(k)} className={typeFilter === k ? "btn-solid" : "btn-outline"}>
-            {k === "ALL" ? "All" : contactType({ result_state: k, email_kind: k }).key === k ? (typeCounts[k] ? typed.find((c) => c._type.key === k)?._type.label : k) : k} {k === "ALL" ? `(${typed.length})` : `(${typeCounts[k]})`}
+            {k === "ALL" ? `All (${typed.length})` : `${typed.find((c) => c._type.key === k)?._type.label ?? k} (${typeCounts[k]})`}
           </button>
         ))}
       </div>
