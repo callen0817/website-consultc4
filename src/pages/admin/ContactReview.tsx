@@ -29,9 +29,10 @@ function contactType(c: any): { key: string; label: string } {
   if (c.result_state === "VERIFIED" || c.result_state === "PUBLIC_VERIFIED") return { key: "PUBLISHED_NAMED", label: "Published named person" };
   if (c.email_kind === "GENERAL" && BD_LOCAL.test(local)) return { key: "BD_INBOX", label: "New-business / projects inbox" };
   if (c.email_kind === "GENERAL") return { key: "GENERAL_INBOX", label: "General company inbox" };
-  if (c.email_kind === "PERSON" || c.person_name) return { key: "PUBLISHED_NAMED", label: "Published named person" };
+  if (c.email && (c.email_kind === "PERSON" || c.person_name)) return { key: "PUBLISHED_NAMED", label: "Published named person" };
   if (c.result_state === "INFERRED_VERIFIED") return { key: "INFERRED_VERIFIED", label: "Inferred + verified" };
   if (c.result_state === "PUBLIC_UNVERIFIED") return { key: "PUBLISHED_UNVERIFIED", label: "Published, unverified" };
+  if (!c.email) return { key: "NO_EMAIL", label: "No email — phone/form only" };
   return { key: c.result_state, label: c.result_state.replace(/_/g, " ") };
 }
 
