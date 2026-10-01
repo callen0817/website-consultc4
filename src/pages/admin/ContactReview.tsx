@@ -20,11 +20,28 @@ const QUEUE_LABELS: [string, string][] = [
   ["WAITING_CREDITS", "Waiting for free credits"],
 ];
 
+const BD_LOCAL = /^(newbusiness|new-business|businessdevelopment|business-development|projects?|sales|estimating|precon|preconstruction|bd|proposals?)$/i;
+
+/** Human-facing contact type, ordered by how much scrutiny each needs. */
+function contactType(c: any): { key: string; label: string } {
+  const local = (c.email ?? "").split("@")[0] ?? "";
+  if (c.email_kind === "PERSON_FINDER" && c.result_state === "INFERRED_VERIFIED") return { key: "HUNTER_VERIFIED", label: "Hunter verified" };
+  if (c.result_state === "VERIFIED" || c.result_state === "PUBLIC_VERIFIED") return { key: "PUBLISHED_NAMED", label: "Published named person" };
+  if (c.email_kind === "GENERAL" && BD_LOCAL.test(local)) return { key: "BD_INBOX", label: "New-business / projects inbox" };
+  if (c.email_kind === "GENERAL") return { key: "GENERAL_INBOX", label: "General company inbox" };
+  if (c.email_kind === "PERSON" || c.person_name) return { key: "PUBLISHED_NAMED", label: "Published named person" };
+  if (c.result_state === "INFERRED_VERIFIED") return { key: "INFERRED_VERIFIED", label: "Inferred + verified" };
+  if (c.result_state === "PUBLIC_UNVERIFIED") return { key: "PUBLISHED_UNVERIFIED", label: "Published, unverified" };
+  return { key: c.result_state, label: c.result_state.replace(/_/g, " ") };
+}
+
 const ContactReview = () => {
   const [rows, setRows] = useState<any[]>([]);
   const [metrics, setMetrics] = useState<any>(null);
   const [state, setState] = useState("ALL");
+  const [typeFilter, setTypeFilter] = useState("ALL");
   const [pendingOnly, setPendingOnly] = useState(true);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
   const [history, setHistory] = useState<Record<string, any>>({});
   const [queue, setQueue] = useState<{ counts: Record<string, number>; attempted: number; ops: any } | null>(null);
 
