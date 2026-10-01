@@ -41,7 +41,7 @@ Deno.serve(async (req) => {
   if (mode === "report") return json({ eligible: rows.length, generated: existing.size, remaining: rows.length - existing.size, emailsSent: 0, aiRequests: 0, statusChanges: 0, approvedDraftChanges: 0 });
 
   let generated = 0; let replaced = 0; let skipped = 0; const errors: string[] = [];
-  const work = mode === "generate" ? rows.filter((r) => !existing.has(r.id)).slice(0, limit) : rows;
+  const work = (mode === "generate" ? rows.filter((r) => !existing.has(r.id)) : rows.filter((r) => existing.has(r.id))).slice(0, limit);
   for (const r of work) {
     try {
       let draft = existing.get(r.id);
