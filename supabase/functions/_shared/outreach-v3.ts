@@ -10,7 +10,7 @@ import {
   type V2Facts,
 } from "./outreach-v2.ts";
 
-export const OUTREACH_V3_VERSION = "C4_OUTREACH_V3@1.0.0";
+export const OUTREACH_V3_VERSION = "C4_OUTREACH_V3@1.1.1";
 const PROHIBITED_PRICE = /\$\s?\d|\bUSD\b|\bestimate of\b|\bper square foot\b|\/sf\b|\bvaluation\b|\bmillion\b/i;
 
 export interface V3Facts extends V2Facts {
@@ -26,6 +26,13 @@ const pick = <T>(seed: string, block: string, values: T[]) => values[hash(`${see
 const tidy = (s?: string | null) => {
   const v = (s ?? "").replace(/\s+/g, " ").trim();
   return v && v === v.toUpperCase() ? titleCase(v) : v || null;
+};
+const displayCompany = (s?: string | null) => {
+  const value = tidy(s);
+  if (!value) return null;
+  if (/^(n\/?a|not applicable|none|unknown|owner|homeowner)$/i.test(value)) return null;
+  const normalized = value.replace(/[,.]?\s+(L\.L\.C\.|LLC|LTD\.?|INC\.?|CORP\.?|CORPORATION|LP|LLP|PLLC|PC|PA)$/i, "").trim();
+  return normalized && !/^\d+\s/.test(normalized) ? normalized : null;
 };
 
 const scopeLabel = (scope: ReturnType<typeof classifyScope>) => ({
@@ -43,6 +50,7 @@ export function renderOutreachV3(f: V3Facts) {
   const property = tidy(f.propertyName);
   const place = property && !/\d/.test(property) ? property : address;
   const label = scopeLabel(scope);
+  const company = displayCompany(f.company);
   const direct = f.recipientContext === "DIRECT_PROJECT";
   const general = f.recipientContext === "GENERAL_COMPANY";
   const first = general || !["DIRECT_PROJECT", "COMPANY_PERSON"].includes(f.recipientContext ?? "UNKNOWN") ? null : verifiedFirstName(f.contactName);
@@ -51,68 +59,68 @@ export function renderOutreachV3(f: V3Facts) {
 
   const openings = f.signalType === "PERMIT"
     ? [
-        `The filing for ${project} caught my attention. Accurate existing-condition documentation early gives the project team a reliable baseline before design and coordination advance.`,
-        `The upcoming work at ${place ?? tidy(f.city) ?? "this property"} is a strong fit for accurate existing-condition capture. Documenting the building early can eliminate repeated field verification later.`,
-        `I came across ${project}. This is the stage where a measured existing-condition record can give the project team a cleaner starting point for design and coordination.`,
+        `The filing for ${project} caught my attention. C4 can laser scan the existing building and provide accurate existing-condition drawings, CAD or BIM for the project team.`,
+        `I came across ${project}. C4 can use 3D laser scanning to capture the existing conditions and deliver CAD drawings, a BIM model or a point cloud for the project team.`,
+        `The upcoming work at ${place ?? tidy(f.city) ?? "this property"} is a strong fit for existing-condition scanning. C4 can scan the building once and provide accurate CAD, BIM or point-cloud deliverables.`
       ]
     : [
-        `The published scope for ${place ?? tidy(f.noticeTitle) ?? "this project"} is a strong fit for C4's reality-capture and digital-delivery work.`,
-        `I came across the published project information for ${place ?? tidy(f.noticeTitle) ?? "this work"}. Accurate project information early creates a stronger basis for coordination and delivery.`,
+        `The published scope for ${place ?? tidy(f.noticeTitle) ?? "this project"} is a strong fit for C4's laser-scanning and reality-capture services.`,
+        `I came across the published project information for ${place ?? tidy(f.noticeTitle) ?? "this work"}. C4 can capture the existing conditions and provide the CAD, BIM or point-cloud deliverables the project team needs.`,
       ];
 
   const values: Record<string, string[]> = {
     REMOTE_BIM: [
-      "If the point cloud is already available, C4 can take it through project-ready BIM or CAD without recapturing the building, keeping production moving through one accountable workflow.",
+      "If the point cloud is already available, C4 can turn it into accurate CAD drawings or a BIM model without scanning the building again.",
     ],
     SCAN_TO_BIM: [
-      "C4 can handle the field capture and deliver project-ready BIM/CAD, giving the team measured existing conditions instead of spending design time reconstructing field information.",
-      "For this scope, C4 can capture the existing conditions once and deliver a coordinated BIM/CAD baseline for the project team to work from.",
+      "C4 can handle the laser scanning and Scan-to-BIM work, giving the design team accurate existing conditions without repeated field measuring.",
+      "For this scope, C4 can scan the existing conditions once and deliver accurate CAD drawings or a BIM model for the project team.",
     ],
     FIELD_CONDITIONS: [
-      "C4 can document the field conditions and deliver registered point clouds and as-built BIM/CAD, reducing avoidable return visits and coordination gaps.",
-      "A measured record now gives the project team cleaner information for coordination, sequencing and construction decisions later.",
+      "Accurate scans upfront can reduce field measuring, return site visits and coordination issues later.",
+      "Laser scanning gives the project team accurate existing conditions to work from and can reduce rework caused by incomplete field measurements.",
     ],
     MEP_CONDITIONS: [
-      "C4 can laser-scan the existing MEP conditions and deliver point clouds or coordinated models for routing, coordination and documentation.",
+      "C4 can laser scan the existing MEP systems and deliver a point cloud or BIM model for routing, coordination and documentation.",
     ],
     PROGRESS: [
-      "C4 can establish a measured baseline and return at defined milestones, giving the project team a consistent record before concealment and through closeout.",
+      "C4 can scan the site at defined milestones, giving the project team clear visual documentation before concealment and through closeout.",
     ],
     PRE_DEMOLITION: [
-      "C4 can capture the building before demolition and deliver a measured record the project team can use as work advances.",
+      "C4 can laser scan the building before demolition and deliver a point cloud, CAD drawings or BIM model for the project team.",
     ],
     ENVELOPE: [
-      "C4 can document the roof and facade with LiDAR and drone capture, then deliver measured plans, elevations or point clouds for the project team.",
+      "C4 can document the roof or facade with drone capture and LiDAR scanning, then deliver accurate plans, elevations or point clouds.",
     ],
     RESTORATION: [
-      "C4 can document conditions before, during and after the work, creating a defensible measured record for scoping, coordination and closeout.",
+      "C4 can use laser scanning, photos or a virtual tour to document conditions before, during and after the work for scoping and closeout.",
     ],
     OWNER_RECORD: [
-      "C4 can capture the property and deliver measured floor plans, point clouds or BIM models that support planning, coordination and the long-term building record.",
+      "C4 can scan the property and deliver accurate floor plans, point clouds, BIM models or a virtual tour for planning and facility documentation.",
     ],
     RELATIONSHIP: [
       "C4 can carry the next scope from field capture through BIM/CAD using the same accountable workflow and delivery standard.",
     ],
     GENERIC: [
-      "C4 can capture the existing building or site and deliver the point cloud, CAD, BIM or visual documentation the project team needs to move forward with better information.",
+      "C4 can laser scan the existing building or site and deliver accurate CAD drawings, a BIM model or a point cloud for the project team.",
     ],
   };
 
   const credibility = pick(f.seed, "credibility", [
-    "C4 does this work for architects, contractors, engineers and property teams managing similar renovation and existing-condition scopes.",
-    "We handle reality capture through project-ready BIM/CAD, giving the team one accountable workflow from the field through the deliverable.",
-    "C4 supports project teams that need accurate existing conditions without tying up their own staff with field measurement and documentation.",
+    "C4 provides laser scanning and Scan-to-BIM services for architects, contractors, engineers and property teams on similar projects.",
+    "We handle the site scanning and the CAD/BIM deliverables, so the project team has one company responsible from field capture through delivery.",
+    "C4 gives project teams accurate existing conditions without tying up their own staff with field measuring and repeat site visits.",
   ]);
   const ctas = angle === "REMOTE_BIM"
     ? ["Send the scan format, approximate area and required deliverables, and I'll turn that into a clear production scope."]
     : general
       ? [
-          `Please route this to the person coordinating existing-condition documentation${f.company ? ` at ${tidy(f.company)}` : ""}. I can review the scope this week and come prepared to discuss capture approach, schedule and pricing.`,
+          `Please route this to the person handling laser scanning or existing-condition documentation${company ? ` at ${company}` : ""}. I can review the scope this week and discuss the site visit, deliverables and pricing.`,
         ]
       : [
-          "I can get this scoped quickly. Send me the target capture window or a time for a 10-minute project review, and we'll cover the capture approach, deliverables and pricing.",
-          "Send me the target site date or a time to review the project this week, and I'll get the capture scope moving.",
-          `I'm available to review the scope this week. Send me a time that works and we'll cover the capture plan, deliverables and pricing.${!direct && f.company ? ` If someone else at ${tidy(f.company)} is coordinating this work, please copy them and I'll take it from there.` : ""}`,
+          "I can get the site visit and deliverables scoped quickly. Send me your target schedule or a time to connect this week, and we'll go over the scanning, deliverables and pricing.",
+          "Send me the target site date and required deliverables, and I'll get the scanning scope moving.",
+          `I'm available to review the scope this week. Send me a time that works and we'll cover the scanning, deliverables and pricing.${!direct && company ? ` If someone else at ${company} is handling the existing-condition work, please copy them and I'll take it from there.` : ""}`,
         ];
 
   const subjectBase = place ?? "Existing Conditions";
@@ -129,7 +137,7 @@ export function renderOutreachV3(f: V3Facts) {
     subject, body, angle, scope, role,
     greeting: first ? "FIRST_NAME" as const : "HELLO" as const,
     rules: [`scope: ${scope ?? "unclassified"}`, `role: ${role}`, `angle: ${rule}`, `recipient: ${f.recipientContext ?? "UNKNOWN"}`],
-    factsUsed: { ...(place ? { place } : {}), ...(scope ? { scope: label } : {}), ...(f.company ? { company: f.company } : {}) },
+    factsUsed: { ...(place ? { place } : {}), ...(scope ? { scope: label } : {}), ...(company ? { company } : {}) },
     containsPricing: false as const,
   };
 }

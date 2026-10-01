@@ -27,9 +27,16 @@ Deno.serve(async (req) => {
     rows.push(...(data ?? [])); if ((data ?? []).length < 1000 || ids?.length) break;
   }
   const existing = new Map<string, any>();
+  const maxVersions = new Map<string, number>();
   for (let i = 0; i < rows.length; i += 200) {
-    const { data } = await db.from("outreach_drafts").select("*").eq("generator", OUTREACH_V3_VERSION).in("opportunity_id", rows.slice(i, i + 200).map((r) => r.id));
-    for (const d of data ?? []) existing.set(d.opportunity_id, d);
+    const opportunityIds = rows.slice(i, i + 200).map((r) => r.id);
+    const [{ data }, { data: versions, error: versionsError }] = await Promise.all([
+      db.from("outreach_drafts").select("*").eq("generator", OUTREACH_V3_VERSION).in("opportunity_id", opportunityIds).order("version", { ascending: false }),
+      db.from("outreach_drafts").select("opportunity_id,version").in("opportunity_id", opportunityIds).order("version", { ascending: false }),
+    ]);
+    if (versionsError) return json({ error: versionsError.message }, 500);
+    for (const d of data ?? []) if (!existing.has(d.opportunity_id)) existing.set(d.opportunity_id, d);
+    for (const d of versions ?? []) if (!maxVersions.has(d.opportunity_id)) maxVersions.set(d.opportunity_id, Number(d.version));
   }
   if (mode === "report") return json({ eligible: rows.length, generated: existing.size, remaining: rows.length - existing.size, emailsSent: 0, aiRequests: 0, statusChanges: 0, approvedDraftChanges: 0 });
 
@@ -45,13 +52,17 @@ Deno.serve(async (req) => {
           recipientContext = c?.email_kind === "GENERAL" ? "GENERAL_COMPANY" : /permit|project/i.test(c?.project_relationship ?? "") ? "DIRECT_PROJECT" : "COMPANY_PERSON";
         }
         const d = renderOutreachV3({ ...factsFromOpportunityRow(r), recipientContext });
+        const nextVersion = (maxVersions.get(r.id) ?? 0) + 1;
         const { data, error } = await db.from("outreach_drafts").insert({
-          opportunity_id: r.id, version: 3, is_current: false, generator: OUTREACH_V3_VERSION,
+          opportunity_id: r.id, version: nextVersion, is_current: false, generator: OUTREACH_V3_VERSION,
           template_family: d.angle, template_version: OUTREACH_V3_VERSION, recipient_name: r.contact_name,
           recipient_role: d.role, recipient_email: r.email, subject: d.subject, body: d.body,
           evidence_snapshot: { facts: d.factsUsed, rules: d.rules, ai_requests: 0 }, status: "OPTIONAL_V3", contains_pricing: false,
         }).select("*").single();
         if (error) throw error; draft = data; generated++;
+        maxVersions.set(r.id, nextVersion);
+        const supersede = await db.from("outreach_drafts").update({ status: "SUPERSEDED", is_current: false }).eq("opportunity_id", r.id).eq("status", "OPTIONAL_V3").neq("id", draft.id);
+        if (supersede.error) throw supersede.error;
       } else if (mode === "generate") { skipped++; }
       if (mode === "replace") {
         if (!draft || draft.status !== "OPTIONAL_V3") { skipped++; continue; }

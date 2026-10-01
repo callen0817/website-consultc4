@@ -30,3 +30,4 @@
 - [x] Run a durable, free-only full Contact Intelligence sweep across every current Ready-to-Send opportunity; distinguish exhausted records from those waiting for free credits, count general company mailboxes as coverage, and preserve every status, approval, draft, and sent record.
 - [x] Generate optional deterministic C4_OUTREACH_V3 sales drafts independently for every eligible unsent Ready-to-Send opportunity, with zero AI and no automatic sending.
 - [x] Verify and report coverage, provider usage, V3 completion, zero paid spend, zero migration/test sends, zero status changes, and zero existing approved-draft changes; then restore the normal daily queue and refreeze.
+- [x] Refresh all eligible optional V3 drafts to the plain-language 1.1 writer, preserving approved copy, statuses, contacts, sends, and prior V3 history.
