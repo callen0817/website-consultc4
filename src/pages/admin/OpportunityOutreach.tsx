@@ -138,6 +138,25 @@ const OpportunityOutreach = () => {
     load();
   };
 
+  /** Adopt the plain-language sales version for every eligible unsent draft in one action. */
+  const replaceAllV3 = async () => {
+    if (!window.confirm("Replace the current draft for every unsent Ready-to-Send opportunity with the sales version? Prior copy is preserved in history. Nothing will be sent and approvals stay unchanged.")) return;
+    setVersionBusy(true);
+    let done = 0;
+    let remaining = 1;
+    while (remaining > 0) {
+      const { data, error } = await supabase.functions.invoke("outreach-v3-rollout", { body: { mode: "replace", limit: 100 } });
+      if (error) { setVersionBusy(false); return toast.error(error.message); }
+      done += Number(data.replaced ?? 0);
+      remaining = Number(data.replaced ?? 0) > 0 ? 1 : 0;
+      if (data.errors?.length) { setVersionBusy(false); toast.error(data.errors[0]); break; }
+    }
+    setVersionBusy(false);
+    toast.success(`${done} drafts replaced with the sales version. Statuses and approvals unchanged; nothing sent.`);
+    setSelected(new Set());
+    load();
+  };
+
   const replaceSelectedV3 = async () => {
     const ids = [...selected].filter((id) => v2[id]?.generator.includes("V3"));
     if (!ids.length) return toast("No selected opportunities have a V3 option");
