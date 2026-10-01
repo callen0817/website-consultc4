@@ -169,7 +169,29 @@ const ContactReview = () => {
           {STATES.map((s) => <option key={s} value={s}>{s.replace(/_/g, " ")}</option>)}
         </select>
         <span className="ml-3 flex items-center gap-1 text-xs"><input type="checkbox" checked={pendingOnly} onChange={(e) => setPendingOnly(e.target.checked)} className="accent-foreground" /> Awaiting review only</span>
-        <span className="text-xs text-muted-foreground">{rows.length} shown</span>
+        <span className="text-xs text-muted-foreground">{visible.length} shown</span>
+      </label>
+
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        <span className="mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">Contact type</span>
+        {["ALL", ...Object.keys(typeCounts)].map((k) => (
+          <button key={k} onClick={() => setTypeFilter(k)} className={typeFilter === k ? "btn-solid" : "btn-outline"}>
+            {k === "ALL" ? "All" : contactType({ result_state: k, email_kind: k }).key === k ? (typeCounts[k] ? typed.find((c) => c._type.key === k)?._type.label : k) : k} {k === "ALL" ? `(${typed.length})` : `(${typeCounts[k]})`}
+          </button>
+        ))}
+      </div>
+
+      {selected.size > 0 && (
+        <div className="sticky top-2 z-10 mt-3 flex flex-wrap items-center gap-2 border border-border bg-background p-3">
+          <span className="mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">{selected.size} selected</span>
+          <button onClick={() => batchAct("APPROVED")} className="btn-solid">Approve selected</button>
+          <button onClick={() => batchAct("REJECTED")} className="btn-outline">Reject selected</button>
+          <button onClick={() => batchAct("RESEARCH_LATER")} className="btn-outline">Research later</button>
+          <button onClick={() => setSelected(new Set())} className="btn-outline">Clear</button>
+        </div>
+      )}
+      <label className="mt-3 flex items-center gap-2 text-xs">
+        <input type="checkbox" checked={allVisibleSelected} onChange={() => setSelected(allVisibleSelected ? new Set() : new Set(visible.map((c) => c.id)))} className="accent-foreground" /> Select all shown
       </label>
 
       <div className="mt-4 space-y-4">
