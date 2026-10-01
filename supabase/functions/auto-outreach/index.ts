@@ -79,7 +79,9 @@ Deno.serve(async (req) => {
       .order("priority_score", { ascending: false, nullsFirst: false }).limit(room);
     if (ready?.length) {
       const r = await call("send-outreach", { ids: ready.map((x) => x.id) });
-      if (r.error) out.sendError = r.error; else { out.sent = r.sent; out.skipped = r.skipped; out.failed = r.failed; out.skipReasons = [...new Set((r.results ?? []).filter((x: any) => x.reason).map((x: any) => x.reason))]; }
+      if (r.error) out.sendError = r.error; else { out.sent = r.sent; out.skipped = r.skipped; out.failed = r.failed; out.skipReasons = [...new Set((r.results ?? []).filter((x: any) => x.reason).map((x: any) => x.reason))];
+        // Park permanently-unsendable records so they don't occupy tomorrow's slots.
+        for (const x of r.results ?? []) if (x.status === "skipped") await db.from("opportunities").update({ outreach_send_error: `Auto-send skipped: ${x.reason}` }).eq("id", x.id); }
     }
   }
   return json(out);
