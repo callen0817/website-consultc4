@@ -11,10 +11,16 @@ const COLS = "id,company,organization_type,contact_name,contact_title,email,cont
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
-  const { data: u } = await db.auth.getUser((req.headers.get("authorization") ?? "").replace("Bearer ", ""));
-  if (!u?.user) return json({ error: "Staff sign-in required" }, 401);
-  const { data: roles } = await db.from("user_roles").select("role").eq("user_id", u.user.id);
-  if (!(roles ?? []).some((r: any) => ["admin", "staff"].includes(r.role))) return json({ error: "Forbidden" }, 403);
+  const cronTok = req.headers.get("x-c4-cron-token");
+  if (cronTok) {
+    const { data: okTok } = await db.rpc("verify_acquisition_cron_token", { _token: cronTok });
+    if (!okTok) return json({ error: "Unauthorized" }, 401);
+  } else {
+    const { data: u } = await db.auth.getUser((req.headers.get("authorization") ?? "").replace("Bearer ", ""));
+    if (!u?.user) return json({ error: "Staff sign-in required" }, 401);
+    const { data: roles } = await db.from("user_roles").select("role").eq("user_id", u.user.id);
+    if (!(roles ?? []).some((r: any) => ["admin", "staff"].includes(r.role))) return json({ error: "Forbidden" }, 403);
+  }
   const parsed = Body.safeParse(await req.json().catch(() => ({})));
   if (!parsed.success) return json({ error: parsed.error.flatten().fieldErrors }, 400);
   const { mode, ids, limit = 150 } = parsed.data;
