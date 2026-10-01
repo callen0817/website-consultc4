@@ -134,6 +134,11 @@ const ContactReview = () => {
 
   const pct = (x?: number) => (x == null ? "—" : `${Math.round(x * 100)}%`);
 
+  const typed = rows.map((c) => ({ ...c, _type: contactType(c) }));
+  const typeCounts = typed.reduce<Record<string, number>>((m, c) => { m[c._type.key] = (m[c._type.key] ?? 0) + 1; return m; }, {});
+  const visible = typeFilter === "ALL" ? typed : typed.filter((c) => c._type.key === typeFilter);
+  const allVisibleSelected = visible.length > 0 && visible.every((c) => selected.has(c.id));
+
   return (
     <AdminShell>
       <h1 className="font-display text-4xl">Contact review</h1>
