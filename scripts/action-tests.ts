@@ -199,6 +199,8 @@ check("Government family from org type", selectTemplateFamily({ services: [], or
   check("V3 names a recognizable service in the opening", /laser scan|laser-scanning|reality-capture|CAD|BIM|point cloud/i.test(a.body.split("\n\n")[1]));
   check("V3 avoids abstract service language", !/measured record|reliable (project )?baseline|coordination advance|cleaner information|defensible basis|documentation framework|coordination baseline|construction decisions later/i.test(a.body));
   check("V3 normalizes legal company suffixes in prose", !a.body.includes("ABC Architecture LLC"));
+  const placeholderCompany = renderOutreachV3({ ...facts, company: "NOT APPLICABLE", seed: "placeholder-company" });
+  check("V3 excludes placeholder company names from prose", !/not applicable/i.test(placeholderCompany.body));
   const unknown = renderOutreachV3({ ...facts, recipientContext: "UNKNOWN" });
   check("V3 does not greet an unapproved future recipient by name", unknown.body.startsWith("Hello,"));
   const variants = new Set(Array.from({ length: 20 }, (_, i) => renderOutreachV3({ ...facts, seed: `v3-${i}` }).body));

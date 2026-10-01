@@ -10,7 +10,7 @@ import {
   type V2Facts,
 } from "./outreach-v2.ts";
 
-export const OUTREACH_V3_VERSION = "C4_OUTREACH_V3@1.1.0";
+export const OUTREACH_V3_VERSION = "C4_OUTREACH_V3@1.1.1";
 const PROHIBITED_PRICE = /\$\s?\d|\bUSD\b|\bestimate of\b|\bper square foot\b|\/sf\b|\bvaluation\b|\bmillion\b/i;
 
 export interface V3Facts extends V2Facts {
@@ -30,7 +30,9 @@ const tidy = (s?: string | null) => {
 const displayCompany = (s?: string | null) => {
   const value = tidy(s);
   if (!value) return null;
-  return value.replace(/[,.]?\s+(L\.L\.C\.|LLC|LTD\.?|INC\.?|CORP\.?|CORPORATION|LP|LLP|PLLC|PC|PA)$/i, "").trim();
+  if (/^(n\/?a|not applicable|none|unknown|owner|homeowner)$/i.test(value)) return null;
+  const normalized = value.replace(/[,.]?\s+(L\.L\.C\.|LLC|LTD\.?|INC\.?|CORP\.?|CORPORATION|LP|LLP|PLLC|PC|PA)$/i, "").trim();
+  return normalized && !/^\d+\s/.test(normalized) ? normalized : null;
 };
 
 const scopeLabel = (scope: ReturnType<typeof classifyScope>) => ({
