@@ -95,6 +95,36 @@ const ContactReview = () => {
     load();
   };
 
+  const batchAct = async (status: string) => {
+    const targets = rows.filter((c) => selected.has(c.id));
+    if (!targets.length) return;
+    if (status === "APPROVED") {
+      const attachable = targets.filter((c) => c.email && ["VERIFIED", "PUBLIC_VERIFIED", "INFERRED_VERIFIED", "PUBLIC_UNVERIFIED"].includes(c.result_state));
+      if (attachable.length < targets.length && !confirm(`${targets.length - attachable.length} selected contact(s) have no sendable email and will be approved as intelligence only. Continue?`)) return;
+    }
+    const { data: u } = await supabase.auth.getUser();
+    const now = new Date().toISOString();
+    let attached = 0;
+    for (const c of targets) {
+      const { error } = await supabase.from("contact_candidates").update({ review_status: status, reviewed_at: now, reviewed_by: u.user?.id }).eq("id", c.id);
+      if (error) { toast.error(error.message); continue; }
+      // Approval only associates the contact. It never sends.
+      if (status === "APPROVED" && c.email && ["VERIFIED", "PUBLIC_VERIFIED", "INFERRED_VERIFIED", "PUBLIC_UNVERIFIED"].includes(c.result_state)) {
+        const { error: e2 } = await supabase.from("opportunities").update({
+          email: c.email, contact_name: c.email_kind === "GENERAL" ? null : c.person_name, contact_title: c.email_kind === "GENERAL" ? "Company contact" : c.person_title, contact_source: c.source_url,
+          contact_confidence: c.result_state, contact_approved_at: now, contact_candidate_id: c.id,
+        }).eq("id", c.opportunity_id);
+        if (e2) { toast.error(e2.message); continue; }
+        attached++;
+      }
+    }
+    toast.success(`${targets.length} contact(s) ${status === "APPROVED" ? `approved, ${attached} attached to their opportunity` : "updated"}. Nothing was sent.`);
+    setSelected(new Set());
+    load();
+  };
+
+  const toggle = (id: string) => setSelected((s) => { const n = new Set(s); n.has(id) ? n.delete(id) : n.add(id); return n; });
+
   const send = async (c: any) => {
     const { data, error } = await supabase.functions.invoke("send-outreach", { body: { ids: [c.opportunity_id] } });
     if (error) return toast.error(error.message);
