@@ -29,7 +29,7 @@ Deno.serve(async (req) => {
   const existing = new Map<string, any>();
   for (let i = 0; i < rows.length; i += 200) {
     const { data } = await db.from("outreach_drafts").select("*").eq("generator", OUTREACH_V3_VERSION).in("opportunity_id", rows.slice(i, i + 200).map((r) => r.id)).order("version", { ascending: false });
-    for (const d of data ?? []) existing.set(d.opportunity_id, d);
+    for (const d of data ?? []) if (!existing.has(d.opportunity_id)) existing.set(d.opportunity_id, d);
   }
   if (mode === "report") return json({ eligible: rows.length, generated: existing.size, remaining: rows.length - existing.size, emailsSent: 0, aiRequests: 0, statusChanges: 0, approvedDraftChanges: 0 });
 

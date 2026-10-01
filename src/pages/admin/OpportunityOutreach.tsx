@@ -73,7 +73,7 @@ const OpportunityOutreach = () => {
         .in("opportunity_id", list.map((r) => r.id))
         .order("version", { ascending: false });
        const m: Record<string, { id: string; subject: string; body: string; generator: string }> = {};
-       for (const d of opt ?? []) if (!m[d.opportunity_id as string] || d.generator.includes("V3")) m[d.opportunity_id as string] = { id: d.id, subject: d.subject, body: d.body, generator: d.generator };
+       for (const d of opt ?? []) if (!m[d.opportunity_id as string]) m[d.opportunity_id as string] = { id: d.id, subject: d.subject, body: d.body, generator: d.generator };
       setV2(m);
     }
   };
