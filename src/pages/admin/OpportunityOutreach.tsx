@@ -35,28 +35,22 @@ const OpportunityOutreach = () => {
   const [page, setPage] = useState(0);
   const [total, setTotal] = useState(0);
   const [q, setQ] = useState("");
-  const [onlyV2, setOnlyV2] = useState(false);
-  const [v2, setV2] = useState<Record<string, { id: string; subject: string; body: string; generator: string }>>({});
   const [versionBusy, setVersionBusy] = useState(false);
   const navigate = useNavigate();
   const PAGE = 50;
   const [withEmail, setWithEmail] = useState(0);
 
-  /** Server-side paging, search and count — never capped at a fetch limit. */
+  /** Server-side paging, search and count — never capped at a fetch limit. Opportunities with a contact come first. */
   const load = async () => {
-    let ids: string[] | null = null;
-    if (onlyV2) {
-       const { data } = await supabase.from("outreach_drafts").select("opportunity_id").in("status", ["OPTIONAL_V2", "OPTIONAL_V3"]).range(0, 1999);
-      ids = (data ?? []).map((d) => d.opportunity_id as string);
-    }
     let query = supabase
       .from("opportunities")
       .select("id,company,title,contact_name,contact_title,email,priority,outreach_status,outreach_subject,outreach_body,outreach_landing_page,outreach_url,existing_client,is_demo,promoted_lead_id", { count: "exact" })
       .in("outreach_status", QUEUE);
-    if (ids) query = query.in("id", ids.length ? ids : ["00000000-0000-0000-0000-000000000000"]);
     const term = q.trim().replace(/[",()]/g, "");
     if (term) query = query.or(["company", "title", "outreach_subject", "address"].map((c) => `${c}.ilike."%${term}%"`).join(","));
     const { data, count } = await query
+      .order("email", { ascending: false, nullsFirst: false })
+      .order("contact_name", { ascending: false, nullsFirst: false })
       .order("priority_score", { ascending: false, nullsFirst: false })
       .order("id")
       .range(page * PAGE, page * PAGE + PAGE - 1);
@@ -65,50 +59,10 @@ const OpportunityOutreach = () => {
     setTotal(count ?? 0);
     const { count: ec } = await supabase.from("opportunities").select("id", { count: "exact", head: true }).in("outreach_status", QUEUE).not("email", "is", null);
     setWithEmail(ec ?? 0);
-    if (list.length) {
-      const { data: opt } = await supabase
-        .from("outreach_drafts")
-         .select("id,opportunity_id,subject,body,generator")
-         .in("status", ["OPTIONAL_V3", "OPTIONAL_V2"])
-        .in("opportunity_id", list.map((r) => r.id))
-        .order("version", { ascending: false });
-       const m: Record<string, { id: string; subject: string; body: string; generator: string }> = {};
-       for (const d of opt ?? []) if (!m[d.opportunity_id as string]) m[d.opportunity_id as string] = { id: d.id, subject: d.subject, body: d.body, generator: d.generator };
-      setV2(m);
-    }
   };
 
-  useEffect(() => { const t = setTimeout(load, 250); return () => clearTimeout(t); }, [page, q, onlyV2]);
-  useEffect(() => { setPage(0); }, [q, onlyV2]);
-
-   /** Swap in the selected optional version. The approval/status is left exactly as it is. */
-  const useV2 = async (r: Row) => {
-    const opt = v2[r.id];
-    if (!opt) return;
-    if (opt.generator.includes("V3")) {
-      setVersionBusy(true);
-      const { data, error } = await supabase.functions.invoke("outreach-v3-rollout", { body: { mode: "replace", ids: [r.id] } });
-      setVersionBusy(false);
-      if (error || data?.errors?.length) return toast.error(error?.message ?? data.errors[0]);
-      toast.success("Sales version now in use — approval unchanged and nothing sent");
-      load();
-      return;
-    }
-    const { error } = await supabase.from("opportunities").update({ outreach_subject: opt.subject, outreach_body: opt.body }).eq("id", r.id);
-    if (error) return toast.error(error.message);
-     const { data: draft } = await supabase.from("outreach_drafts").select("generator").eq("id", opt.id).single();
-     await supabase.from("outreach_drafts").update({ status: draft?.generator?.includes("V3") ? "ACTIVE_V3" : "ACTIVE_V2", is_current: true }).eq("id", opt.id);
-     await supabase.from("outreach_drafts").update({ status: "SUPERSEDED", is_current: false }).eq("opportunity_id", r.id).in("status", ["APPROVED_PRESERVED", "ACTIVE_V2"]);
-     toast.success("Selected version now in use — approval unchanged and nothing sent");
-    load();
-  };
-  const keepV1 = async (r: Row) => {
-    const opt = v2[r.id];
-    if (!opt) return;
-     await supabase.from("outreach_drafts").update({ status: "DECLINED" }).eq("id", opt.id);
-    toast.success("Keeping the approved version");
-    load();
-  };
+  useEffect(() => { const t = setTimeout(load, 250); return () => clearTimeout(t); }, [page, q]);
+  useEffect(() => { setPage(0); }, [q]);
 
   const patch = async (id: string, fields: Record<string, unknown>, message: string) => {
     const { error } = await supabase
@@ -138,38 +92,6 @@ const OpportunityOutreach = () => {
     load();
   };
 
-  /** Adopt the plain-language sales version for every eligible unsent draft in one action. */
-  const replaceAllV3 = async () => {
-    if (!window.confirm("Replace the current draft for every unsent Ready-to-Send opportunity with the sales version? Prior copy is preserved in history. Nothing will be sent and approvals stay unchanged.")) return;
-    setVersionBusy(true);
-    let done = 0;
-    let remaining = 1;
-    while (remaining > 0) {
-      const { data, error } = await supabase.functions.invoke("outreach-v3-rollout", { body: { mode: "replace", limit: 100 } });
-      if (error) { setVersionBusy(false); return toast.error(error.message); }
-      done += Number(data.replaced ?? 0);
-      remaining = Number(data.replaced ?? 0) > 0 ? 1 : 0;
-      if (data.errors?.length) { setVersionBusy(false); toast.error(data.errors[0]); break; }
-    }
-    setVersionBusy(false);
-    toast.success(`${done} drafts replaced with the sales version. Statuses and approvals unchanged; nothing sent.`);
-    setSelected(new Set());
-    load();
-  };
-
-  const replaceSelectedV3 = async () => {
-    const ids = [...selected].filter((id) => v2[id]?.generator.includes("V3"));
-    if (!ids.length) return toast("No selected opportunities have a V3 option");
-    if (!window.confirm(`Replace the current unsent draft for ${ids.length} selected opportunities with V3? Prior copy will be preserved. Nothing will be sent.`)) return;
-    setVersionBusy(true);
-    const { data, error } = await supabase.functions.invoke("outreach-v3-rollout", { body: { mode: "replace", ids } });
-    setVersionBusy(false);
-    if (error || data?.errors?.length) return toast.error(error?.message ?? data.errors[0]);
-    toast.success(`${data.replaced} drafts replaced with V3. Statuses and approvals unchanged.`);
-    setSelected(new Set());
-    load();
-  };
-
   /** Batch review over the selected drafts. Nothing is ever sent automatically. */
   const batch = async (fields: Record<string, unknown>, message: string) => {
     const ids = [...selected];
@@ -195,19 +117,14 @@ const OpportunityOutreach = () => {
             Drafts await individual C4 review. Nothing is sent automatically in this phase.
           </p>
         </div>
-         <span className="flex flex-wrap gap-2">
-            <button disabled={versionBusy} onClick={generateV3} className="btn-outline">Generate missing V3 options</button>
-            <button disabled={versionBusy} onClick={replaceAllV3} className="btn-outline">Use sales version for all</button>
-           <Link to="/admin/opportunities" className="btn-outline">All opportunities</Link>
-         </span>
+        <span className="flex flex-wrap gap-2">
+          <button disabled={versionBusy} onClick={generateV3} className="btn-outline">Generate missing drafts</button>
+          <Link to="/admin/opportunities" className="btn-outline">All opportunities</Link>
+        </span>
       </div>
 
       <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search company, address, subject…" aria-label="Search outreach" className="w-full border border-border bg-background px-4 py-2 text-sm sm:w-80" />
-        <label className="mono flex items-center gap-2 text-[10px] uppercase tracking-[0.12em]">
-          <input type="checkbox" checked={onlyV2} onChange={(e) => setOnlyV2(e.target.checked)} className="accent-foreground" />
-           New optional version available
-        </label>
         <p className="mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
           {total.toLocaleString()} drafts · showing {total ? page * PAGE + 1 : 0}–{page * PAGE + rows.length} · {withEmail.toLocaleString()} with an email address
         </p>
@@ -235,7 +152,6 @@ const OpportunityOutreach = () => {
           <button disabled={busy} onClick={() => batch({ outreach_status: "NOT_INTERESTED" }, "Rejected")} className="btn-outline">
             Reject
           </button>
-           <button disabled={busy || versionBusy} onClick={replaceSelectedV3} className="btn-outline">Replace selected with V3</button>
           <button onClick={() => setSelected(new Set())} className="mono text-[10px] uppercase tracking-[0.12em] underline">Clear</button>
         </div>
       )}
@@ -267,7 +183,6 @@ const OpportunityOutreach = () => {
                   <span className="mono text-[9px] uppercase tracking-[0.12em] text-accent">Existing client — relationship outreach</span>
                 )}
                 {r.is_demo && <span className="ml-2 mono text-[9px] uppercase tracking-[0.12em] text-muted-foreground">Demo</span>}
-                 {v2[r.id] && <span className="block mono text-[9px] uppercase tracking-[0.12em] text-accent">New sales version available</span>}
               </span>
               <span className="col-span-6 sm:col-span-2 text-muted-foreground">
                 {r.contact_name ?? "No contact"}
@@ -292,17 +207,6 @@ const OpportunityOutreach = () => {
                 <p className="mt-1 text-sm">{r.outreach_subject ?? "—"}</p>
                 <p className="mt-4 mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">Message</p>
                 <pre className="mt-1 whitespace-pre-wrap text-sm">{r.outreach_body ?? "—"}</pre>
-                {v2[r.id] && (
-                  <div className="mt-5 border border-accent p-4">
-                     <p className="mono text-[10px] uppercase tracking-[0.12em] text-accent">New sales version available — your approved version above is unchanged</p>
-                    <p className="mt-2 text-sm">{v2[r.id].subject}</p>
-                    <pre className="mt-1 whitespace-pre-wrap text-sm">{v2[r.id].body}</pre>
-                    <div className="mt-3 flex flex-wrap gap-3">
-                       <button disabled={versionBusy} onClick={() => useV2(r)} className="btn-solid">Replace with sales version</button>
-                      <button onClick={() => keepV1(r)} className="btn-outline">Keep approved version</button>
-                    </div>
-                  </div>
-                )}
                 <p className="mt-4 mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">Landing page and attribution</p>
                 <p className="mt-1 break-all text-xs text-muted-foreground">{r.outreach_url ?? r.outreach_landing_page ?? "—"}</p>
                 <div className="mt-5 flex flex-wrap gap-3">
