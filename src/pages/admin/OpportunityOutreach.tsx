@@ -196,7 +196,8 @@ const OpportunityOutreach = () => {
           </p>
         </div>
          <span className="flex flex-wrap gap-2">
-           <button disabled={versionBusy} onClick={generateV3} className="btn-outline">Generate missing V3 options</button>
+            <button disabled={versionBusy} onClick={generateV3} className="btn-outline">Generate missing V3 options</button>
+            <button disabled={versionBusy} onClick={replaceAllV3} className="btn-outline">Use sales version for all</button>
            <Link to="/admin/opportunities" className="btn-outline">All opportunities</Link>
          </span>
       </div>
