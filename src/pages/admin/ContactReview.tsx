@@ -97,11 +97,15 @@ const ContactReview = () => {
   };
 
   const batchAct = async (status: string) => {
-    const targets = rows.filter((c) => selected.has(c.id));
+    let targets = rows.filter((c) => selected.has(c.id));
     if (!targets.length) return;
     if (status === "APPROVED") {
+      // Batch approval is email-only: phone/form-only candidates are never batch-approved.
       const attachable = targets.filter((c) => c.email && ["VERIFIED", "PUBLIC_VERIFIED", "INFERRED_VERIFIED", "PUBLIC_UNVERIFIED"].includes(c.result_state));
-      if (attachable.length < targets.length && !confirm(`${targets.length - attachable.length} selected contact(s) have no sendable email and will be approved as intelligence only. Continue?`)) return;
+      const held = targets.length - attachable.length;
+      if (!attachable.length) return toast.error("None of the selected contacts has a sendable email. Nothing was approved.");
+      if (held) toast.message(`${held} selected contact(s) without a sendable email were left unapproved.`);
+      targets = attachable;
     }
     const { data: u } = await supabase.auth.getUser();
     const now = new Date().toISOString();
