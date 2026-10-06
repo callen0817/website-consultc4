@@ -186,7 +186,7 @@ export const ServicesIndex = () => {
         <div className="mx-auto max-w-6xl px-6 py-14">
           <h2 className="font-display text-2xl tracking-tight sm:text-3xl">Capture and modeling</h2>
           <div className="mt-8 grid gap-px bg-panel-border sm:grid-cols-2 lg:grid-cols-3">
-            {SERVICES.map((s) => (
+            {SERVICES.filter((s) => s.slug !== "reality-capture").map((s) => (
               <Link key={s.slug} to={s.path} className="group block bg-panel">
                 <img src={IMAGES[s.image]} alt={s.imageAlt} width={1200} height={900} loading="lazy" decoding="async" className="aspect-[4/3] w-full object-cover opacity-70 transition-opacity group-hover:opacity-100" />
                 <div className="p-5">

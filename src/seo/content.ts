@@ -277,12 +277,12 @@ export const SERVICES: ServiceContent[] = [
     slug: "matterport",
     path: "/services/matterport",
     kind: "service",
-    name: "Matterport",
+    name: "Matterport & Virtual Tour",
     title: "Matterport Scanning & Virtual Tours | C4 Consulting",
     description:
       "Matterport Pro3 capture for navigable virtual tours, visual documentation and progress records of buildings and properties.",
-    eyebrow: "Matterport",
-    h1: "Matterport capture",
+    eyebrow: "Matterport & Virtual Tour",
+    h1: "Matterport & Virtual Tour",
     lede: "A navigable digital record of the space that anyone can walk through from a browser.",
     what:
       "Matterport produces an immersive, navigable 3D tour of a space with measurable imagery. C4 captures with the Matterport Pro3. It is ideal for visual documentation and communication; for measurement-critical design work, C4 recommends laser scanning.",
