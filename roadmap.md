@@ -1,6 +1,6 @@
 # Roadmap
 
-- [ ] Add the authorized Artificial Vision partner/reseller section to Home and Resources with authentic logo and verified website link.
+- [x] Add the authorized Artificial Vision partner/reseller section to Home and Resources with authentic logo and verified website link.
 
 - [x] Update service navigation spacing, consolidate BIM naming, rename Scan-to-CAD, and provide distinct matching service/About imagery; verify public pages only.
 
