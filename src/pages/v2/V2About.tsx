@@ -1,5 +1,5 @@
 import V2Layout, { V2Cta } from "@/components/v2/V2Layout";
-import captureBuilding from "@/assets/capture-building.jpg";
+import captureIndustrial from "@/assets/capture-industrial.jpg";
 
 const record = [
   {
@@ -51,8 +51,8 @@ const V2About = () => (
         </div>
         <div className="lg:col-span-5">
           <img
-            src={captureBuilding}
-            alt="Commercial building exterior prepared for measured digital documentation"
+            src={captureIndustrial}
+            alt="Industrial building systems with digital documentation overlay"
             width={1200}
             height={825}
             loading="lazy"
