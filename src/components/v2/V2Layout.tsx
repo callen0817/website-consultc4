@@ -41,8 +41,8 @@ const V2Layout = ({ children }: { children: React.ReactNode }) => {
   return (
     <div className="min-h-screen bg-panel text-panel-foreground">
       <header className="fixed inset-x-0 top-0 z-50 border-b border-panel-border bg-panel/80 backdrop-blur-xl">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
-          <Link to="/" className="flex items-center gap-3">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-12 px-6">
+          <Link to="/" className="flex shrink-0 items-center gap-3">
             <img src={logoWhite} alt="C4 Consulting" className="h-6 w-auto" />
             <span className="whitespace-nowrap mono text-[11px] uppercase tracking-[0.2em]">C4 Consulting</span>
           </Link>

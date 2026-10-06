@@ -16,7 +16,7 @@ export const CONTENT_UPDATED = "2026-09-24";
 
 export type ImageKey =
   | "interior" | "building" | "facade" | "roof" | "site" | "landscape" | "infrastructure" | "industrial"
-  | "scanToBim" | "lidar" | "matterport" | "drone" | "existing" | "bimModel" | "documentation" | "pointcloud";
+  | "scanToCad" | "asBuilt" | "scanToBim" | "lidar" | "matterport" | "drone" | "existing" | "bimModel" | "documentation" | "pointcloud";
 
 export interface Faq { q: string; a: string }
 
@@ -81,69 +81,30 @@ export const SERVICES: ServiceContent[] = [
     deliverables: ["Revit (RVT) existing-conditions model", "Registered point cloud (E57 and/or ReCap formats)", "Plans, sections and elevations from the model where scoped"],
     accuracy: `C4 typically provides BIM to LOD 300+ depending on scope. ${ACCURACY}`,
     projectTypes: ["Luxury residential", "Healthcare and occupied facilities", "Commercial and retail", "Hospitality and clubs", "Campus and mixed-use"],
-    related: ["/services/point-cloud-to-bim", "/services/3d-laser-scanning", "/services/existing-conditions", "/services/as-built-documentation", "/services/portfolio-capture"],
+    related: ["/remote-scan-to-bim", "/services/3d-laser-scanning", "/services/existing-conditions", "/services/as-built-documentation", "/services/portfolio-capture"],
     work: ["fisher-island-luxury-residential-scan-to-bim", "shattuck-hospital-mep-scan-to-bim"],
     faqs: [
       { q: "What level of development do you model to?", a: "C4 typically provides BIM to LOD 300+ depending on scope. The level is agreed per project and can vary by element — for example architectural elements at one level and MEP at another." },
       { q: "How accurate is a Scan-to-BIM model?", a: ACCURACY },
       { q: "Do I need to pick the scanning equipment?", a: METHOD_NOTE },
-      { q: "Can you model from scans I already have?", a: "Yes. If you already have usable, registered scan data, see Point Cloud to BIM — no new site visit is needed." },
+      { q: "Can you model from scans I already have?", a: "Yes. If you already have usable, registered scan data, C4 can produce your Scan-to-BIM model from that data — no new site visit is needed." },
     ],
     image: "scanToBim",
     imageAlt: "Building interior transitioning from laser scan into a BIM model",
   },
   {
-    slug: "point-cloud-to-bim",
-    path: "/services/point-cloud-to-bim",
+    slug: "scan-to-cad",
+    path: "/services/scan-to-cad",
     kind: "service",
-    name: "Point Cloud to BIM",
-    title: "Point Cloud to BIM Services | C4 Consulting",
-    description:
-      "Already have scan data? C4 models existing point clouds into Revit/BIM without a new site visit. E57 and ReCap RCP/RCS supported.",
-    eyebrow: "Point Cloud to BIM",
-    h1: "Point cloud to BIM",
-    lede: "You already have the scan. C4 turns it into a usable BIM model — no new site capture required.",
-    what:
-      "Point cloud to BIM is the modeling half of Scan-to-BIM. When suitable point-cloud data already exists — captured by your team, a surveyor or another scanning provider — C4 models the existing conditions directly from that data.",
-    when: [
-      "A surveyor or scanning provider has delivered a point cloud but no model",
-      "Your firm owns a scanner but not the modeling capacity",
-      "A past scan of the building exists and still reflects current conditions",
-      "Projects outside C4's physical capture markets",
-    ],
-    c4Does: [
-      "Reviews the supplied data for coverage, registration quality and density",
-      "Flags gaps before modeling begins, rather than guessing",
-      "Models the conditions in Revit to the agreed level of development",
-      "Returns the model with notes on any areas limited by the source data",
-    ],
-    inputs: ["Registered point cloud (E57, or Autodesk ReCap RCP/RCS)", "Scope: floors, areas, disciplines", "Required level of development", "Project coordinates or control, if applicable"],
-    deliverables: ["Revit (RVT) existing-conditions model", "Data-review notes on coverage and limitations", "Plans, sections and elevations where scoped"],
-    accuracy: "Model accuracy is bounded by the supplied data. C4 reviews the scan before committing to a level of development and notes any areas where coverage limits what can be modeled.",
-    projectTypes: ["Architects and engineers with in-house scans", "Surveyors and scanning firms", "Owners with archived scan data", "Remote and international projects"],
-    related: ["/remote-point-cloud-to-bim", "/services/scan-to-bim", "/services/point-cloud-to-cad", "/resources/e57-vs-rcp-vs-rcs"],
-    work: ["shattuck-hospital-mep-scan-to-bim"],
-    faqs: [
-      { q: "Which file formats can you work from?", a: "Registered point clouds in E57, or Autodesk ReCap RCP/RCS projects. If your data is in another format, send a description first and C4 will confirm whether it can be used." },
-      { q: "Does C4 need to visit the site?", a: "No. When the supplied data is usable, the work is entirely remote." },
-      { q: "What if the scan has gaps?", a: "C4 reviews coverage before modeling and tells you where the data is incomplete. Gaps can be left as noted, filled from other references you provide, or rescanned." },
-    ],
-    image: "pointcloud",
-    imageAlt: "Dense point cloud of a building ready for BIM modeling",
-  },
-  {
-    slug: "point-cloud-to-cad",
-    path: "/services/point-cloud-to-cad",
-    kind: "service",
-    name: "Point Cloud to CAD",
-    title: "Point Cloud to CAD Drawings | Existing Conditions | C4 Consulting",
+    name: "Scan-to-CAD",
+    title: "Scan-to-CAD Drawings | Existing Conditions | C4 Consulting",
     description:
       "C4 produces 2D CAD existing-condition drawings — plans, sections, elevations — from usable point-cloud data. Scan supplied by you or captured by C4.",
-    eyebrow: "Point Cloud to CAD",
-    h1: "Point cloud to CAD",
+    eyebrow: "Scan-to-CAD",
+    h1: "Scan-to-CAD",
     lede: "Measured 2D drawings — plans, sections and elevations — drawn from scan data rather than tape measures.",
     what:
-      "Not every project needs a 3D model. Point cloud to CAD produces conventional 2D existing-condition drawings from a registered point cloud, for teams that design, permit or document in CAD.",
+      "Not every project needs a 3D model. Scan-to-CAD produces conventional 2D existing-condition drawings from a registered point cloud, for teams that design, permit or document in CAD.",
     when: [
       "Permit and approval sets that need measured existing plans",
       "Facade and elevation documentation",
@@ -159,13 +120,13 @@ export const SERVICES: ServiceContent[] = [
     deliverables: ["DWG floor plans", "Sections and elevations", "Reflected ceiling plans where scoped", "PDF drawing set"],
     accuracy: ACCURACY,
     projectTypes: ["Architects and interior designers", "Retail and tenant fit-out", "Facade documentation", "Property and facility managers"],
-    related: ["/remote-point-cloud-to-cad", "/services/point-cloud-to-bim", "/services/as-built-documentation", "/services/3d-laser-scanning"],
+    related: ["/remote-point-cloud-to-cad", "/services/scan-to-bim", "/services/as-built-documentation", "/services/3d-laser-scanning"],
     work: ["fisher-island-luxury-residential-scan-to-bim"],
     faqs: [
       { q: "Can you draw from a scan I already have?", a: "Yes. Send registered E57 or ReCap RCP/RCS data and C4 drafts remotely — no site visit needed." },
       { q: "Can I get both CAD and BIM?", a: "Yes. CAD drawings can be produced alongside a BIM model when both are scoped." },
     ],
-    image: "documentation",
+    image: "scanToCad",
     imageAlt: "Measured 2D existing-condition drawings produced from scan data",
   },
   {
@@ -278,7 +239,7 @@ export const SERVICES: ServiceContent[] = [
     deliverables: ["Registered point cloud", "Existing-condition CAD drawings", "Revit existing-conditions model"],
     accuracy: ACCURACY,
     projectTypes: ["Renovation and adaptive reuse", "Healthcare above-ceiling MEP", "Luxury residential", "Commercial and retail"],
-    related: ["/services/as-built-documentation", "/services/scan-to-bim", "/services/point-cloud-to-cad", "/resources/lod-200-vs-300-vs-350-existing-conditions", "/services/progress-capture", "/services/portfolio-capture"],
+    related: ["/services/as-built-documentation", "/services/scan-to-bim", "/services/scan-to-cad", "/resources/lod-200-vs-300-vs-350-existing-conditions", "/services/progress-capture", "/services/portfolio-capture"],
     work: ["shattuck-hospital-mep-scan-to-bim", "fisher-island-luxury-residential-scan-to-bim"],
     faqs: [
       { q: "Can you capture above ceilings or inside walls?", a: "Scanning records what is visible. Above-ceiling MEP can be captured where ceiling tiles can be lifted or the space is accessible; concealed elements inside walls cannot be scanned." },
@@ -306,10 +267,10 @@ export const SERVICES: ServiceContent[] = [
     deliverables: ["Registered point cloud", "Record CAD drawings", "Record BIM model", "Matterport tour for visual record where useful"],
     accuracy: ACCURACY,
     projectTypes: ["General contractors", "Owners and facility managers", "Retail rollouts", "Healthcare"],
-    related: ["/services/existing-conditions", "/services/matterport", "/services/point-cloud-to-cad", "/services/scan-to-bim"],
+    related: ["/services/existing-conditions", "/services/matterport", "/services/scan-to-cad", "/services/scan-to-bim"],
     work: ["shattuck-hospital-mep-scan-to-bim"],
     faqs: [{ q: "What's the difference between existing conditions and as-built?", a: "They use the same capture methods. Existing conditions supports design of a future change; as-built records the result of completed work." }],
-    image: "documentation",
+    image: "asBuilt",
     imageAlt: "Record drawings produced from measured as-built capture",
   },
   {
@@ -385,7 +346,7 @@ export const REMOTE: ServiceContent[] = [
     inputs: ["Registered point cloud: E57, or Autodesk ReCap RCP/RCS", "Scope and level of development", "Your templates or standards, if any"],
     deliverables: ["Revit/BIM existing-conditions models", "CAD existing-condition drawings", "Data-review notes"],
     projectTypes: ["Architects and engineers", "Scanning and survey firms", "Owners with archived scans", "International projects"],
-    related: ["/remote-scan-to-bim", "/remote-point-cloud-to-bim", "/remote-point-cloud-to-cad", "/services/point-cloud-to-bim", "/services/portfolio-capture"],
+    related: ["/remote-scan-to-bim", "/remote-point-cloud-to-bim", "/remote-point-cloud-to-cad", "/services/scan-to-bim", "/services/portfolio-capture"],
     work: [],
     faqs: [
       { q: "Do you work with customers outside the US?", a: "Yes. Remote BIM/CAD production is geographically independent — C4 works with customers worldwide when usable data is supplied." },
@@ -437,7 +398,7 @@ export const REMOTE: ServiceContent[] = [
     inputs: ["E57 or ReCap RCP/RCS", "Scope and LOD", "Templates"],
     deliverables: ["Revit model", "Review notes"],
     projectTypes: ["Multi-site retail and commercial programs", "Architects", "Owners"],
-    related: ["/services/point-cloud-to-bim", "/remote-point-cloud-to-cad", "/resources/point-cloud-to-bim-for-architects"],
+    related: ["/services/scan-to-bim", "/remote-point-cloud-to-cad", "/resources/point-cloud-to-bim-for-architects"],
     work: [],
     faqs: [{ q: "Is there a minimum project size?", a: "Scope is reviewed per project. Describe your dataset through Scan My Property or contact C4." }],
     image: "pointcloud",
@@ -461,7 +422,7 @@ export const REMOTE: ServiceContent[] = [
     inputs: ["E57 or ReCap RCP/RCS", "Drawing list", "CAD standards"],
     deliverables: ["DWG plans, sections, elevations", "PDF set"],
     projectTypes: ["Architects", "Interior designers", "Property managers"],
-    related: ["/services/point-cloud-to-cad", "/remote-point-cloud-to-bim", "/remote-bim"],
+    related: ["/services/scan-to-cad", "/remote-point-cloud-to-bim", "/remote-bim"],
     work: [],
     faqs: [{ q: "Can you also produce a BIM model?", a: "Yes — see Remote Point Cloud to BIM." }],
     image: "documentation",
@@ -505,7 +466,7 @@ export const LOCATIONS: LocationContent[] = [
     intro: "C4 serves New York City projects where tight interiors, dense existing fabric and fast fit-out schedules make measured conditions essential.",
     serviceArea: "New York City",
     projectTypes: ["Pre-war and landmark building renovation", "Retail and tenant fit-out", "High-rise interiors", "Facade documentation"],
-    services: ["/services/scan-to-bim", "/services/3d-laser-scanning", "/services/point-cloud-to-cad", "/services/as-built-documentation"],
+    services: ["/services/scan-to-bim", "/services/3d-laser-scanning", "/services/scan-to-cad", "/services/as-built-documentation"],
     work: [],
   },
   {
@@ -631,7 +592,7 @@ export const RESOURCES: ResourceContent[] = [
       { h: "How accurate is it?", p: [ACCURACY] },
       { h: "When is it worth it?", p: ["Scan-to-BIM pays off when existing drawings are missing or unreliable, when new work must fit precisely into existing structure, or when many consultants need one shared baseline. For simple visual documentation, a Matterport tour may be enough."] },
     ],
-    related: ["/services/scan-to-bim", "/services/point-cloud-to-bim", "/resources/lod-200-vs-300-vs-350-existing-conditions"],
+    related: ["/services/scan-to-bim", "/services/scan-to-bim", "/resources/lod-200-vs-300-vs-350-existing-conditions"],
   },
   {
     slug: "how-accurate-is-3d-laser-scanning",
@@ -659,7 +620,7 @@ export const RESOURCES: ResourceContent[] = [
       { h: "RCS and RCP", p: ["RCS and RCP are Autodesk ReCap formats. An RCS file holds an individual scan; an RCP is a ReCap project file that references a set of RCS scans. Revit and other Autodesk tools link to RCP/RCS directly."] },
       { h: "What to send C4", p: ["For point cloud to BIM or CAD, send a registered E57 export, or a ReCap RCP project together with all of its referenced RCS files. An RCP on its own is only an index — without the RCS files it contains no points.", "If your data is in another format, describe it first and C4 will confirm whether it can be used."] },
     ],
-    related: ["/services/point-cloud-to-bim", "/remote-point-cloud-to-bim", "/remote-point-cloud-to-cad"],
+    related: ["/services/scan-to-bim", "/remote-point-cloud-to-bim", "/remote-point-cloud-to-cad"],
   },
   {
     slug: "lod-200-vs-300-vs-350-existing-conditions",

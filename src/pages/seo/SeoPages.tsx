@@ -253,7 +253,7 @@ export const LocationPage = () => {
       <Block title="Physical capture"><p>{PHYSICAL_NOTE}</p></Block>
       <Block title={`Services in ${l.city}`}><LinkGrid paths={l.services} /></Block>
       <Block title="Common project types"><List items={l.projectTypes} /></Block>
-      <Block title="Remote BIM"><p className="mb-6">If the building has already been scanned, C4 can model it remotely without scheduling a visit.</p><LinkGrid paths={["/remote-bim", "/services/point-cloud-to-bim"]} /></Block>
+      <Block title="Remote BIM"><p className="mb-6">If the building has already been scanned, C4 can model it remotely without scheduling a visit.</p><LinkGrid paths={["/remote-bim", "/services/scan-to-bim"]} /></Block>
       <WorkCards slugs={l.work} label="Related work" />
       <Block title="Multiple properties?">
         <p className="mb-6">C4 can coordinate standardized capture across locations in several markets, with remote BIM and CAD production for all of them.</p>
