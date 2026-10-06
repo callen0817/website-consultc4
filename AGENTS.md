@@ -5,3 +5,4 @@
 - Auto outreach runs via `auto-outreach` (cron weekdays 14:00 UTC): writes missing V3 drafts, auto-attaches best researched email, sends ≤25/day through `send-outreach` guards — opportunity approval is the only human gate; daily cap protects domain reputation.
 
 - Consolidated or renamed public services retain legacy URL redirects while the SEO registry lists only their canonical service — existing links keep working without duplicate service listings.
+- Render the external product partnership through one shared public section on Home and Resources — keeps partner wording, logo and destination consistent without changing C4 service workflows.

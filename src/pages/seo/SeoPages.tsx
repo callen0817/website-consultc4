@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { Helmet } from "react-helmet-async";
 import { Link, Navigate, useParams } from "react-router-dom";
 import V2Layout, { V2Cta } from "@/components/v2/V2Layout";
+import ArtificialVisionPartner from "@/components/v2/ArtificialVisionPartner";
 import { captureAttribution, trackEvent } from "@/lib/funnel";
 import { deployments } from "@/data/deployments";
 import {
@@ -309,6 +310,7 @@ export const ResourcesIndex = () => {
           ))}
         </ul>
       </section>
+      <ArtificialVisionPartner />
       <Closing />
     </V2Layout>
   );

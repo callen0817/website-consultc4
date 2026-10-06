@@ -14,6 +14,7 @@ import { captureAttribution, trackEvent } from "@/lib/funnel";
 import { capabilities } from "@/data/capabilities";
 import { deployments } from "@/data/deployments";
 import V2Layout, { V2Cta } from "@/components/v2/V2Layout";
+import ArtificialVisionPartner from "@/components/v2/ArtificialVisionPartner";
 
 const captureables = [
   { label: "Interior", image: captureInterior, alt: "Building interior being laser scanned" },
@@ -282,6 +283,8 @@ const V2Home = () => {
           </p>
         </div>
       </section>
+
+      <ArtificialVisionPartner />
 
       {/* FINAL CTA */}
       <section className="border-t border-panel-border">
