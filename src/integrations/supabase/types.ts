@@ -3870,6 +3870,7 @@ export type Database = {
         Args: { _holder: string }
         Returns: undefined
       }
+      run_auto_outreach: { Args: never; Returns: number }
       run_contact_queue: { Args: never; Returns: number }
       run_daily_acquisition: { Args: never; Returns: number }
       run_daily_digest: { Args: never; Returns: number }
