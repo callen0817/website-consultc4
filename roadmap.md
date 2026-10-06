@@ -1,6 +1,6 @@
 # Roadmap
 
-- [ ] Update service navigation spacing, consolidate BIM naming, rename Scan-to-CAD, and provide distinct matching service/About imagery; verify public pages only.
+- [x] Update service navigation spacing, consolidate BIM naming, rename Scan-to-CAD, and provide distinct matching service/About imagery; verify public pages only.
 
 - [ ] Audit internal profitability math before the next economics change: the reported $51,105 gross contribution exceeds the $50,500 customer basis for the 40,000 SF Miami Scan+BIM example.
 - [x] Phase 5A — entity foundation (property, project, company, contact, event, relationships, freshness, provenance) with the 220 real permit records migrated.
