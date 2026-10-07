@@ -28,21 +28,29 @@ const nav = [
 ];
 
 export const useAdminSession = () => {
-  const [state, setState] = useState<{ loading: boolean; email: string | null; isStaff: boolean }>({
+  const [state, setState] = useState<{ loading: boolean; email: string | null; isStaff: boolean; isResearcher: boolean }>({
     loading: true,
     email: null,
     isStaff: false,
+    isResearcher: false,
   });
 
   useEffect(() => {
     let active = true;
     const load = async (email: string | null) => {
       if (!email) {
-        if (active) setState({ loading: false, email: null, isStaff: false });
+        if (active) setState({ loading: false, email: null, isStaff: false, isResearcher: false });
         return;
       }
-      const { data } = await supabase.from("user_roles").select("role");
-      if (active) setState({ loading: false, email, isStaff: (data?.length ?? 0) > 0 });
+      const { data: { user } } = await supabase.auth.getUser();
+      const { data } = await supabase.from("user_roles").select("role").eq("user_id", user?.id ?? "");
+      const roles = (data ?? []).map((r) => String(r.role));
+      if (active) setState({
+        loading: false,
+        email,
+        isStaff: roles.includes("admin") || roles.includes("staff"),
+        isResearcher: roles.includes("researcher"),
+      });
     };
     supabase.auth.getSession().then(({ data }) => load(data.session?.user.email ?? null));
     const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => {
@@ -58,7 +66,7 @@ export const useAdminSession = () => {
 };
 
 const AdminShell = ({ children }: { children: React.ReactNode }) => {
-  const { loading, email, isStaff } = useAdminSession();
+  const { loading, email, isStaff, isResearcher } = useAdminSession();
   const navigate = useNavigate();
   const [menu, setMenu] = useState(false);
 
@@ -72,6 +80,10 @@ const AdminShell = ({ children }: { children: React.ReactNode }) => {
 
   if (!email) {
     return <Navigate to="/admin/login" replace />;
+  }
+
+  if (!isStaff && isResearcher) {
+    return <Navigate to="/research" replace />;
   }
 
   if (!isStaff) {
