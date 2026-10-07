@@ -89,6 +89,13 @@ export interface ClassifyInput {
 // or minor-work permits are never C4 work unless a larger building/site scope is stated.
 const SCOPE_RULES: { code: string; label: string; re: RegExp }[] = [
   { code: "EXCLUDED_SCOPE_SEE_COMMENTS", label: "no description (\"see comments\")", re: /^\W*(see|refer to)\s+(comments?|notes?|remarks?|attached|plans?)\W*$/ },
+  // Administrative / non-construction records — excluded even with a large building attached.
+  { code: "EXCLUDED_SCOPE_RENEWAL", label: "renewal", re: /\b(renewals?|renew\w*|re-?issue\w*|extension of permit|permit extension)\b/ },
+  { code: "EXCLUDED_SCOPE_INSPECTION", label: "inspection", re: /\b(inspections?|inspect\w*)\b/ },
+  { code: "EXCLUDED_SCOPE_RECERT", label: "recertification", re: /\b(re-?certif\w*|recert|40[- ]year|fisp|local law 11|ll ?11)\b/ },
+  { code: "EXCLUDED_SCOPE_SCAFFOLD", label: "scaffolding", re: /\b(scaffold\w*|sidewalk sheds?|pipe scaffold|suspended scaffold|swing stage)\b/ },
+  { code: "EXCLUDED_SCOPE_STORMWATER", label: "stormwater", re: /\b(storm ?water|storm drains?|storm sewers?|drainage|retention pond|detention pond|erosion control|sediment control|swppp|catch basins?)\b/ },
+  { code: "EXCLUDED_SCOPE_FENCE", label: "fence", re: /\b(fenc\w*)\b/ },
   { code: "EXCLUDED_SCOPE_SOLAR", label: "solar-only", re: /\b(solar|photovoltaic|photo-voltaic|pv (system|array|panels?|modules?)|pv\b|inverters?|battery storage|ess)\b/ },
   { code: "EXCLUDED_SCOPE_SIDEWALK", label: "sidewalk/curb-only", re: /\b(sidewalks?|side walks?|sidewalk flags?|pedestrian paving|curbs?( and gutter)?|curb cuts?|curbing|driveway apron)\b/ },
   { code: "EXCLUDED_SCOPE_TEMPORARY", label: "temporary work", re: /\b(temporary|temp\.? (structure|power|fence|stage|tent)|tents?|scaffold\w*|construction fence|sidewalk shed|construction trailer|bleachers?)\b/ },
@@ -107,9 +114,12 @@ const LARGER_SCOPE = /\b(renovat\w*|alteration\w*|new (building|construction|str
 export type ScopeExclusion = string;
 
 /** Narrow-scope work → excluded. A mention inside a larger relevant project is retained. */
+const ALWAYS_EXCLUDE = new Set(["EXCLUDED_SCOPE_RENEWAL", "EXCLUDED_SCOPE_INSPECTION", "EXCLUDED_SCOPE_RECERT", "EXCLUDED_SCOPE_SCAFFOLD"]);
 export function scopeExclusion(text: string, squareFeet?: number | null, valuation?: number | null): ScopeExclusion | null {
   const hay = norm(text);
   if (!hay || SCOPE_RULES[0].re.test(hay)) return "EXCLUDED_SCOPE_SEE_COMMENTS";
+  const hard = SCOPE_RULES.find((r) => ALWAYS_EXCLUDE.has(r.code) && r.re.test(hay));
+  if (hard) return hard.code;
   const larger = LARGER_SCOPE.test(hay) || (squareFeet ?? 0) >= 5000 || (valuation ?? 0) >= 500_000;
   if (larger) return null;
   return SCOPE_RULES.slice(1).find((r) => r.re.test(hay))?.code ?? null;

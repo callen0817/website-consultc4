@@ -19,6 +19,7 @@ import Configurator from "./pages/v2/Configurator";
 import CampaignLanding from "./pages/v2/CampaignLanding";
 import { CAMPAIGNS } from "./config/campaigns";
 import AdminLogin from "./pages/admin/AdminLogin";
+import { ResearchList, ResearchDetail } from "./pages/research/Research";
 import Dashboard from "./pages/admin/Dashboard";
 import Leads from "./pages/admin/Leads";
 import LeadDetail from "./pages/admin/LeadDetail";
@@ -93,6 +94,8 @@ const App = () => (
 
         {/* Internal admin hub */}
         <Route path="/admin/login" element={<AdminLogin />} />
+        <Route path="/research" element={<ResearchList />} />
+        <Route path="/research/:id" element={<ResearchDetail />} />
         <Route path="/admin" element={<Dashboard />} />
         <Route path="/admin/queue" element={<WorkQueue />} />
         <Route path="/admin/performance" element={<Performance />} />
