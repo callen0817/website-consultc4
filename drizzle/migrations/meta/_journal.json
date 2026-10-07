@@ -218,6 +218,13 @@
       "when": 1791367651983,
       "tag": "0030_researcher_functions",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1791412561093,
+      "tag": "0031_admin_user_management",
+      "breakpoints": true
     }
   ]
 }

@@ -3846,6 +3846,26 @@ export type Database = {
         Args: { _holder: string; _ttl_seconds?: number }
         Returns: boolean
       }
+      admin_list_users: {
+        Args: never
+        Returns: {
+          contacts_added: number
+          created_at: string
+          email: string
+          last_sign_in_at: string
+          roles: string[]
+          user_id: string
+        }[]
+      }
+      admin_revoke_all: { Args: { _user_id: string }; Returns: undefined }
+      admin_set_role: {
+        Args: {
+          _grant: boolean
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: undefined
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
