@@ -3890,7 +3890,7 @@ export type Database = {
       work_queue_counts: { Args: never; Returns: Json }
     }
     Enums: {
-      app_role: "admin" | "staff"
+      app_role: "admin" | "staff" | "researcher"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -4018,7 +4018,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["admin", "staff"],
+      app_role: ["admin", "staff", "researcher"],
     },
   },
 } as const
