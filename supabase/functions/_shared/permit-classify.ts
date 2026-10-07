@@ -121,7 +121,7 @@ export function classifyPermit(input: ClassifyInput): Classification {
   const hay = [input.description, input.permitType, input.propertyType].map(norm).join(" ");
   const reasons: string[] = [];
 
-  const scope = scopeExclusion(input.description ?? hay, input.squareFeet, input.valuation);
+  const scope = scopeExclusion(input.description?.trim() ? input.description : hay, input.squareFeet, input.valuation);
   if (scope) {
     return { relevance: "NOT_RELEVANT", category: null, services: [], equipmentHint: null, exclusion: scope,
       reasons: [`${scope}: ${scopeLabel(scope)} work with no larger building/site scope.`] };
