@@ -85,31 +85,46 @@ export interface ClassifyInput {
 }
 
 /* ---------------- explicit scope exclusions (Christopher's instruction) ---------------- */
-const SIDEWALK = /\b(sidewalks?|side walks?|sidewalk flags?|pedestrian paving|curb(s| and gutter)?|driveway apron)\b/;
-const SOLAR = /\b(solar|photovoltaic|photo-voltaic|pv (system|array|panels?|modules?)|pv\b|inverters?|battery storage|ess)\b/;
-/** Wording that shows a larger C4-relevant project, not a minor sidewalk/solar job. */
+// Learned from opportunities Christopher marks Not Interested: narrow single-trade
+// or minor-work permits are never C4 work unless a larger building/site scope is stated.
+const SCOPE_RULES: { code: string; label: string; re: RegExp }[] = [
+  { code: "EXCLUDED_SCOPE_SEE_COMMENTS", label: "no description (\"see comments\")", re: /^\W*(see|refer to)\s+(comments?|notes?|remarks?|attached|plans?)\W*$/ },
+  { code: "EXCLUDED_SCOPE_SOLAR", label: "solar-only", re: /\b(solar|photovoltaic|photo-voltaic|pv (system|array|panels?|modules?)|pv\b|inverters?|battery storage|ess)\b/ },
+  { code: "EXCLUDED_SCOPE_SIDEWALK", label: "sidewalk/curb-only", re: /\b(sidewalks?|side walks?|sidewalk flags?|pedestrian paving|curbs?( and gutter)?|curb cuts?|curbing|driveway apron)\b/ },
+  { code: "EXCLUDED_SCOPE_TEMPORARY", label: "temporary work", re: /\b(temporary|temp\.? (structure|power|fence|stage|tent)|tents?|scaffold\w*|construction fence|sidewalk shed|construction trailer|bleachers?)\b/ },
+  { code: "EXCLUDED_SCOPE_SHED", label: "shed-only", re: /\b(sheds?|storage shed|accessory shed)\b/ },
+  { code: "EXCLUDED_SCOPE_SIGN", label: "sign-only", re: /\b(signs?|signage|illuminated|channel letters?|billboards?|awning sign)\b/ },
+  { code: "EXCLUDED_SCOPE_FOUNDATION", label: "foundation-only", re: /\b(foundations?( only| repair)?|footings?|underpinning|piles?|piling)\b/ },
+  { code: "EXCLUDED_SCOPE_FIRE", label: "fire pipe/sprinkler-only", re: /\b(sprinklers?|fire (pipe|piping|line|suppression|protection|alarm|standpipe)|standpipes?|fire pump)\b/ },
+  { code: "EXCLUDED_SCOPE_HVAC", label: "HVAC/AC-only", re: /\b(hvac|a\/?c|air condition\w*|rtus?|rooftop units?|mini[- ]?splits?|condensers?|ductwork|ducts?|heat pumps?|boilers?|furnaces?|chillers?)\b/ },
+  { code: "EXCLUDED_SCOPE_MECHANICAL", label: "mechanical-only", re: /\b(mechanical|mech\b)/ },
+  { code: "EXCLUDED_SCOPE_ELECTRICAL", label: "electrical-only", re: /\b(electrical|electric|wiring|rewir\w*|service upgrade|panel (upgrade|change|replacement)|meters?|generators?|ev chargers?|lighting)\b/ },
+  { code: "EXCLUDED_SCOPE_PLUMBING", label: "plumbing-only", re: /\b(plumbing|water heaters?|gas (line|piping|pipe)|sewer|backflow|fixtures?|water (line|service))\b/ },
+  { code: "EXCLUDED_SCOPE_MEP", label: "MEP-only", re: /\b(mep|m\/e\/p|m e p)\b/ },
+];
+/** Wording that shows a larger C4-relevant project, not a minor single-trade job. */
 const LARGER_SCOPE = /\b(renovat\w*|alteration\w*|new (building|construction|structure)|addition|interior|fit[- ]?out|facade|façade|re-?roof\w*|roof replacement|demoli\w*|change of use|adaptive reuse|campus|site improvements?|site work|streetscape|reconstruction|mixed[- ]use|multi[- ]?family|build[- ]out|gut|conversion|expansion)\b/;
-export type ScopeExclusion = "EXCLUDED_SCOPE_SIDEWALK" | "EXCLUDED_SCOPE_SOLAR";
+export type ScopeExclusion = string;
 
-/** SIDEWALK/SOLAR-ONLY → excluded. A mention inside a larger relevant project is retained. */
+/** Narrow-scope work → excluded. A mention inside a larger relevant project is retained. */
 export function scopeExclusion(text: string, squareFeet?: number | null, valuation?: number | null): ScopeExclusion | null {
   const hay = norm(text);
+  if (!hay || SCOPE_RULES[0].re.test(hay)) return "EXCLUDED_SCOPE_SEE_COMMENTS";
   const larger = LARGER_SCOPE.test(hay) || (squareFeet ?? 0) >= 5000 || (valuation ?? 0) >= 500_000;
   if (larger) return null;
-  if (SOLAR.test(hay)) return "EXCLUDED_SCOPE_SOLAR";
-  if (SIDEWALK.test(hay)) return "EXCLUDED_SCOPE_SIDEWALK";
-  return null;
+  return SCOPE_RULES.slice(1).find((r) => r.re.test(hay))?.code ?? null;
 }
+export const scopeLabel = (code: string) => SCOPE_RULES.find((r) => r.code === code)?.label ?? "excluded scope";
 
 /** Deterministic relevance + service fit from the record's own text and numbers. */
 export function classifyPermit(input: ClassifyInput): Classification {
   const hay = [input.description, input.permitType, input.propertyType].map(norm).join(" ");
   const reasons: string[] = [];
 
-  const scope = scopeExclusion(hay, input.squareFeet, input.valuation);
+  const scope = scopeExclusion(input.description?.trim() ? input.description : hay, input.squareFeet, input.valuation);
   if (scope) {
     return { relevance: "NOT_RELEVANT", category: null, services: [], equipmentHint: null, exclusion: scope,
-      reasons: [`${scope}: ${scope.endsWith("SOLAR") ? "solar-only" : "sidewalk-only"} work with no larger building/site scope.`] };
+      reasons: [`${scope}: ${scopeLabel(scope)} work with no larger building/site scope.`] };
   }
 
   const category = PERMIT_CATEGORIES.find((c) => c.keywords.some((k) => hay.includes(k))) ?? null;
