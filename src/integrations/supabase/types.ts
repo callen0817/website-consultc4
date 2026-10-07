@@ -2401,6 +2401,8 @@ export type Database = {
           last_activity_at: string
           lead_id: string | null
           lost_reason: string | null
+          manual_research_at: string | null
+          manual_research_by: string | null
           naics_codes: string[]
           next_action: string | null
           next_action_reason: string | null
@@ -2528,6 +2530,8 @@ export type Database = {
           last_activity_at?: string
           lead_id?: string | null
           lost_reason?: string | null
+          manual_research_at?: string | null
+          manual_research_by?: string | null
           naics_codes?: string[]
           next_action?: string | null
           next_action_reason?: string | null
@@ -2655,6 +2659,8 @@ export type Database = {
           last_activity_at?: string
           lead_id?: string | null
           lost_reason?: string | null
+          manual_research_at?: string | null
+          manual_research_by?: string | null
           naics_codes?: string[]
           next_action?: string | null
           next_action_reason?: string | null
@@ -3868,6 +3874,35 @@ export type Database = {
       permit_intel_stats: { Args: never; Returns: Json }
       release_contact_queue_lease: {
         Args: { _holder: string }
+        Returns: undefined
+      }
+      researcher_get: { Args: { _id: string }; Returns: Json }
+      researcher_list: {
+        Args: never
+        Returns: {
+          address: string
+          city: string
+          company: string
+          contact_name: string
+          has_email: boolean
+          id: string
+          manual_research_at: string
+          priority: string
+          recommended_service: string
+          state: string
+          title: string
+          trigger: string
+        }[]
+      }
+      researcher_submit_contact: {
+        Args: {
+          _email: string
+          _id: string
+          _name: string
+          _phone: string
+          _source_url: string
+          _title: string
+        }
         Returns: undefined
       }
       run_auto_outreach: { Args: never; Returns: number }
