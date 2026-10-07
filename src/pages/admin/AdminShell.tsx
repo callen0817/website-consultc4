@@ -25,6 +25,7 @@ const nav = [
   { to: "/admin/contacts", label: "Contacts" },
   { to: "/admin/proposal", label: "Proposal" },
   { to: "/admin/invoice", label: "Invoice" },
+  { to: "/admin/users", label: "Users" },
 ];
 
 export const useAdminSession = () => {

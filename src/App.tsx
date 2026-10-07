@@ -10,6 +10,7 @@ import { GlobalSeo } from "./seo/Seo";
 import { ServicesIndex, ServicePage, RemotePage, LocationsIndex, LocationPage, ProjectPage, ResourcesIndex, ResourcePage, BrandedNotFound } from "./pages/seo/SeoPages";
 import { PortfolioCapturePage, ProgressCapturePage } from "./pages/seo/ProgramPages";
 import SeoAdmin from "./pages/admin/SeoAdmin";
+import Users from "./pages/admin/Users";
 import V2Home from "./pages/v2/V2Home";
 import V2Work from "./pages/v2/V2Work";
 import V2Capabilities from "./pages/v2/V2Capabilities";
@@ -101,6 +102,7 @@ const App = () => (
         <Route path="/admin/performance" element={<Performance />} />
         <Route path="/admin/sources" element={<SourceHealth />} />
         <Route path="/admin/seo" element={<SeoAdmin />} />
+        <Route path="/admin/users" element={<Users />} />
         <Route path="/admin/leads" element={<Leads />} />
         <Route path="/admin/leads/:id" element={<LeadDetail />} />
         <Route path="/admin/quotes" element={<Quotes />} />
