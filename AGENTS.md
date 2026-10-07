@@ -6,3 +6,5 @@
 
 - Consolidated or renamed public services retain legacy URL redirects while the SEO registry lists only their canonical service — existing links keep working without duplicate service listings.
 - Render the external product partnership through one shared public section on Home and Resources — keeps partner wording, logo and destination consistent without changing C4 service workflows.
+
+- Outsourced contact researchers use the `researcher` role and only reach Ready-to-Send data through security-definer `researcher_*` functions at /research — they hold no staff/admin role, so every other table stays locked by existing RLS.
