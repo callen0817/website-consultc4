@@ -4,18 +4,8 @@ import AdminShell from "./AdminShell";
 import { supabase } from "@/integrations/supabase/client";
 import { money } from "@/lib/estimate";
 
-export const PIPELINE = [
-  "NEW",
-  "QUALIFIED",
-  "CALL_REQUIRED",
-  "QUOTE_PREPARATION",
-  "QUOTE_REVIEW",
-  "PROPOSAL_SENT",
-  "WON",
-  "LOST",
-  "ACTIVE",
-  "COMPLETE",
-] as const;
+/** Lead tabs. New leads (e.g. auto-created when outreach is emailed) appear only under All. */
+export const PIPELINE = ["IN_CONVERSATION", "PROPOSAL_SENT", "WON", "LOST", "ACTIVE", "COMPLETE"] as const;
 
 interface Row {
   id: string;
@@ -44,6 +34,7 @@ export const LeadTable = ({ statuses, title }: { statuses?: string[]; title: str
         .select("id,reference,status,client_name,company_name,city,project_type,estimate_low,estimate_high,location_review_required,priority,campaign_slug,created_at")
         .order("created_at", { ascending: false });
       if (statuses) q = q.in("status", statuses);
+      q = q.neq("status", "ARCHIVED");
       const { data } = await q;
       setRows(data ?? []);
     })();

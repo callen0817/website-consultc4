@@ -115,7 +115,7 @@ const LeadDetail = () => {
             onChange={(e) => update({ status: e.target.value })}
             className="border border-border bg-background px-4 py-2 mono text-[11px] uppercase tracking-[0.12em]"
           >
-            {PIPELINE.map((s) => <option key={s} value={s}>{s.replace(/_/g, " ")}</option>)}
+            {[...((PIPELINE as readonly string[]).includes(lead.status) ? [] : [lead.status]), ...PIPELINE].map((s) => <option key={s} value={s}>{s.replace(/_/g, " ")}</option>)}
           </select>
           <label className="sr-only" htmlFor="call">Call status</label>
           <select

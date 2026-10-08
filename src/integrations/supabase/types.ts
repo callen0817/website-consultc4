@@ -2135,6 +2135,7 @@ export type Database = {
           size_value: number | null
           state: string | null
           status: string
+          status_changed_at: string
           target_date: string | null
           timeline: string | null
           updated_at: string
@@ -2218,6 +2219,7 @@ export type Database = {
           size_value?: number | null
           state?: string | null
           status?: string
+          status_changed_at?: string
           target_date?: string | null
           timeline?: string | null
           updated_at?: string
@@ -2301,6 +2303,7 @@ export type Database = {
           size_value?: number | null
           state?: string | null
           status?: string
+          status_changed_at?: string
           target_date?: string | null
           timeline?: string | null
           updated_at?: string
@@ -3866,6 +3869,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      expire_stale_leads: { Args: never; Returns: number }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
