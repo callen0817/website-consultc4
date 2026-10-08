@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import AdminShell from "./AdminShell";
 import { supabase } from "@/integrations/supabase/client";
 import { money } from "@/lib/estimate";
@@ -8,6 +8,7 @@ import { NOT_ENOUGH_INFORMATION } from "@/lib/opportunity";
 import { processNewSignals } from "@/lib/opportunityStore";
 import { sendApprovedOutreach } from "@/lib/sendOutreach";
 import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
 
 export interface OpportunityRow {
   id: string;
@@ -95,6 +96,8 @@ const PAGE_SIZE = 50;
 const pgq = (v: string) => `"${v.replace(/["\\]/g, "")}"`;
 
 const Opportunities = () => {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const category = searchParams.get("category") ?? "all";
   const [rows, setRows] = useState<OpportunityRow[]>([]);
   const [total, setTotal] = useState(0);
   const [allTotal, setAllTotal] = useState(0);
@@ -132,13 +135,28 @@ const Opportunities = () => {
     supabase.from("opportunities").select("id", { count: "exact", head: true }).then(({ count }) => setAllTotal(count ?? 0));
   }, []);
 
-  const filterKey = JSON.stringify([debouncedQ, priority, status, kind, source, market, service, days, onlyExisting, noticeType, relevance, deadline, delivery, setAside, onlyContact]);
+  const filterKey = JSON.stringify([category, debouncedQ, priority, status, kind, source, market, service, days, onlyExisting, noticeType, relevance, deadline, delivery, setAside, onlyContact]);
   useEffect(() => { setPage(0); }, [filterKey]);
 
   /** All filtering, counting and paging happen in the database — never limited to loaded rows. */
   const load = useCallback(async () => {
     setLoading(true);
     let query = supabase.from("opportunities").select(SELECT_COLUMNS, { count: "exact" });
+    if (category === "permits") query = query.not("permit_type", "is", null);
+    if (category === "federal") query = query.not("notice_id", "is", null);
+    if (category === "recovery") {
+      const propertyIds = new Set<string>();
+      for (let offset = 0; ; offset += 500) {
+        const { data: evidence, error } = await supabase.from("compound_evidence")
+          .select("id,property_id").not("event_id", "is", null).not("property_id", "is", null)
+          .order("id").range(offset, offset + 499);
+        if (error) { toast.error(error.message); setRows([]); setTotal(0); setLoading(false); return; }
+        for (const item of evidence ?? []) if (item.property_id) propertyIds.add(item.property_id);
+        if (!evidence || evidence.length < 500) break;
+      }
+      if (!propertyIds.size) { setRows([]); setTotal(0); setLoading(false); return; }
+      query = query.in("intel_property_id", [...propertyIds]);
+    }
     if (priority !== "ALL") query = query.eq("priority", priority);
     if (status !== "ALL") query = query.eq("outreach_status", status);
     if (kind !== "ALL") query = query.eq("kind", kind);
@@ -276,9 +294,6 @@ const Opportunities = () => {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="font-display text-4xl">Opportunities</h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            C4-identified potential projects and accounts. Nothing is sent automatically.
-          </p>
         </div>
         <div className="flex gap-3">
           <button
@@ -297,6 +312,16 @@ const Opportunities = () => {
       </div>
 
       <div className="mt-8 space-y-3">
+        <div role="group" aria-label="Opportunity categories" className="flex flex-wrap gap-2">
+          {[{ value: "all", label: "All sources" }, { value: "permits", label: "Permits" }, { value: "federal", label: "Federal" }, { value: "recovery", label: "Recovery-linked" }].map((item) => (
+            <Button key={item.value} variant="outline" size="sm" aria-pressed={category === item.value}
+              className={`rounded-none ${category === item.value ? "border-foreground text-foreground" : "text-muted-foreground"}`}
+              onClick={() => { setSelected(new Set()); setApprovePlan(null); setPage(0); setSearchParams((params) => { const next = new URLSearchParams(params); item.value === "all" ? next.delete("category") : next.set("category", item.value); return next; }); }}>
+              {item.label}
+            </Button>
+          ))}
+          {category === "recovery" && <Link to="/admin/entities?type=event" className="self-center text-sm underline">Recovery events</Link>}
+        </div>
         <input
           value={q}
           onChange={(e) => setQ(e.target.value)}

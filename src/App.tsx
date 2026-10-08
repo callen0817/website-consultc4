@@ -32,9 +32,6 @@ import OpportunityDetail from "./pages/admin/OpportunityDetail";
 import OpportunityImport from "./pages/admin/OpportunityImport";
 import OpportunityOutreach from "./pages/admin/OpportunityOutreach";
 import ContactReview from "./pages/admin/ContactReview";
-import PermitIntelligence from "./pages/admin/PermitIntelligence";
-import FederalProcurement from "./pages/admin/FederalProcurement";
-import RecoveryIntelligence from "./pages/admin/Recovery";
 import CompoundEvidence from "./pages/admin/CompoundEvidence";
 import Territories from "./pages/admin/Territories";
 import WorkQueue from "./pages/admin/WorkQueue";
@@ -104,6 +101,7 @@ const App = () => (
         <Route path="/admin/seo" element={<SeoAdmin />} />
         <Route path="/admin/users" element={<Users />} />
         <Route path="/admin/leads" element={<Leads />} />
+        <Route path="/admin/projects" element={<Leads />} />
         <Route path="/admin/leads/:id" element={<LeadDetail />} />
         <Route path="/admin/quotes" element={<Quotes />} />
         <Route path="/admin/active" element={<Active />} />
@@ -113,9 +111,9 @@ const App = () => (
         <Route path="/admin/opportunities/:id" element={<OpportunityDetail />} />
         <Route path="/admin/outreach" element={<OpportunityOutreach />} />
         <Route path="/admin/contacts" element={<ContactReview />} />
-        <Route path="/admin/permits" element={<PermitIntelligence />} />
-        <Route path="/admin/federal" element={<FederalProcurement />} />
-        <Route path="/admin/recovery" element={<RecoveryIntelligence />} />
+        <Route path="/admin/permits" element={<Navigate to="/admin/opportunities?category=permits" replace />} />
+        <Route path="/admin/federal" element={<Navigate to="/admin/opportunities?category=federal" replace />} />
+        <Route path="/admin/recovery" element={<Navigate to="/admin/opportunities?category=recovery" replace />} />
         <Route path="/admin/compound" element={<CompoundEvidence />} />
         <Route path="/admin/territories" element={<Territories />} />
         <Route path="/admin/entities" element={<EntityBrowser />} />
@@ -124,6 +122,7 @@ const App = () => (
         <Route path="/admin/entities/company/:id" element={<CompanyEntityDetail />} />
         <Route path="/admin/entities/event/:id" element={<EventEntityDetail />} />
         <Route path="/admin/proposal" element={<ProposalPreview />} />
+        <Route path="/admin/templates" element={<ProposalPreview />} />
         <Route path="/admin/invoice" element={<InvoicePreview />} />
         {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
         <Route path="*" element={<BrandedNotFound />} />
