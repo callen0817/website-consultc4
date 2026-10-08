@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import AdminShell from "./AdminShell";
 import { supabase } from "@/integrations/supabase/client";
 import { money } from "@/lib/estimate";
+import { toast } from "@/hooks/use-toast";
 
 /** Lead tabs. New leads (e.g. auto-created when outreach is emailed) appear only under All. */
 export const PIPELINE = ["IN_CONVERSATION", "PROPOSAL_SENT", "WON", "LOST", "ACTIVE", "COMPLETE"] as const;
@@ -12,7 +13,9 @@ interface Row {
   reference: string;
   status: string;
   client_name: string | null;
-  company_name: string | null
+  company_name: string | null;
+  email: string | null;
+  phone: string | null;
   address: string | null;
   city: string | null;
   state: string | null;
@@ -38,7 +41,7 @@ export const LeadTable = ({ statuses, title }: { statuses?: string[]; title: str
     (async () => {
       let q = supabase
         .from("leads")
-        .select("id,reference,status,client_name,company_name,address,city,state,project_type,estimate_low,estimate_high,location_review_required,priority,campaign_slug,created_at")
+        .select("id,reference,status,client_name,company_name,email,phone,address,city,state,project_type,estimate_low,estimate_high,location_review_required,priority,campaign_slug,created_at")
         .order("created_at", { ascending: false });
       if (statuses) q = q.in("status", statuses);
       q = q.neq("status", "ARCHIVED");
