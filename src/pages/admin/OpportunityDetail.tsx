@@ -300,10 +300,28 @@ const OpportunityDetail = () => {
       </Section>
 
       <Section title="Contact">
-        <Row label="Name" value={o.contact_name} />
-        <Row label="Role" value={o.contact_title ? `${o.contact_title} · ${o.contact_role_match}` : "Not identified"} />
-        <Row label="Email" value={o.email} />
-        <Row label="Phone" value={o.phone} />
+        <form
+          className="grid gap-3 border-t border-border py-4"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const f = new FormData(e.currentTarget);
+            const v = (k: string) => String(f.get(k) ?? "").trim() || null;
+            patch({ contact_name: v("contact_name"), contact_title: v("contact_title"), company: v("company"), email: v("email"), phone: v("phone") }, "Contact saved");
+          }}
+        >
+          {([["contact_name", "Name", o.contact_name], ["contact_title", "Role / title", o.contact_title], ["company", "Company", o.company], ["email", "Email", o.email], ["phone", "Phone", o.phone]] as const).map(([k, l, val]) => (
+            <label key={k} className="grid gap-1 text-sm sm:grid-cols-3 sm:items-center">
+              <span className="mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">{l}</span>
+              <input name={k} type={k === "email" ? "email" : "text"} defaultValue={val ?? ""} className="sm:col-span-2 border border-border bg-background px-3 py-2" />
+            </label>
+          ))}
+          <div className="flex flex-wrap items-center gap-3">
+            <button type="submit" disabled={saving} className="justify-self-start border border-foreground px-4 py-2 mono text-[10px] uppercase tracking-[0.12em] hover:bg-foreground hover:text-background">Save contact</button>
+            <span className="mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
+              An email saved here is used by the automatic send queue.
+            </span>
+          </div>
+        </form>
         <Row label="Source / confidence" value={[o.contact_source, o.confidence].filter(Boolean).join(" · ") || "—"} />
       </Section>
 
