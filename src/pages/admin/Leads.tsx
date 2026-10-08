@@ -77,7 +77,7 @@ export const LeadTable = ({ statuses, title }: { statuses?: string[]; title: str
               {r.reference}
               <span className="block mono text-[10px] uppercase tracking-[0.1em] text-muted-foreground">
                 {r.status.replace(/_/g, " ")}
-                {r.priority && <span className="text-foreground">{r.priority}</span>}
+                {r.priority && <span className="block text-foreground">{r.priority}</span>}
               </span>
             </span>
             <span className="col-span-6 sm:col-span-3">
