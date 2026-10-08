@@ -134,9 +134,24 @@ const LeadDetail = () => {
       <div className="mt-12 grid gap-16 lg:grid-cols-2">
         <section>
           <h2 className="label">Contact</h2>
-          <dl className="mt-4 border-t border-border">
-            <Row label="Email">{lead.email ?? "—"}</Row>
-            <Row label="Phone">{lead.phone ?? "—"}</Row>
+          <form
+            className="mt-4 grid gap-3 border-t border-border pt-4"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const f = new FormData(e.currentTarget);
+              const v = (k: string) => (String(f.get(k) ?? "").trim() || null);
+              update({ client_name: v("client_name"), company_name: v("company_name"), email: v("email"), phone: v("phone") } as Partial<Lead>);
+            }}
+          >
+            {([["client_name", "Contact name", lead.client_name], ["company_name", "Company", lead.company_name], ["email", "Email", lead.email], ["phone", "Phone", lead.phone]] as const).map(([k, l, val]) => (
+              <label key={k} className="grid gap-1 text-sm sm:grid-cols-3 sm:items-center">
+                <span className="label normal-case tracking-[0.06em]">{l}</span>
+                <input name={k} type={k === "email" ? "email" : "text"} defaultValue={val ?? ""} className="sm:col-span-2 border border-border bg-background px-3 py-2" />
+              </label>
+            ))}
+            <button type="submit" className="justify-self-start border border-foreground px-4 py-2 mono text-[10px] uppercase tracking-[0.12em] hover:bg-foreground hover:text-background">Save contact</button>
+          </form>
+          <dl className="mt-6 border-t border-border">
             <Row label="Project address">{[lead.address, lead.city, lead.state, lead.country].filter(Boolean).join(", ") || "—"}</Row>
             <Row label="Created">{new Date(lead.created_at).toLocaleString()}</Row>
             <Row label="Last activity">{new Date(lead.last_activity_at).toLocaleString()}</Row>
