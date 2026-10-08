@@ -225,6 +225,13 @@
       "when": 1791412561093,
       "tag": "0031_admin_user_management",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1791459480061,
+      "tag": "0032_leads_auto_convert_and_expire",
+      "breakpoints": true
     }
   ]
 }
