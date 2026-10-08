@@ -4,7 +4,7 @@ import { LeadTable } from "./Leads";
 import { supabase } from "@/integrations/supabase/client";
 import { money } from "@/lib/estimate";
 
-export const Quotes = () => <LeadTable title="Quotes" statuses={["QUOTE_PREPARATION", "QUOTE_REVIEW", "PROPOSAL_SENT"]} />;
+export const Quotes = () => <LeadTable title="Quotes" statuses={["PROPOSAL_SENT"]} />;
 export const Active = () => <LeadTable title="Active" statuses={["WON", "ACTIVE"]} />;
 
 export const Issues = () => {
