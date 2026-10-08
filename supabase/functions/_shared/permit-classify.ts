@@ -126,11 +126,20 @@ export function scopeExclusion(text: string, squareFeet?: number | null, valuati
 }
 export const scopeLabel = (code: string) => SCOPE_RULES.find((r) => r.code === code)?.label ?? "excluded scope";
 
+/** NYC DOB minor / administrative filing types — always excluded (A3 minor alteration, PA place of assembly,
+ *  SI/SC subdivision filings, SG sign, plus single-trade work types and "No Work"). NB, A1, A2, DM are kept. */
+export const MINOR_NYC_FILING_TYPES = new Set(["a3", "pa", "si", "sc", "sg", "fa", "sp", "sd", "pl", "mh", "eq", "cc", "fo", "no work"]);
+
 /** Deterministic relevance + service fit from the record's own text and numbers. */
 export function classifyPermit(input: ClassifyInput): Classification {
   const hay = [input.description, input.permitType, input.propertyType].map(norm).join(" ");
   const reasons: string[] = [];
 
+  const code = norm(input.permitType).trim();
+  if (MINOR_NYC_FILING_TYPES.has(code)) {
+    return { relevance: "NOT_RELEVANT", category: null, services: [], equipmentHint: null, exclusion: "EXCLUDED_NYC_FILING_TYPE",
+      reasons: [`EXCLUDED_NYC_FILING_TYPE: minor/administrative NYC filing type (${code.toUpperCase()}).`] };
+  }
   const scope = scopeExclusion(input.description?.trim() ? input.description : hay, input.squareFeet, input.valuation);
   if (scope) {
     return { relevance: "NOT_RELEVANT", category: null, services: [], equipmentHint: null, exclusion: scope,
