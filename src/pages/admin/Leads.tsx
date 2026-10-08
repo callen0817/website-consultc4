@@ -13,7 +13,9 @@ interface Row {
   status: string;
   client_name: string | null;
   company_name: string | null
+  address: string | null;
   city: string | null;
+  state: string | null;
   project_type: string | null;
   estimate_low: number | null;
   estimate_high: number | null;
@@ -23,6 +25,11 @@ interface Row {
   created_at: string;
 }
 
+/** Permit-sourced addresses carry doubled spaces ("36 WEST   66 STREET"); collapse them for display. */
+const norm = (s: string | null) => (s ?? "").replace(/\s+/g, " ").trim();
+const streetLine = (r: Row) => norm(r.address) || "—";
+const cityLine = (r: Row) => [norm(r.city), norm(r.state)].filter(Boolean).join(", ");
+
 export const LeadTable = ({ statuses, title }: { statuses?: string[]; title: string }) => {
   const [rows, setRows] = useState<Row[]>([]);
   const [filter, setFilter] = useState<string>("ALL");
@@ -31,7 +38,7 @@ export const LeadTable = ({ statuses, title }: { statuses?: string[]; title: str
     (async () => {
       let q = supabase
         .from("leads")
-        .select("id,reference,status,client_name,company_name,city,project_type,estimate_low,estimate_high,location_review_required,priority,campaign_slug,created_at")
+        .select("id,reference,status,client_name,company_name,address,city,state,project_type,estimate_low,estimate_high,location_review_required,priority,campaign_slug,created_at")
         .order("created_at", { ascending: false });
       if (statuses) q = q.in("status", statuses);
       q = q.neq("status", "ARCHIVED");
