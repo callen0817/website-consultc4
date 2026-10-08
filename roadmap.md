@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Consolidate admin navigation into Opportunities, Projects, Outreach, and Templates; fold source views into Opportunities filters, retain SEO/Users, explain sections, and verify signed-in navigation without changing automation or data.
+
 - [x] Add the authorized Artificial Vision partner/reseller section to Home and Resources with authentic logo and verified website link.
 
 - [x] Update service navigation spacing, consolidate BIM naming, rename Scan-to-CAD, and provide distinct matching service/About imagery; verify public pages only.

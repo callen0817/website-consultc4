@@ -1,32 +1,12 @@
 import { useEffect, useState } from "react";
-import { Link, NavLink, Navigate, useNavigate } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import logoBlack from "@/assets/logo-black.png";
 import { Loader2, Menu, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { ADMIN_SECTIONS, getAdminSection, matchesAdminPath } from "@/config/adminNavigation";
 
-const nav = [
-  { to: "/admin", label: "Dashboard", end: true },
-  { to: "/admin/queue", label: "Queue" },
-  { to: "/admin/leads", label: "Leads" },
-  { to: "/admin/quotes", label: "Quotes" },
-  { to: "/admin/active", label: "Active" },
-  { to: "/admin/issues", label: "Issues" },
-  { to: "/admin/opportunities", label: "Opportunities" },
-  { to: "/admin/permits", label: "Permits" },
-  { to: "/admin/federal", label: "Federal" },
-  { to: "/admin/recovery", label: "Recovery" },
-  { to: "/admin/compound", label: "Compound" },
-  { to: "/admin/entities", label: "Entities" },
-  { to: "/admin/territories", label: "Territories" },
-  { to: "/admin/performance", label: "Performance" },
-  { to: "/admin/sources", label: "Daily runs" },
-  { to: "/admin/seo", label: "SEO" },
-  { to: "/admin/outreach", label: "Outreach" },
-  { to: "/admin/contacts", label: "Contacts" },
-  { to: "/admin/proposal", label: "Proposal" },
-  { to: "/admin/invoice", label: "Invoice" },
-  { to: "/admin/users", label: "Users" },
-];
+const nav = ADMIN_SECTIONS;
 
 export const useAdminSession = () => {
   const [state, setState] = useState<{ loading: boolean; email: string | null; isStaff: boolean; isResearcher: boolean }>({
@@ -69,6 +49,8 @@ export const useAdminSession = () => {
 const AdminShell = ({ children }: { children: React.ReactNode }) => {
   const { loading, email, isStaff, isResearcher } = useAdminSession();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const section = getAdminSection(pathname);
   const [menu, setMenu] = useState(false);
 
   if (loading) {
@@ -95,7 +77,7 @@ const AdminShell = ({ children }: { children: React.ReactNode }) => {
           <p className="mt-3 text-sm text-muted-foreground">
             {email} is signed in but has no C4 admin role yet.
           </p>
-          <button
+          <Button variant="outline"
             onClick={async () => {
               await supabase.auth.signOut();
               navigate("/admin/login");
@@ -103,7 +85,7 @@ const AdminShell = ({ children }: { children: React.ReactNode }) => {
             className="btn-outline mt-6"
           >
             Sign out
-          </button>
+          </Button>
         </div>
       </div>
     );
@@ -117,30 +99,28 @@ const AdminShell = ({ children }: { children: React.ReactNode }) => {
             <img src={logoBlack} alt="C4" className="h-5 w-auto lg:h-6" />
             <span className="mono text-[11px] uppercase tracking-[0.18em]">Admin</span>
           </Link>
-          <nav className="hidden flex-1 flex-wrap items-center gap-5 lg:flex">
+          <nav aria-label="Admin sections" className="hidden flex-1 flex-wrap items-center gap-5 lg:flex">
             {nav.map((n) => (
-              <NavLink
+              <Link
                 key={n.to}
                 to={n.to}
-                end={n.end}
-                className={({ isActive }) =>
-                  `mono text-[11px] uppercase tracking-[0.14em] ${isActive ? "text-foreground" : "text-muted-foreground hover:text-foreground"}`
-                }
+                aria-current={section === n ? "page" : undefined}
+                className={`mono text-[11px] uppercase tracking-[0.14em] ${section === n ? "text-foreground" : "text-muted-foreground hover:text-foreground"}`}
               >
                 {n.label}
-              </NavLink>
+              </Link>
             ))}
           </nav>
           <div className="ml-auto flex items-center gap-4 lg:ml-0">
-            <button
+            <Button variant="ghost" size="icon"
               onClick={() => setMenu((m) => !m)}
               aria-label={menu ? "Close admin menu" : "Open admin menu"}
               aria-expanded={menu}
               className="lg:hidden"
             >
               {menu ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-            </button>
-            <button
+            </Button>
+            <Button variant="ghost"
               onClick={async () => {
                 await supabase.auth.signOut();
                 navigate("/admin/login");
@@ -148,33 +128,42 @@ const AdminShell = ({ children }: { children: React.ReactNode }) => {
               className="mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground hover:text-foreground"
             >
               Sign out
-            </button>
+            </Button>
           </div>
         </div>
 
         {menu && (
-          <nav className="max-h-[70vh] overflow-y-auto border-t border-border bg-background lg:hidden">
+          <nav aria-label="Admin sections" className="max-h-[70vh] overflow-y-auto border-t border-border bg-background lg:hidden">
             <div className="mx-auto grid max-w-7xl grid-cols-2 gap-x-4 px-4 py-2 sm:grid-cols-3 sm:px-6">
               {nav.map((n) => (
-                <NavLink
+                <Link
                   key={n.to}
                   to={n.to}
-                  end={n.end}
                   onClick={() => setMenu(false)}
-                  className={({ isActive }) =>
-                    `border-b border-border py-2.5 mono text-[11px] uppercase tracking-[0.14em] ${
-                      isActive ? "text-foreground" : "text-muted-foreground"
-                    }`
-                  }
+                  aria-current={section === n ? "page" : undefined}
+                  className={`border-b border-border py-2.5 mono text-[11px] uppercase tracking-[0.14em] ${section === n ? "text-foreground" : "text-muted-foreground"}`}
                 >
                   {n.label}
-                </NavLink>
+                </Link>
               ))}
             </div>
           </nav>
         )}
       </header>
-      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:py-10">{children}</main>
+      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:py-10">
+        {section && section.tabs.length > 0 && (
+          <div className="mb-8 border-b border-border">
+            <p className="mb-3 mono text-[11px] uppercase text-muted-foreground">{section.label}</p>
+            <nav aria-label={`${section.label} tabs`} className="flex flex-wrap gap-x-6 gap-y-2">
+              {section.tabs.map((tab) => {
+                const active = matchesAdminPath(pathname, tab.to) || ("aliases" in tab && tab.aliases?.some((alias) => matchesAdminPath(pathname, alias)));
+                return <Link key={tab.to} to={tab.to} aria-current={active ? "page" : undefined} className={`border-b-2 py-3 text-sm ${active ? "border-foreground text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"}`}>{tab.label}</Link>;
+              })}
+            </nav>
+          </div>
+        )}
+        {children}
+      </main>
     </div>
   );
 };

@@ -4,7 +4,7 @@
  * the provenance of every derived relationship.
  */
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import AdminShell from "./AdminShell";
 import { supabase } from "@/integrations/supabase/client";
 import { money } from "@/lib/estimate";
@@ -34,7 +34,9 @@ const TABS = [
 ];
 
 export const EntityBrowser = () => {
-  const [tab, setTab] = useState("property");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const requestedTab = searchParams.get("type");
+  const tab = TABS.some((t) => t.key === requestedTab) ? requestedTab : "property";
   const [rows, setRows] = useState<any[]>([]);
   const [q, setQ] = useState("");
   const [counts, setCounts] = useState<Record<string, number>>({});
@@ -58,7 +60,8 @@ export const EntityBrowser = () => {
   }, []);
 
   useEffect(() => {
-    const t = TABS.find((x) => x.key === tab)!;
+    const t = TABS.find((x) => x.key === tab);
+    if (!t) return;
     supabase
       .from(t.table)
       .select("*")
@@ -88,7 +91,7 @@ export const EntityBrowser = () => {
         {TABS.map((t) => (
           <button
             key={t.key}
-            onClick={() => setTab(t.key)}
+            onClick={() => setSearchParams({ type: t.key })}
             className={`mono border px-4 py-2 text-[11px] uppercase tracking-[0.14em] ${
               tab === t.key ? "border-foreground bg-foreground text-background" : "border-border"
             }`}
