@@ -73,25 +73,30 @@ export const LeadTable = ({ statuses, title }: { statuses?: string[]; title: str
       <div className="mt-10 border-t border-border">
         {visible.map((r) => (
           <Link key={r.id} to={`/admin/leads/${r.id}`} className="grid grid-cols-12 gap-3 border-b border-border py-5 text-sm hover:bg-muted/60">
-            <span className="col-span-6 sm:col-span-2 mono text-[11px] tracking-[0.12em] text-accent">{r.reference}</span>
+            <span className="col-span-6 sm:col-span-2 mono text-[11px] tracking-[0.12em] text-accent">
+              {r.reference}
+              <span className="block mono text-[10px] uppercase tracking-[0.1em] text-muted-foreground">
+                {r.status.replace(/_/g, " ")}
+                {r.priority && <span className="text-foreground">{r.priority}</span>}
+              </span>
+            </span>
             <span className="col-span-6 sm:col-span-3">
               {r.client_name ?? "—"}
               {r.company_name && <span className="block text-xs text-muted-foreground">{r.company_name}</span>}
             </span>
-            <span className="col-span-4 sm:col-span-2 text-muted-foreground">
+            <span className="col-span-12 sm:col-span-3">
+              {streetLine(r)}
+              <span className="block text-xs text-muted-foreground">
+                {cityLine(r) || "—"}
+                {r.location_review_required && <span className="block mono text-[10px] uppercase tracking-[0.1em] text-accent">Location review</span>}
+              </span>
+            </span>
+            <span className="col-span-6 sm:col-span-2 text-muted-foreground">
               {(r.project_type ?? "—").replace(/_/g, " ")}
               {r.campaign_slug && <span className="block mono text-[10px] uppercase tracking-[0.1em]">{r.campaign_slug}</span>}
             </span>
-            <span className="col-span-4 sm:col-span-2 text-muted-foreground">
-              {r.city ?? "—"}
-              {r.location_review_required && <span className="block mono text-[10px] uppercase tracking-[0.1em] text-accent">Location review</span>}
-            </span>
-            <span className="col-span-4 sm:col-span-2 text-right sm:text-left">
+            <span className="col-span-6 sm:col-span-2 text-right sm:text-left">
               {r.estimate_low != null ? `${money(r.estimate_low)}–${money(r.estimate_high)}` : "—"}
-            </span>
-            <span className="hidden sm:col-span-1 sm:block mono text-[10px] uppercase tracking-[0.1em] text-muted-foreground">
-              {r.status.replace(/_/g, " ")}
-              {r.priority && <span className="block text-foreground">{r.priority}</span>}
             </span>
           </Link>
         ))}
