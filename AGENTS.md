@@ -10,3 +10,4 @@
 - Render the external product partnership through one shared public section on Home and Resources — keeps partner wording, logo and destination consistent without changing C4 service workflows.
 
 - Outsourced contact researchers use the `researcher` role and only reach Ready-to-Send data through security-definer `researcher_*` functions at /research — they hold no staff/admin role, so every other table stays locked by existing RLS.
+- Sent outreach becomes a lead via a database trigger on `opportunities.outreach_sent_at`, and stale leads expire via the daily `expire_stale_leads` cron — every send path converts consistently without client code.
