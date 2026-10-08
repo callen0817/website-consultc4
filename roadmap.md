@@ -1,6 +1,6 @@
 # Roadmap
 
-- [ ] Consolidate admin navigation into Opportunities, Projects, Outreach, and Templates; fold source views into Opportunities filters, retain SEO/Users, explain sections, and verify signed-in navigation without changing automation or data.
+- [x] Consolidate admin navigation into Opportunities, Projects, Outreach, and Templates; fold source views into Opportunities filters, retain SEO/Users, explain sections, and verify signed-in navigation without changing automation or data.
 
 - [x] Add the authorized Artificial Vision partner/reseller section to Home and Resources with authentic logo and verified website link.
 
