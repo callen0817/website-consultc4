@@ -13,7 +13,9 @@ interface Row {
   status: string;
   client_name: string | null;
   company_name: string | null
+  address: string | null;
   city: string | null;
+  state: string | null;
   project_type: string | null;
   estimate_low: number | null;
   estimate_high: number | null;
@@ -23,6 +25,11 @@ interface Row {
   created_at: string;
 }
 
+/** Permit-sourced addresses carry doubled spaces ("36 WEST   66 STREET"); collapse them for display. */
+const norm = (s: string | null) => (s ?? "").replace(/\s+/g, " ").trim();
+const streetLine = (r: Row) => norm(r.address) || "—";
+const cityLine = (r: Row) => [norm(r.city), norm(r.state)].filter(Boolean).join(", ");
+
 export const LeadTable = ({ statuses, title }: { statuses?: string[]; title: string }) => {
   const [rows, setRows] = useState<Row[]>([]);
   const [filter, setFilter] = useState<string>("ALL");
@@ -31,7 +38,7 @@ export const LeadTable = ({ statuses, title }: { statuses?: string[]; title: str
     (async () => {
       let q = supabase
         .from("leads")
-        .select("id,reference,status,client_name,company_name,city,project_type,estimate_low,estimate_high,location_review_required,priority,campaign_slug,created_at")
+        .select("id,reference,status,client_name,company_name,address,city,state,project_type,estimate_low,estimate_high,location_review_required,priority,campaign_slug,created_at")
         .order("created_at", { ascending: false });
       if (statuses) q = q.in("status", statuses);
       q = q.neq("status", "ARCHIVED");
@@ -66,25 +73,30 @@ export const LeadTable = ({ statuses, title }: { statuses?: string[]; title: str
       <div className="mt-10 border-t border-border">
         {visible.map((r) => (
           <Link key={r.id} to={`/admin/leads/${r.id}`} className="grid grid-cols-12 gap-3 border-b border-border py-5 text-sm hover:bg-muted/60">
-            <span className="col-span-6 sm:col-span-2 mono text-[11px] tracking-[0.12em] text-accent">{r.reference}</span>
+            <span className="col-span-6 sm:col-span-2 mono text-[11px] tracking-[0.12em] text-accent">
+              {r.reference}
+              <span className="block mono text-[10px] uppercase tracking-[0.1em] text-muted-foreground">
+                {r.status.replace(/_/g, " ")}
+                {r.priority && <span className="block text-foreground">{r.priority}</span>}
+              </span>
+            </span>
             <span className="col-span-6 sm:col-span-3">
               {r.client_name ?? "—"}
               {r.company_name && <span className="block text-xs text-muted-foreground">{r.company_name}</span>}
             </span>
-            <span className="col-span-4 sm:col-span-2 text-muted-foreground">
+            <span className="col-span-12 sm:col-span-3">
+              {streetLine(r)}
+              <span className="block text-xs text-muted-foreground">
+                {cityLine(r) || "—"}
+                {r.location_review_required && <span className="block mono text-[10px] uppercase tracking-[0.1em] text-accent">Location review</span>}
+              </span>
+            </span>
+            <span className="col-span-6 sm:col-span-2 text-muted-foreground">
               {(r.project_type ?? "—").replace(/_/g, " ")}
               {r.campaign_slug && <span className="block mono text-[10px] uppercase tracking-[0.1em]">{r.campaign_slug}</span>}
             </span>
-            <span className="col-span-4 sm:col-span-2 text-muted-foreground">
-              {r.city ?? "—"}
-              {r.location_review_required && <span className="block mono text-[10px] uppercase tracking-[0.1em] text-accent">Location review</span>}
-            </span>
-            <span className="col-span-4 sm:col-span-2 text-right sm:text-left">
+            <span className="col-span-6 sm:col-span-2 text-right sm:text-left">
               {r.estimate_low != null ? `${money(r.estimate_low)}–${money(r.estimate_high)}` : "—"}
-            </span>
-            <span className="hidden sm:col-span-1 sm:block mono text-[10px] uppercase tracking-[0.1em] text-muted-foreground">
-              {r.status.replace(/_/g, " ")}
-              {r.priority && <span className="block text-foreground">{r.priority}</span>}
             </span>
           </Link>
         ))}
