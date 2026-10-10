@@ -102,7 +102,7 @@ const SCOPE_RULES: { code: string; label: string; re: RegExp }[] = [
   { code: "EXCLUDED_SCOPE_SHED", label: "shed-only", re: /\b(sheds?|storage shed|accessory shed)\b/ },
   { code: "EXCLUDED_SCOPE_SIGN", label: "sign-only", re: /\b(signs?|signage|illuminated|channel letters?|billboards?|awning sign)\b/ },
   { code: "EXCLUDED_SCOPE_DEMOLITION", label: "demolition-only", re: /\b(demoli\w*|demo\b|wrecking|teardown|tear down|abatement)\b/ },
-  { code: "EXCLUDED_SCOPE_EXCAVATION", label: "excavation-only", re: /\b(excavat\w*|earthwork|earth work|grading|backfill\w*|trench\w*|dig\w*|soil removal|site clearing|shoring)\b/ },
+  { code: "EXCLUDED_SCOPE_EXCAVATION", label: "excavation-only", re: /\b(excavat\w*|earthwork|earth work|grading|backfill\w*|trench\w*|digging|soil removal|site clearing|shoring)\b/ },
   { code: "EXCLUDED_SCOPE_FOUNDATION", label: "foundation-only", re: /\b(foundations?( only| repair)?|footings?|underpinning|piles?|piling)\b/ },
   { code: "EXCLUDED_SCOPE_FIRE", label: "fire pipe/sprinkler-only", re: /\b(sprinklers?|fire (pipe|piping|line|suppression|protection|alarm|standpipe)|standpipes?|fire pump)\b/ },
   { code: "EXCLUDED_SCOPE_HVAC", label: "HVAC/AC-only", re: /\b(hvac|a\/?c|air condition\w*|rtus?|rooftop units?|mini[- ]?splits?|condensers?|ductwork|ducts?|heat pumps?|boilers?|furnaces?|chillers?)\b/ },
