@@ -104,28 +104,36 @@ const SCOPE_RULES: { code: string; label: string; re: RegExp }[] = [
   { code: "EXCLUDED_SCOPE_DEMOLITION", label: "demolition-only", re: /\b(demoli\w*|demo\b|wrecking|teardown|tear down|abatement)\b/ },
   { code: "EXCLUDED_SCOPE_EXCAVATION", label: "excavation-only", re: /\b(excavat\w*|earthwork|earth work|grading|backfill\w*|trench\w*|digging|soil removal|site clearing|shoring)\b/ },
   { code: "EXCLUDED_SCOPE_FOUNDATION", label: "foundation-only", re: /\b(foundations?( only| repair)?|footings?|underpinning|piles?|piling)\b/ },
-  { code: "EXCLUDED_SCOPE_FIRE", label: "fire pipe/sprinkler-only", re: /\b(sprinklers?|fire (pipe|piping|line|suppression|protection|alarm|standpipe)|standpipes?|fire pump)\b/ },
+  { code: "EXCLUDED_SCOPE_FIRE", label: "fire protection-only", re: /\b(sprinklers?|fire (pipe|piping|line|suppression|protection|alarm|standpipe|pump|door|doors?|damper|dampers?|proofing|stopping|alarm)|standpipes?|fire pump|fireproofing|firestopping|fire alarm)\b/ },
   { code: "EXCLUDED_SCOPE_HVAC", label: "HVAC/AC-only", re: /\b(hvac|a\/?c|air condition\w*|rtus?|rooftop units?|mini[- ]?splits?|condensers?|ductwork|ducts?|heat pumps?|boilers?|furnaces?|chillers?)\b/ },
   { code: "EXCLUDED_SCOPE_MECHANICAL", label: "mechanical-only", re: /\b(mechanical|mech\b)/ },
   { code: "EXCLUDED_SCOPE_ELECTRICAL", label: "electrical-only", re: /\b(electrical|electric|wiring|rewir\w*|service upgrade|panel (upgrade|change|replacement)|meters?|generators?|ev chargers?|lighting)\b/ },
   { code: "EXCLUDED_SCOPE_PLUMBING", label: "plumbing-only", re: /\b(plumbing|water heaters?|gas (line|piping|pipe)|sewer|backflow|fixtures?|water (line|service))\b/ },
   { code: "EXCLUDED_SCOPE_MEP", label: "MEP-only", re: /\b(mep|m\/e\/p|m e p)\b/ },
+  { code: "EXCLUDED_SCOPE_ROOFING", label: "roofing-only", re: /\b(roof\w*|reroof\w*|shingles?|roofing|gutters?|downspouts?|roof membrane)\b/ },
+  { code: "EXCLUDED_SCOPE_WINDOWS", label: "windows-only", re: /\b(windows?|glazing|sashes?|window (replacement|installation|repair|frames?))\b/ },
+  { code: "EXCLUDED_SCOPE_DOORS", label: "doors-only", re: /\b(doors?|door (replacement|installation|hardware|frames?)|doorways?)\b/ },
+  { code: "EXCLUDED_SCOPE_TRUSSES", label: "trusses-only", re: /\btruss\w*\b/ },
+  { code: "EXCLUDED_SCOPE_ELEVATOR", label: "elevator-only", re: /\b(elevator\w*|escalator\w*|dumbwaiters?|chair ?lifts?|platform lifts?|wheelchair lifts?|lift (installation|modernization|repair))\b/ },
 ];
 /** Wording that shows a larger C4-relevant project, not a minor single-trade job. */
-const LARGER_SCOPE = /\b(renovat\w*|partitions?|finishes|framing|ceilings?|millwork|general construction|construct\w*|rebuild\w*|built|remodel\w*|layout|new (walls?|doors?|floors?|kitchen|bath\w*|offices?|stor(e|y))|alteration\w*|new (building|construction|structure)|addition|interior|fit[- ]?out|facade|façade|re-?roof\w*|roof replacement|change of use|adaptive reuse|campus|site improvements?|site work|streetscape|reconstruction|mixed[- ]use|multi[- ]?family|build[- ]out|gut|conversion|expansion)\b/;
+const LARGER_SCOPE = /\b(renovat\w*|partitions?|finishes|framing|ceilings?|millwork|general construction|construct\w*|rebuild\w*|built|remodel\w*|layout|new (walls?|floors?|kitchen|bath\w*|offices?|stor(e|y))|alteration\w*|new (building|construction|structure)|addition|interior|fit[- ]?out|facade|façade|change of use|adaptive reuse|campus|site improvements?|site work|streetscape|reconstruction|mixed[- ]use|multi[- ]?family|build[- ]out|gut|conversion|expansion)\b/;
 export type ScopeExclusion = string;
 
 /** Narrow-scope work → excluded. A mention inside a larger relevant project is retained. */
 const ALWAYS_EXCLUDE = new Set(["EXCLUDED_SCOPE_RENEWAL", "EXCLUDED_SCOPE_INSPECTION", "EXCLUDED_SCOPE_RECERT", "EXCLUDED_SCOPE_SCAFFOLD"]);
 const SITE_TRADE_ONLY = new Set(["EXCLUDED_SCOPE_DEMOLITION", "EXCLUDED_SCOPE_EXCAVATION", "EXCLUDED_SCOPE_FOUNDATION", "EXCLUDED_SCOPE_SIDEWALK",
-  "EXCLUDED_SCOPE_FIRE", "EXCLUDED_SCOPE_HVAC", "EXCLUDED_SCOPE_MECHANICAL", "EXCLUDED_SCOPE_ELECTRICAL", "EXCLUDED_SCOPE_PLUMBING", "EXCLUDED_SCOPE_MEP"]);
+  "EXCLUDED_SCOPE_FIRE", "EXCLUDED_SCOPE_HVAC", "EXCLUDED_SCOPE_MECHANICAL", "EXCLUDED_SCOPE_ELECTRICAL", "EXCLUDED_SCOPE_PLUMBING", "EXCLUDED_SCOPE_MEP",
+  "EXCLUDED_SCOPE_ROOFING", "EXCLUDED_SCOPE_WINDOWS", "EXCLUDED_SCOPE_DOORS", "EXCLUDED_SCOPE_TRUSSES", "EXCLUDED_SCOPE_ELEVATOR"]);
 export function scopeExclusion(text: string, squareFeet?: number | null, valuation?: number | null): ScopeExclusion | null {
   const hay = norm(text);
   if (!hay || SCOPE_RULES[0].re.test(hay)) return "EXCLUDED_SCOPE_SEE_COMMENTS";
   const hard = SCOPE_RULES.find((r) => ALWAYS_EXCLUDE.has(r.code) && r.re.test(hay));
   if (hard) return hard.code;
   // Demolition wording ("interior demolition") is not itself a larger build scope.
-  const buildText = hay.replace(/\b(interior|selective|partial|full|total|complete)?\s*(demoli\w*|demo)\b( of (the )?(interior|existing)?)?/g, " ");
+  const buildText = hay
+    .replace(/\b(interior|selective|partial|full|total|complete)?\s*(demoli\w*|demo)\b( of (the )?(interior|existing)?)?/g, " ")
+    .replace(/\binterior\s+(doors?|windows?|glazing)\b/g, " ");
   if (LARGER_SCOPE.test(buildText)) return null;
   const hit = SCOPE_RULES.slice(1).find((r) => r.re.test(hay))?.code ?? null;
   // Site-prep / single-trade work (demolition, excavation, foundation, curb, wiring, fixtures, any MEP, or
