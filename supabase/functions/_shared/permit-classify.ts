@@ -131,7 +131,9 @@ export function scopeExclusion(text: string, squareFeet?: number | null, valuati
   const hard = SCOPE_RULES.find((r) => ALWAYS_EXCLUDE.has(r.code) && r.re.test(hay));
   if (hard) return hard.code;
   // Demolition wording ("interior demolition") is not itself a larger build scope.
-  const buildText = hay.replace(/\b(interior|selective|partial|full|total|complete)?\s*(demoli\w*|demo)\b( of (the )?(interior|existing)?)?/g, " ");
+  const buildText = hay
+    .replace(/\b(interior|selective|partial|full|total|complete)?\s*(demoli\w*|demo)\b( of (the )?(interior|existing)?)?/g, " ")
+    .replace(/\binterior\s+(doors?|windows?|glazing)\b/g, " ");
   if (LARGER_SCOPE.test(buildText)) return null;
   const hit = SCOPE_RULES.slice(1).find((r) => r.re.test(hay))?.code ?? null;
   // Site-prep / single-trade work (demolition, excavation, foundation, curb, wiring, fixtures, any MEP, or
