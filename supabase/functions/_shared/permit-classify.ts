@@ -101,6 +101,8 @@ const SCOPE_RULES: { code: string; label: string; re: RegExp }[] = [
   { code: "EXCLUDED_SCOPE_TEMPORARY", label: "temporary work", re: /\b(temporary|temp\.? (structure|power|fence|stage|tent)|tents?|scaffold\w*|construction fence|sidewalk shed|construction trailer|bleachers?)\b/ },
   { code: "EXCLUDED_SCOPE_SHED", label: "shed-only", re: /\b(sheds?|storage shed|accessory shed)\b/ },
   { code: "EXCLUDED_SCOPE_SIGN", label: "sign-only", re: /\b(signs?|signage|illuminated|channel letters?|billboards?|awning sign)\b/ },
+  { code: "EXCLUDED_SCOPE_DEMOLITION", label: "demolition-only", re: /\b(demoli\w*|demo\b|wrecking|teardown|tear down|abatement)\b/ },
+  { code: "EXCLUDED_SCOPE_EXCAVATION", label: "excavation-only", re: /\b(excavat\w*|earthwork|earth work|grading|backfill\w*|trench\w*|dig\w*|soil removal|site clearing|shoring)\b/ },
   { code: "EXCLUDED_SCOPE_FOUNDATION", label: "foundation-only", re: /\b(foundations?( only| repair)?|footings?|underpinning|piles?|piling)\b/ },
   { code: "EXCLUDED_SCOPE_FIRE", label: "fire pipe/sprinkler-only", re: /\b(sprinklers?|fire (pipe|piping|line|suppression|protection|alarm|standpipe)|standpipes?|fire pump)\b/ },
   { code: "EXCLUDED_SCOPE_HVAC", label: "HVAC/AC-only", re: /\b(hvac|a\/?c|air condition\w*|rtus?|rooftop units?|mini[- ]?splits?|condensers?|ductwork|ducts?|heat pumps?|boilers?|furnaces?|chillers?)\b/ },
@@ -110,25 +112,33 @@ const SCOPE_RULES: { code: string; label: string; re: RegExp }[] = [
   { code: "EXCLUDED_SCOPE_MEP", label: "MEP-only", re: /\b(mep|m\/e\/p|m e p)\b/ },
 ];
 /** Wording that shows a larger C4-relevant project, not a minor single-trade job. */
-const LARGER_SCOPE = /\b(renovat\w*|alteration\w*|new (building|construction|structure)|addition|interior|fit[- ]?out|facade|façade|re-?roof\w*|roof replacement|demoli\w*|change of use|adaptive reuse|campus|site improvements?|site work|streetscape|reconstruction|mixed[- ]use|multi[- ]?family|build[- ]out|gut|conversion|expansion)\b/;
+const LARGER_SCOPE = /\b(renovat\w*|alteration\w*|new (building|construction|structure)|addition|interior|fit[- ]?out|facade|façade|re-?roof\w*|roof replacement|change of use|adaptive reuse|campus|site improvements?|site work|streetscape|reconstruction|mixed[- ]use|multi[- ]?family|build[- ]out|gut|conversion|expansion)\b/;
 export type ScopeExclusion = string;
 
 /** Narrow-scope work → excluded. A mention inside a larger relevant project is retained. */
 const ALWAYS_EXCLUDE = new Set(["EXCLUDED_SCOPE_RENEWAL", "EXCLUDED_SCOPE_INSPECTION", "EXCLUDED_SCOPE_RECERT", "EXCLUDED_SCOPE_SCAFFOLD"]);
+const SITE_TRADE_ONLY = new Set(["EXCLUDED_SCOPE_DEMOLITION", "EXCLUDED_SCOPE_EXCAVATION", "EXCLUDED_SCOPE_FOUNDATION", "EXCLUDED_SCOPE_SIDEWALK",
+  "EXCLUDED_SCOPE_FIRE", "EXCLUDED_SCOPE_HVAC", "EXCLUDED_SCOPE_MECHANICAL", "EXCLUDED_SCOPE_ELECTRICAL", "EXCLUDED_SCOPE_PLUMBING", "EXCLUDED_SCOPE_MEP"]);
 export function scopeExclusion(text: string, squareFeet?: number | null, valuation?: number | null): ScopeExclusion | null {
   const hay = norm(text);
   if (!hay || SCOPE_RULES[0].re.test(hay)) return "EXCLUDED_SCOPE_SEE_COMMENTS";
   const hard = SCOPE_RULES.find((r) => ALWAYS_EXCLUDE.has(r.code) && r.re.test(hay));
   if (hard) return hard.code;
-  const larger = LARGER_SCOPE.test(hay) || (squareFeet ?? 0) >= 5000 || (valuation ?? 0) >= 500_000;
-  if (larger) return null;
-  return SCOPE_RULES.slice(1).find((r) => r.re.test(hay))?.code ?? null;
+  // Demolition wording ("interior demolition") is not itself a larger build scope.
+  const buildText = hay.replace(/\b(interior|selective|partial|full|total|complete)?\s*(demoli\w*|demo)\b( of (the )?(interior|existing)?)?/g, " ");
+  if (LARGER_SCOPE.test(buildText)) return null;
+  const hit = SCOPE_RULES.slice(1).find((r) => r.re.test(hay))?.code ?? null;
+  // Site-prep / single-trade work (demolition, excavation, foundation, curb, wiring, fixtures, any MEP, or
+  // combinations of them) is excluded even on large jobs unless real building work is described.
+  if (hit && SITE_TRADE_ONLY.has(hit)) return hit;
+  const larger = (squareFeet ?? 0) >= 5000 || (valuation ?? 0) >= 500_000;
+  return larger ? null : hit;
 }
 export const scopeLabel = (code: string) => SCOPE_RULES.find((r) => r.code === code)?.label ?? "excluded scope";
 
 /** NYC DOB minor / administrative filing types — always excluded (A3 minor alteration, PA place of assembly,
- *  SI/SC subdivision filings, SG sign, plus single-trade work types and "No Work"). NB, A1, A2, DM are kept. */
-export const MINOR_NYC_FILING_TYPES = new Set(["a3", "pa", "si", "sc", "sg", "fa", "sp", "sd", "pl", "mh", "eq", "cc", "fo", "no work"]);
+ *  SI/SC subdivision filings, SG sign, plus single-trade work types and "No Work"). NB, A1, A2 are kept; DM (demolition) is excluded. */
+export const MINOR_NYC_FILING_TYPES = new Set(["a3", "pa", "si", "sc", "sg", "fa", "sp", "sd", "pl", "mh", "eq", "cc", "fo", "dm", "no work"]);
 
 /** Deterministic relevance + service fit from the record's own text and numbers. */
 export function classifyPermit(input: ClassifyInput): Classification {
