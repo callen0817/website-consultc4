@@ -112,7 +112,7 @@ const SCOPE_RULES: { code: string; label: string; re: RegExp }[] = [
   { code: "EXCLUDED_SCOPE_MEP", label: "MEP-only", re: /\b(mep|m\/e\/p|m e p)\b/ },
 ];
 /** Wording that shows a larger C4-relevant project, not a minor single-trade job. */
-const LARGER_SCOPE = /\b(renovat\w*|partitions?|finishes|framing|ceilings?|millwork|general construction|construct\w*|build\w*|remodel\w*|layout|new (walls?|doors?|floors?|kitchen|bath\w*|offices?|stor(e|y))|alteration\w*|new (building|construction|structure)|addition|interior|fit[- ]?out|facade|façade|re-?roof\w*|roof replacement|change of use|adaptive reuse|campus|site improvements?|site work|streetscape|reconstruction|mixed[- ]use|multi[- ]?family|build[- ]out|gut|conversion|expansion)\b/;
+const LARGER_SCOPE = /\b(renovat\w*|partitions?|finishes|framing|ceilings?|millwork|general construction|construct\w*|rebuild\w*|built|remodel\w*|layout|new (walls?|doors?|floors?|kitchen|bath\w*|offices?|stor(e|y))|alteration\w*|new (building|construction|structure)|addition|interior|fit[- ]?out|facade|façade|re-?roof\w*|roof replacement|change of use|adaptive reuse|campus|site improvements?|site work|streetscape|reconstruction|mixed[- ]use|multi[- ]?family|build[- ]out|gut|conversion|expansion)\b/;
 export type ScopeExclusion = string;
 
 /** Narrow-scope work → excluded. A mention inside a larger relevant project is retained. */
