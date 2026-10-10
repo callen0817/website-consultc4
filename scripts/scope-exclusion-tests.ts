@@ -49,7 +49,7 @@ expectExcluded("door + window combo", { description: "Replace doors and windows,
 expectKept("renovation mentioning roof", { description: "Full interior renovation including roof replacement and new windows.", permitType: "A2", squareFeet: 8000 }, "HIGH");
 expectKept("renovation mentioning doors", { description: "Alteration of retail unit: new partitions, finishes, doors.", permitType: "A1" }, "MEDIUM");
 expectKept("ordinary renovation", { description: "Interior alteration of office floor, new partitions and finishes.", permitType: "A2" }, "MEDIUM");
-expectKept("new building", { description: "New building — 6-story mixed-use structure.", permitType: "NB" }, "HIGH");
+expectKept("new building", { description: "New building — 6-story mixed-use structure.", permitType: "NB", squareFeet: 12000 }, "HIGH");
 
 console.log(failures === 0 ? `\nAll scope-exclusion tests passed.` : `\n${failures} test(s) failed.`);
 if (failures > 0) process.exit(1);
