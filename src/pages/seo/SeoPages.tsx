@@ -1,3 +1,4 @@
+import lodDiagram from "@/assets/bim-lod-progression.png.asset.json";
 import { useEffect } from "react";
 import { Helmet } from "react-helmet-async";
 import { Link, Navigate, useParams } from "react-router-dom";
@@ -342,6 +343,7 @@ export const ResourcePage = () => {
           {a.sections.map((s) => (
             <section key={s.h} className="py-6">
               <h2 className="font-display text-2xl tracking-tight">{s.h}</h2>
+              {s.image && <img src={lodDiagram.url} alt={s.image.alt} loading="lazy" className="mt-6 w-full border border-panel-border" />}
               {s.p.map((p) => <p key={p} className="mt-4 leading-relaxed text-panel-muted">{p}</p>)}
             </section>
           ))}
