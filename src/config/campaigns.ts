@@ -162,7 +162,7 @@ export const CAMPAIGNS: Campaign[] = [
     imageAlt: "A point cloud capture of a building under construction",
     prefill: { deliverables: ["existing-conditions", "progress-documentation"] },
     skip: ["needs"],
-    prefillNote: "Existing conditions · progress documentation",
+    prefillNote: "Existing conditions · site progress photography",
   },
   {
     slug: "property",

@@ -29,12 +29,12 @@ const projectTypes: { id: ProjectType; label: string }[] = [
 
 const deliverableOptions: { id: Deliverable; label: string }[] = [
   { id: "existing-conditions", label: "Existing Conditions" },
-  { id: "3d-model", label: "3D Model" },
+  { id: "3d-model", label: "BIM / 3D Model" },
   { id: "cad-floor-plans", label: "CAD / Floor Plans" },
   { id: "virtual-tour", label: "Virtual Tour" },
-  { id: "progress-documentation", label: "Progress Documentation" },
+  { id: "progress-documentation", label: "Site Progress Photography" },
   { id: "insurance-record", label: "Insurance / Record Documentation" },
-  { id: "point-cloud", label: "Point Cloud" },
+  { id: "point-cloud", label: "LiDAR Scan" },
   { id: "drone-mapping", label: "Drone Mapping" },
   { id: "not-sure", label: "Not Sure" },
 ];
@@ -151,6 +151,10 @@ const Configurator = ({ campaign = null, embedded = false }: Props) => {
   }, [skip, input.hasExistingData, existingClient, suggestions.length]);
 
   const current = steps[Math.min(step, steps.length - 1)];
+  const needsModelChoice =
+    input.deliverables.includes("existing-conditions") &&
+    !input.deliverables.includes("3d-model") &&
+    !input.deliverables.includes("cad-floor-plans");
   const progress = ((step + 1) / steps.length) * 100;
 
   const reco = useMemo(() => recommendCapture(input), [input]);
@@ -330,8 +334,13 @@ const Configurator = ({ campaign = null, embedded = false }: Props) => {
               />
             ))}
           </div>
+          {needsModelChoice && (
+            <p role="alert" className="mt-5 text-sm text-accent">
+              Existing Conditions needs a deliverable: choose BIM / 3D Model, CAD / Floor Plans, or both.
+            </p>
+          )}
           <NextButton
-            disabled={input.deliverables.length === 0}
+            disabled={input.deliverables.length === 0 || needsModelChoice}
             onClick={() => {
               trackEvent("service_selected", { payload: { deliverables: input.deliverables } });
               next();

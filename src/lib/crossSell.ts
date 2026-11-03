@@ -19,7 +19,11 @@ export function crossSell(input: ProjectInput): Suggestion[] {
     if (!has(s.id) && !out.some((x) => x.id === s.id)) out.push(s);
   };
 
-  if (has("existing-conditions") || has("point-cloud")) {
+  if (has("virtual-tour")) {
+    push({ id: "point-cloud", label: "LiDAR scan", why: "Do you need measured data? A LiDAR scan adds accurate geometry to the tour." });
+  }
+  if (has("point-cloud")) {
+    push({ id: "virtual-tour", label: "Virtual tour", why: "Captured alongside the LiDAR scan for a visual walkthrough." });
     push({ id: "3d-model", label: "Revit model", why: "The same capture can be modeled into BIM." });
     push({ id: "cad-floor-plans", label: "CAD floor plans", why: "2D plans come from the same point cloud." });
   }
@@ -38,8 +42,8 @@ export function crossSell(input: ProjectInput): Suggestion[] {
   if (input.projectType === "roof" || input.projectType === "site") {
     push({ id: "existing-conditions", label: "Ground LiDAR pass", why: "Measured detail where aerial data thins out." });
   }
-  if (sf != null && sf >= 25000) {
-    push({ id: "progress-documentation", label: "Progress documentation", why: "Dated records across a long programme." });
+  if (sf != null && sf >= 25000 && !has("insurance-record")) {
+    push({ id: "progress-documentation", label: "Site progress photography", why: "Dated records across a long programme." });
   }
 
   return out.slice(0, 3);

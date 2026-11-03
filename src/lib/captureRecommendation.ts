@@ -155,7 +155,7 @@ export function recommendCapture(input: ProjectInput): Recommendation {
   if (has(d, "cad-floor-plans")) deliverables.push("2D CAD plans, sections and elevations (DWG + PDF)");
   if (has(d, "virtual-tour")) deliverables.push("Navigable virtual tour");
   if (has(d, "insurance-record")) deliverables.push("Record documentation set");
-  if (has(d, "progress-documentation")) deliverables.push("Dated progress capture");
+  if (has(d, "progress-documentation")) deliverables.push("Site progress photography");
   if (aerialRequested || exteriorHeavy) deliverables.push("Orthomosaic and aerial site model");
   if (deliverables.length === 0) deliverables.push("Scope to be confirmed on the review call");
 
