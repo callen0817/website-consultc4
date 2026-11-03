@@ -176,7 +176,7 @@ const serviceLd = (name: string, path: string, description: string, serviceType:
 });
 
 const CORE_SERVICES = [
-  "/services/3d-laser-scanning", "/services/lidar-scanning", "/services/reality-capture", "/services/scan-to-bim",
+  "/services/3d-laser-scanning", "/services/reality-capture", "/services/scan-to-bim",
   "/services/point-cloud-to-bim", "/services/point-cloud-to-cad", "/services/existing-conditions",
   "/services/as-built-documentation", "/services/matterport", "/services/drone-photogrammetry",
 ];
@@ -315,7 +315,7 @@ export const ProgressCapturePage = () => {
       </Block>
       <Block title="Capture technology">
         <p className="mb-6">You don't choose the hardware. C4 selects the method — 3D laser scanning, LiDAR, mobile mapping, Matterport, photography or drone photogrammetry — based on conditions, accuracy, frequency, access, site size and deliverables.</p>
-        <LinkGrid paths={["/services/3d-laser-scanning", "/services/lidar-scanning", "/services/reality-capture", "/services/matterport", "/services/drone-photogrammetry", "/services/existing-conditions"]} />
+        <LinkGrid paths={["/services/3d-laser-scanning", "/services/reality-capture", "/services/matterport", "/services/drone-photogrammetry", "/services/existing-conditions"]} />
       </Block>
       <Block title="Multiple projects. One documentation standard.">
         <p>Running several active projects? Progress Capture combines with Portfolio Capture to coordinate recurring capture across multiple locations under one standard.</p>

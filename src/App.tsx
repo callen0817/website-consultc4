@@ -66,6 +66,7 @@ const App = () => (
         <Route path="/services/progress-capture" element={<ProgressCapturePage />} />
         <Route path="/services/point-cloud-to-bim" element={<Navigate to="/services/scan-to-bim" replace />} />
         <Route path="/services/point-cloud-to-cad" element={<Navigate to="/services/scan-to-cad" replace />} />
+        <Route path="/services/lidar-scanning" element={<Navigate to="/services/3d-laser-scanning" replace />} />
         <Route path="/services/:slug" element={<ServicePage />} />
         <Route path="/remote-bim" element={<RemotePage slug="remote-bim" />} />
         <Route path="/remote-scan-to-bim" element={<RemotePage slug="remote-scan-to-bim" />} />

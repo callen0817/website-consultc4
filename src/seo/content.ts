@@ -141,7 +141,7 @@ export const SERVICES: ServiceContent[] = [
     h1: "3D laser scanning services",
     lede: "Measure the building once, accurately, and give every discipline the same record to work from.",
     what:
-      "3D laser scanning records millions of measured points across a space to create a point cloud — a precise digital record of existing conditions. C4 uses terrestrial scanning for high-accuracy stationary capture and mobile mapping for speed across large areas.",
+      "LiDAR (light detection and ranging) measures distance with laser pulses. Terrestrial LiDAR scanners, such as the Leica RTC360, capture from fixed positions for high-accuracy detail. Mobile mapping systems, such as the NavVis VLX or Hovermap, capture while moving — faster across large floors, campuses and complex spaces.",
     when: [
       "Before design on any renovation, addition or fit-out",
       "Documenting complex geometry, millwork, structure or MEP",
@@ -153,7 +153,7 @@ export const SERVICES: ServiceContent[] = [
     deliverables: ["Registered point cloud (E57, ReCap RCP/RCS)", "CAD drawings or BIM model when scoped", "Imagery captured during scanning where available"],
     accuracy: ACCURACY,
     projectTypes: ["Commercial buildings", "Residential", "Healthcare", "Industrial facilities", "Historic structures"],
-    related: ["/services/lidar-scanning", "/services/scan-to-bim", "/services/reality-capture", "/resources/how-accurate-is-3d-laser-scanning", "/services/progress-capture"],
+    related: ["/services/scan-to-bim", "/services/reality-capture", "/resources/how-accurate-is-3d-laser-scanning", "/services/progress-capture"],
     work: ["fisher-island-luxury-residential-scan-to-bim", "woodward-camp-campus-reality-capture", "shattuck-hospital-mep-scan-to-bim"],
     faqs: [
       { q: "How accurate is 3D laser scanning?", a: ACCURACY },
@@ -162,39 +162,6 @@ export const SERVICES: ServiceContent[] = [
     ],
     image: "lidar",
     imageAlt: "Laser scan point cloud of a building interior",
-  },
-  {
-    slug: "lidar-scanning",
-    path: "/services/lidar-scanning",
-    kind: "service",
-    name: "LiDAR Scanning",
-    title: "LiDAR Scanning Services for Buildings & Sites | C4 Consulting",
-    description:
-      "Terrestrial and mobile LiDAR scanning for existing conditions, design and coordination. C4 selects the method and delivers point cloud, CAD or BIM.",
-    eyebrow: "LiDAR scanning",
-    h1: "LiDAR scanning",
-    lede: "Terrestrial and mobile LiDAR for buildings, interiors and sites — chosen to fit the project, not the other way around.",
-    what:
-      "LiDAR (light detection and ranging) measures distance with laser pulses. Terrestrial LiDAR scanners, such as the Leica RTC360, capture from fixed positions for high-accuracy detail. Mobile mapping systems, such as the NavVis VLX or Hovermap, capture while moving — faster across large floors, campuses and complex spaces.",
-    when: [
-      "Existing-conditions capture for design and renovation",
-      "Large floor plates or campuses where speed matters",
-      "Hard-to-reach, confined or high areas",
-      "Coordination and clash checking against real conditions",
-    ],
-    c4Does: ["Compares terrestrial and mobile approaches for your site", "Combines methods where one alone isn't the best fit", "Registers all capture into one coordinated point cloud", "Delivers data or carries it through to CAD/BIM"],
-    inputs: ["Site size and type", "Access, occupancy and safety constraints", "Target deliverables"],
-    deliverables: ["Registered point cloud", "CAD or BIM on request", "Coverage notes"],
-    accuracy: ACCURACY,
-    projectTypes: ["Campus and mixed-use", "Industrial", "Healthcare", "Commercial"],
-    related: ["/services/3d-laser-scanning", "/resources/terrestrial-lidar-vs-mobile-mapping", "/services/scan-to-bim", "/services/drone-photogrammetry"],
-    work: ["woodward-camp-campus-reality-capture", "shattuck-hospital-mep-scan-to-bim"],
-    faqs: [
-      { q: "Terrestrial or mobile LiDAR — which is better?", a: "Neither in general. Terrestrial scanning favors precision and detail; mobile mapping favors speed and coverage. C4 recommends one or a combination based on the site and deliverables." },
-      { q: "Is LiDAR the same as 3D laser scanning?", a: "In building documentation the terms are used largely interchangeably — both refer to laser-based measurement that produces a point cloud." },
-    ],
-    image: "interior",
-    imageAlt: "Building interior captured with LiDAR scanning",
   },
   {
     slug: "reality-capture",
@@ -224,7 +191,7 @@ export const SERVICES: ServiceContent[] = [
     slug: "existing-conditions",
     path: "/services/existing-conditions",
     kind: "service",
-    name: "Existing Conditions Survey",
+    name: "Existing Conditions",
     title: "Existing Conditions Surveys & Models | C4 Consulting",
     description:
       "Measured existing-conditions documentation for design, renovation and coordination — point cloud, CAD drawings or BIM, from a C4 site capture.",
@@ -252,7 +219,7 @@ export const SERVICES: ServiceContent[] = [
     slug: "as-built-documentation",
     path: "/services/as-built-documentation",
     kind: "service",
-    name: "As-Built Documentation",
+    name: "As-Built",
     title: "As-Built Documentation & Record Models | C4 Consulting",
     description:
       "Measured as-built documentation for owners, contractors and facility teams — point clouds, record drawings and BIM of what was actually built.",
@@ -317,7 +284,7 @@ export const SERVICES: ServiceContent[] = [
     inputs: ["Site location", "Areas to capture", "Known airspace or property restrictions"],
     deliverables: ["Orthomosaic maps", "Photogrammetry 3D models", "Aerial imagery", "Integration with point cloud, CAD or BIM"],
     projectTypes: ["Roofs", "Sites and landscape", "Campuses", "Exterior facades"],
-    related: ["/services/reality-capture", "/services/lidar-scanning", "/services/existing-conditions", "/services/progress-capture"],
+    related: ["/services/reality-capture", "/services/existing-conditions", "/services/progress-capture"],
     work: ["woodward-camp-campus-reality-capture"],
     faqs: [
       { q: "Can you fly anywhere?", a: "No. Drone capture happens only where airspace rules, property permissions and site conditions allow it. Where flight isn't possible, C4 proposes ground-based alternatives." },
@@ -477,7 +444,7 @@ export const LOCATIONS: LocationContent[] = [
     intro: "C4 serves Miami and South Florida, including luxury residential work such as its Fisher Island documentation project.",
     serviceArea: "Miami and South Florida",
     projectTypes: ["Luxury residential and condominium renovation", "Hospitality", "Coastal commercial properties", "Roof and exterior documentation"],
-    services: ["/services/lidar-scanning", "/services/scan-to-bim", "/services/drone-photogrammetry", "/services/matterport"],
+    services: ["/services/scan-to-bim", "/services/drone-photogrammetry", "/services/matterport"],
     work: ["fisher-island-luxury-residential-scan-to-bim"],
   },
   {
@@ -488,7 +455,7 @@ export const LOCATIONS: LocationContent[] = [
     intro: "C4 serves the Atlanta metro area with on-site capture and BIM/CAD production.",
     serviceArea: "The Atlanta metro area",
     projectTypes: ["Commercial and office", "Institutional and campus", "Industrial and warehouse", "Retail"],
-    services: ["/services/3d-laser-scanning", "/services/scan-to-bim", "/services/existing-conditions", "/services/lidar-scanning"],
+    services: ["/services/3d-laser-scanning", "/services/scan-to-bim", "/services/existing-conditions"],
     work: [],
   },
   {
@@ -499,7 +466,7 @@ export const LOCATIONS: LocationContent[] = [
     intro: "C4 serves the Houston area, where large facilities and complex MEP make measured existing conditions valuable before any change.",
     serviceArea: "The Houston metro area",
     projectTypes: ["Industrial facilities", "Healthcare", "Commercial", "Storm-related repair and documentation"],
-    services: ["/services/3d-laser-scanning", "/services/lidar-scanning", "/services/scan-to-bim", "/services/as-built-documentation"],
+    services: ["/services/3d-laser-scanning", "/services/scan-to-bim", "/services/as-built-documentation"],
     work: ["shattuck-hospital-mep-scan-to-bim"],
   },
   {
@@ -551,7 +518,7 @@ export const CASE_STUDIES: CaseStudyContent[] = [
     h1: "Woodward Camp: campus-scale reality capture",
     approach: ["LiDAR capture of buildings and outdoor facilities", "Photogrammetry for site coverage", "Matterport capture for a navigable twin", "Federated model across both campuses"],
     deliverables: ["Measured archival record", "Navigable spatial twin"],
-    services: ["/services/reality-capture", "/services/lidar-scanning", "/services/matterport", "/services/drone-photogrammetry"],
+    services: ["/services/reality-capture", "/services/matterport", "/services/drone-photogrammetry"],
   },
   {
     slug: "shattuck-hospital-mep-scan-to-bim",
@@ -573,7 +540,7 @@ export interface ResourceContent {
   description: string;
   h1: string;
   summary: string;
-  sections: { h: string; p: string[] }[];
+  sections: { h: string; p: string[]; image?: { src: "lod"; alt: string } }[];
   related: string[];
 }
 
@@ -606,19 +573,18 @@ export const RESOURCES: ResourceContent[] = [
       { h: "What affects accuracy", p: ["Equipment: terrestrial scanners like the Leica RTC360 capture from fixed positions with high precision; mobile mapping systems like the NavVis VLX trade some precision for speed and coverage.", "Registration: how well individual scans are tied together determines how errors accumulate across a building.", "Conditions: reflective, dark or moving surfaces, clutter and limited line of sight all affect results.", "Modeling: a BIM model is an interpretation of the point cloud. Walls are modeled as planes even when the real wall is not perfectly flat, so modeled geometry is only as precise as the LOD and modeling rules allow."] },
       { h: "Ask the right question", p: ["Instead of asking for the highest possible accuracy, tell your provider what the data is for — fabrication, coordination, design or visual record. That determines the method, the tolerance worth paying for and the deliverable."] },
     ],
-    related: ["/services/3d-laser-scanning", "/resources/terrestrial-lidar-vs-mobile-mapping", "/services/lidar-scanning"],
+    related: ["/services/3d-laser-scanning", "/resources/terrestrial-lidar-vs-mobile-mapping"],
   },
   {
     slug: "e57-vs-rcp-vs-rcs",
     path: "/resources/e57-vs-rcp-vs-rcs",
-    title: "E57 vs RCP vs RCS for Scan-to-BIM | C4 Consulting",
-    description: "The difference between E57, RCP and RCS point-cloud files, and which to send for point cloud to BIM or CAD work.",
-    h1: "E57 vs RCP vs RCS for Scan-to-BIM",
+    title: "RCP vs RCS for Scan-to-BIM | C4 Consulting",
+    description: "The difference between RCP and RCS point-cloud files, and which to send for point cloud to BIM or CAD work.",
+    h1: "RCP vs RCS for Scan-to-BIM",
     summary: "Which point-cloud file to send when you want a BIM model or CAD drawings made from your scan.",
     sections: [
-      { h: "E57", p: ["E57 is a vendor-neutral, open file format for 3D imaging data, standardized by ASTM (E2807). Most scanners and processing software can export it, which makes it the safest format for exchanging point clouds between companies and software."] },
       { h: "RCS and RCP", p: ["RCS and RCP are Autodesk ReCap formats. An RCS file holds an individual scan; an RCP is a ReCap project file that references a set of RCS scans. Revit and other Autodesk tools link to RCP/RCS directly."] },
-      { h: "What to send C4", p: ["For point cloud to BIM or CAD, send a registered E57 export, or a ReCap RCP project together with all of its referenced RCS files. An RCP on its own is only an index — without the RCS files it contains no points.", "If your data is in another format, describe it first and C4 will confirm whether it can be used."] },
+      { h: "What to send C4", p: ["For point cloud to BIM or CAD, send a registered ReCap RCP project together with all of its referenced RCS files. An RCP on its own is only an index — without the RCS files it contains no points.", "If your data is in another format, describe it first and C4 will confirm whether it can be used."] },
     ],
     related: ["/services/scan-to-bim", "/remote-point-cloud-to-bim", "/remote-point-cloud-to-cad"],
   },
@@ -630,7 +596,7 @@ export const RESOURCES: ResourceContent[] = [
     h1: "LOD 200 vs LOD 300 vs LOD 350 for existing conditions",
     summary: "How to choose a level of development for an existing-conditions model.",
     sections: [
-      { h: "What LOD means", p: ["Level of development (LOD) describes how reliable and detailed each model element is. It's commonly referenced through the BIMForum LOD Specification. For existing conditions, LOD describes how closely modeled elements represent what was captured."] },
+      { h: "What LOD means", p: [], image: { src: "lod", alt: "BIM LOD levels diagram showing a structural frame progressing from LOD 100 conceptual massing to LOD 500 field-verified as-built" } },
       { h: "LOD 200", p: ["Elements are generic placeholders with approximate size, shape and location. Suitable for massing, early feasibility and space planning."] },
       { h: "LOD 300", p: ["Elements are modeled with specific size, shape, location and orientation. This is the typical baseline for design development on renovation work, and C4 typically models existing conditions at LOD 300+ depending on scope."] },
       { h: "LOD 350", p: ["Adds the interfaces between elements and systems — connections, supports and clearances. Useful where new work must coordinate tightly with existing structure or MEP."] },
@@ -648,7 +614,7 @@ export const RESOURCES: ResourceContent[] = [
     sections: [
       { h: "Matterport", p: ["Matterport (C4 uses the Pro3) produces a navigable, photographic 3D tour. It's excellent for visual documentation, progress records, remote familiarization and property presentation."] },
       { h: "3D laser scanning", p: ["Laser scanning produces a dense measured point cloud intended for CAD, BIM, coordination and fabrication — work where tolerance matters."] },
-      { h: "Which do you need?", p: ["If the question is \"what does it look like?\", Matterport is often enough. If the question is \"exactly where is it?\", use laser scanning. Many projects use both: laser scanning for design data and Matterport so everyone can see the space."] },
+      { h: "Which do you need?", p: ["3D laser scanning delivers highly accurate point clouds for model and CAD reproduction of the surveyed space, while Matterport provides high-quality visual evidence of the captured site. Both can provide images and point clouds, but which you use should be based on the deliverable required.", "If the question is \"what does it look like?\", Matterport is often enough. If the question is \"exactly where is it?\", use laser scanning. Many projects use both: laser scanning for design data and Matterport so everyone can see the space."] },
     ],
     related: ["/services/matterport", "/services/3d-laser-scanning", "/services/reality-capture"],
   },
@@ -660,11 +626,11 @@ export const RESOURCES: ResourceContent[] = [
     h1: "Terrestrial LiDAR vs mobile mapping",
     summary: "Stationary precision or moving speed — and why many projects use both.",
     sections: [
-      { h: "Terrestrial LiDAR", p: ["A terrestrial scanner, such as the Leica RTC360, is set up at a series of fixed positions. It favors precision and detail and suits millwork, structure, MEP and facades."] },
-      { h: "Mobile mapping", p: ["Mobile systems, such as the NavVis VLX (wearable) or Hovermap, capture continuously while moving. They favor speed and coverage across large floors, campuses and complex circulation."] },
-      { h: "Choosing", p: ["C4 recommends the method — or a combination — based on the deliverable, required tolerance, site size and access. You don't need to choose the equipment yourself."] },
+      { h: "Terrestrial LiDAR", p: ["Terrestrial LiDAR provides a dataset anchored by the numerous tripod positions of the scanning device that make up the final point cloud."] },
+      { h: "SLAM mobile mapping", p: ["SLAM mapping uses real-time, relative point-to-point calculations to generate its point cloud."] },
+      { h: "Choosing", p: ["While there used to be a decision of speed vs accuracy, present-day SLAM hardware has closed the accuracy gap to the point where which device you use is more a matter of preference, speed and availability.", "Even structured datasets, which were once only possible through terrestrial scanning, can be generated from SLAM scans through software. This is necessary for integration with drone photogrammetry and other data."] },
     ],
-    related: ["/services/lidar-scanning", "/services/3d-laser-scanning", "/resources/how-accurate-is-3d-laser-scanning"],
+    related: ["/services/3d-laser-scanning", "/resources/how-accurate-is-3d-laser-scanning"],
   },
   {
     slug: "how-to-prepare-for-a-3d-laser-scanning-survey",
@@ -674,9 +640,9 @@ export const RESOURCES: ResourceContent[] = [
     h1: "How to prepare for a 3D laser scanning survey",
     summary: "A short checklist that makes capture faster and the data more complete.",
     sections: [
-      { h: "Before the visit", p: ["Define the scope: which floors, rooms, exterior areas and systems.", "Name the deliverable: point cloud, CAD, BIM, tour — and who will use it.", "Share any existing drawings for reference and note known changes.", "Tell C4 about occupancy, security, working hours and restricted areas."] },
-      { h: "On the day", p: ["Provide access to every area in scope, including keys, ceilings and roofs where needed.", "Reduce clutter and movement where practical — scanners record what they can see.", "Lift ceiling tiles in advance if above-ceiling conditions are in scope and permitted."] },
-      { h: "After capture", p: ["Confirm any areas that could not be accessed so they are noted in the deliverable, rather than assumed."] },
+      { h: "Check the weather", p: ["First, check the weather to make sure capture is possible, especially in inclement weather where exterior scans are needed."] },
+      { h: "Make the site safe and accessible", p: ["Make sure the areas to be scanned are safe, open, well lit and accessible. While light is not needed for LiDAR to work, it is necessary for the images and colorization of the scan, and for the safety of the operator."] },
+      { h: "Prep to save time", p: ["Have any crawlspaces opened and ceiling tiles lifted ahead of time so the technician can complete their scope.", "Keep as few people and obstacles on site as possible for the most efficient capture."] },
     ],
     related: ["/services/3d-laser-scanning", "/services/existing-conditions", "/services/scan-to-bim"],
   },
