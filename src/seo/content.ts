@@ -581,7 +581,7 @@ export const RESOURCES: ResourceContent[] = [
     title: "RCP vs RCS for Scan-to-BIM | C4 Consulting",
     description: "The difference between RCP and RCS point-cloud files, and which to send for point cloud to BIM or CAD work.",
     h1: "RCP vs RCS for Scan-to-BIM",
-    summary: "Which point-cloud file to send when you want a BIM model or CAD drawings made from your scan.",
+    summary: "The difference between RCP and RCS point-cloud files, and which to send for Scan-to-BIM or CAD work.",
     sections: [
       { h: "RCS and RCP", p: ["RCS and RCP are Autodesk ReCap formats. An RCS file holds an individual scan; an RCP is a ReCap project file that references a set of RCS scans. Revit and other Autodesk tools link to RCP/RCS directly."] },
       { h: "What to send C4", p: ["For point cloud to BIM or CAD, send a registered ReCap RCP project together with all of its referenced RCS files. An RCP on its own is only an index — without the RCS files it contains no points.", "If your data is in another format, describe it first and C4 will confirm whether it can be used."] },
@@ -594,7 +594,7 @@ export const RESOURCES: ResourceContent[] = [
     title: "LOD 200 vs 300 vs 350 for Existing Conditions | C4 Consulting",
     description: "What LOD 200, 300 and 350 mean for existing-conditions BIM models, and how to choose the right level for your project.",
     h1: "LOD 200 vs LOD 300 vs LOD 350 for existing conditions",
-    summary: "How to choose a level of development for an existing-conditions model.",
+    summary: "A diagram of LOD 100 through 500, and how to choose the right level of development for an existing-conditions model.",
     sections: [
       { h: "What LOD means", p: [], image: { src: "lod", alt: "BIM LOD levels diagram showing a structural frame progressing from LOD 100 conceptual massing to LOD 500 field-verified as-built" } },
       { h: "LOD 200", p: ["Elements are generic placeholders with approximate size, shape and location. Suitable for massing, early feasibility and space planning."] },
@@ -610,7 +610,7 @@ export const RESOURCES: ResourceContent[] = [
     title: "3D Laser Scanning vs Matterport | C4 Consulting",
     description: "When to use 3D laser scanning, when Matterport is enough, and when to combine them for existing-conditions projects.",
     h1: "3D laser scanning vs Matterport",
-    summary: "Both capture spaces in 3D, but they answer different questions.",
+    summary: "3D laser scanning delivers highly accurate point clouds for model and CAD reproduction of the surveyed space, while Matterport provides high-quality visual evidence of the captured site.",
     sections: [
       { h: "Matterport", p: ["Matterport (C4 uses the Pro3) produces a navigable, photographic 3D tour. It's excellent for visual documentation, progress records, remote familiarization and property presentation."] },
       { h: "3D laser scanning", p: ["Laser scanning produces a dense measured point cloud intended for CAD, BIM, coordination and fabrication — work where tolerance matters."] },
