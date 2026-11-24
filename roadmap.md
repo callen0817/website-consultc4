@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Migrate C4 to an independently managed backend without interrupting production; blocked on destination project access and the user-generated full database export. Keep replacement outreach schedules disabled until a verified cutover.
+
 - [x] Consolidate admin navigation into Opportunities, Projects, Outreach, and Templates; fold source views into Opportunities filters, retain SEO/Users, explain sections, and verify signed-in navigation without changing automation or data.
 
 - [x] Add the authorized Artificial Vision partner/reseller section to Home and Resources with authentic logo and verified website link.
