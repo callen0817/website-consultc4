@@ -1,17 +1,16 @@
 import lodDiagram from "@/assets/bim-lod-progression.png.asset.json";
 import { useEffect } from "react";
-import { Helmet } from "react-helmet-async";
 import { Link, Navigate, useParams } from "react-router-dom";
 import V2Layout, { V2Cta } from "@/components/v2/V2Layout";
 import ArtificialVisionPartner from "@/components/v2/ArtificialVisionPartner";
 import { captureAttribution, trackEvent } from "@/lib/funnel";
 import { deployments } from "@/data/deployments";
 import {
-  SERVICES, REMOTE, LOCATIONS, CASE_STUDIES, RESOURCES, PHYSICAL_NOTE, SITE,
+  SERVICES, REMOTE, LOCATIONS, CASE_STUDIES, RESOURCES, PHYSICAL_NOTE, SITE, CONTENT_UPDATED,
   labelFor, type ServiceContent,
 } from "@/seo/content";
 import { IMAGES } from "@/seo/images";
-import { JsonLd, breadcrumb, provider } from "@/seo/Seo";
+import { JsonLd, SeoMeta, breadcrumb, provider } from "@/seo/Seo";
 
 /* ------------------------------------------------------------ primitives */
 
@@ -182,7 +181,18 @@ export const ServicesIndex = () => {
   const crumbs = [{ name: "Home", path: "/" }, { name: "Services", path: "/services" }];
   return (
     <V2Layout>
-      <JsonLd data={breadcrumb(crumbs)} />
+      <JsonLd
+        data={[
+          {
+            "@context": "https://schema.org",
+            "@type": "CollectionPage",
+            name: "Reality capture and BIM services",
+            url: `${SITE}/services`,
+            description: "C4's reality capture and BIM services: 3D laser scanning, LiDAR, Scan-to-BIM, point cloud to BIM and CAD, Matterport, drone and existing conditions.",
+          },
+          breadcrumb(crumbs),
+        ]}
+      />
       <Hero eyebrow="Services" h1="Reality capture and BIM services" lede="On-site capture where C4 operates. Remote BIM and CAD production anywhere." crumbs={crumbs} />
       <section className="border-b border-panel-border">
         <div className="mx-auto max-w-6xl px-6 py-14">
@@ -224,7 +234,18 @@ export const LocationsIndex = () => {
   const crumbs = [{ name: "Home", path: "/" }, { name: "Locations", path: "/locations" }];
   return (
     <V2Layout>
-      <JsonLd data={breadcrumb(crumbs)} />
+      <JsonLd
+        data={[
+          {
+            "@context": "https://schema.org",
+            "@type": "CollectionPage",
+            name: "Service Areas: Where C4 Captures On Site",
+            url: `${SITE}/locations`,
+            description: "Markets where C4 provides on-site reality capture — Washington DC, New York, Miami, Atlanta, Houston and Los Angeles — plus remote BIM worldwide.",
+          },
+          breadcrumb(crumbs),
+        ]}
+      />
       <Hero eyebrow="Service areas" h1="Where C4 captures on site" lede="C4 provides physical capture in the markets below, and remote BIM/CAD production for customers anywhere." crumbs={crumbs} />
       <Block title="Markets C4 serves"><LinkGrid paths={LOCATIONS.map((l) => l.path)} /></Block>
       <Block title="Outside these areas?">
@@ -277,7 +298,21 @@ export const ProjectPage = () => {
   const crumbs = [{ name: "Home", path: "/" }, { name: "Work", path: "/work" }, { name: d.name, path: c.path }];
   return (
     <V2Layout>
-      <JsonLd data={breadcrumb(crumbs)} />
+      <JsonLd
+        data={[
+          {
+            "@context": "https://schema.org",
+            "@type": "CreativeWork",
+            name: c.h1,
+            headline: c.h1,
+            description: c.description,
+            url: `${SITE}${c.path}`,
+            author: provider,
+            publisher: provider,
+          },
+          breadcrumb(crumbs),
+        ]}
+      />
       <Hero eyebrow={d.sector} h1={c.h1} lede={d.subtitle ?? ""} crumbs={crumbs} image={d.image} alt={d.alt} />
       {c.location && <Block title="Location"><p>{c.location}</p></Block>}
       {d.challenge && <Block title="Challenge"><p>{d.challenge}</p></Block>}
@@ -297,7 +332,18 @@ export const ResourcesIndex = () => {
   const crumbs = [{ name: "Home", path: "/" }, { name: "Resources", path: "/resources" }];
   return (
     <V2Layout>
-      <JsonLd data={breadcrumb(crumbs)} />
+      <JsonLd
+        data={[
+          {
+            "@context": "https://schema.org",
+            "@type": "CollectionPage",
+            name: "Resources: Scan-to-BIM & Laser Scanning Guides",
+            url: `${SITE}/resources`,
+            description: "Practical guides on Scan-to-BIM, laser scanning accuracy, point-cloud file formats, LOD and choosing capture methods.",
+          },
+          breadcrumb(crumbs),
+        ]}
+      />
       <Hero eyebrow="Resources" h1="Scan-to-BIM and laser scanning guides" lede="Short, practical answers to the questions teams ask before a capture or modeling project." crumbs={crumbs} />
       <section className="mx-auto max-w-6xl px-6 py-14">
         <ul className="border-t border-panel-border">
@@ -327,7 +373,7 @@ export const ResourcePage = () => {
     <V2Layout>
       <JsonLd
         data={[
-          { "@context": "https://schema.org", "@type": "Article", headline: a.h1, description: a.description, url: `${SITE}${a.path}`, mainEntityOfPage: `${SITE}${a.path}`, author: provider, publisher: provider, dateModified: "2026-09-24" },
+          { "@context": "https://schema.org", "@type": "Article", headline: a.h1, description: a.description, url: `${SITE}${a.path}`, mainEntityOfPage: `${SITE}${a.path}`, author: provider, publisher: provider, dateModified: CONTENT_UPDATED },
           breadcrumb(crumbs),
         ]}
       />
@@ -362,7 +408,11 @@ export const ResourcePage = () => {
 
 export const BrandedNotFound = () => (
   <V2Layout>
-    <Helmet><title>Page not found | C4 Consulting</title><meta name="robots" content="noindex" /></Helmet>
+    <SeoMeta
+      title="Page not found | C4 Consulting"
+      description="The requested page could not be found on consultc4.com. Explore C4 Consulting's reality capture, 3D laser scanning and Scan-to-BIM services."
+      noindex
+    />
     <section className="mx-auto max-w-3xl px-6 pb-24 pt-36">
       <p className="mono text-[11px] uppercase tracking-[0.2em] text-accent">404</p>
       <h1 className="mt-5 font-display text-4xl tracking-tight sm:text-6xl">This page isn't here.</h1>

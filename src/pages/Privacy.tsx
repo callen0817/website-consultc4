@@ -1,4 +1,8 @@
 import SiteLayout from "@/components/SiteLayout";
+import { SITE } from "@/seo/content";
+import { JsonLd, breadcrumb } from "@/seo/Seo";
+
+const crumbs = [{ name: "Home", path: "/" }, { name: "Privacy Policy", path: "/privacy" }];
 
 const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
   <section className="mt-12 border-t border-border pt-8">
@@ -9,6 +13,18 @@ const Section = ({ title, children }: { title: string; children: React.ReactNode
 
 const Privacy = () => (
   <SiteLayout>
+    <JsonLd
+      data={[
+        {
+          "@context": "https://schema.org",
+          "@type": "WebPage",
+          name: "Privacy Policy | C4 Consulting",
+          url: `${SITE}/privacy`,
+          description: "How C4 Consulting collects and uses information submitted through consultc4.com.",
+        },
+        breadcrumb(crumbs),
+      ]}
+    />
 
     <div className="container mx-auto max-w-3xl px-6 py-20">
       <p className="mono text-[11px] uppercase tracking-[0.16em] text-accent">Legal</p>

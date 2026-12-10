@@ -38,11 +38,13 @@ South Florida, Orlando, Fort Myers and Cape Coral, Las Vegas, Los Angeles, Portl
 Caribbean.
 
 ## Pages
-- / — Construction intelligence infrastructure overview
-- /capabilities — capability platform index
-- /capabilities/reality-capture, /capabilities/bim-intelligence,
-  /capabilities/digital-twins, /capabilities/construction-automation,
-  /capabilities/technology-strategy
-- /projects — deployments
-- /about — founder, certification, affiliations
-- /contact — deployment intake
+- / — Reality capture, 3D laser scanning and Scan-to-BIM overview
+- /services — Services index (3D laser scanning, Scan-to-BIM, Scan-to-CAD, existing conditions, as-built, Matterport, drone photogrammetry, progress capture, portfolio capture)
+- /remote-bim — Remote BIM and CAD production from supplied point clouds worldwide
+- /locations — Service areas (Washington DC, New York, Miami, Atlanta, Houston, Los Angeles)
+- /work — Selected work and case studies (/projects/fisher-island-luxury-residential-scan-to-bim, /projects/woodward-camp-campus-reality-capture, /projects/shattuck-hospital-mep-scan-to-bim)
+- /resources — Practical Scan-to-BIM and laser scanning guides
+- /capabilities — Capability platform index (/capabilities/reality-capture, /capabilities/bim-intelligence, /capabilities/digital-twins, /capabilities/construction-automation, /capabilities/technology-strategy)
+- /about — Founder, certification, affiliations
+- /contact — Project inquiry and contact
+- /sitemap.xml — Full XML sitemap of indexable canonical URLs

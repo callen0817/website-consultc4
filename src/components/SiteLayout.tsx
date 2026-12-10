@@ -172,7 +172,7 @@ const SiteLayout = ({ children }: { children: React.ReactNode }) => {
 
         <div className="border-t border-panel-border">
           <div className="container mx-auto px-6 py-6 flex flex-col sm:flex-row gap-2 justify-between mono text-[11px] tracking-[0.08em] text-panel-muted">
-            <p>© {new Date().getFullYear()} C4 Consulting</p>
+            <p>© <span suppressHydrationWarning>{new Date().getFullYear()}</span> C4 Consulting</p>
             <p>
               DMV · NYC · Dallas–Fort Worth · Miami · Orlando · Fort Myers · Las
               Vegas · Los Angeles · Portland · Caribbean

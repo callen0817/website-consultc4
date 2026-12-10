@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { useLocation } from "react-router-dom";
-import { Helmet } from "react-helmet-async";
+import { SeoMeta } from "@/seo/Seo";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import ServiceCard from "@/components/ServiceCard";
@@ -165,14 +165,12 @@ const Index = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <Helmet>
-        <title>LiDAR Scanning, Matterport & BIM Services | C4 Consulting Shop</title>
-        <meta name="description" content="Book LiDAR scanning, Matterport, drone reality capture, photogrammetry, BIM (3D modeling), and the AV scanAR. NMSDC-certified, serving government, data centers, industrial, and high-end residential across the DMV, NYC, LA, Dallas–Fort Worth, Miami &amp; South Florida, Fort Myers, Cape Coral, Orlando, Portland, Las Vegas, and the Caribbean." />
-        <link rel="canonical" href="https://scanar.lovable.app/shop" />
-        <meta property="og:title" content="LiDAR Scanning, Matterport & BIM Services | C4 Consulting Shop" />
-        <meta property="og:description" content="Book reality capture and BIM services from an NMSDC-certified firm — LiDAR, Matterport, drone, and the AV scanAR for government, data center, industrial, and high-end residential projects." />
-        <meta property="og:url" content="https://scanar.lovable.app/shop" />
-      </Helmet>
+      <SeoMeta
+        title="LiDAR Scanning, Matterport & BIM Services | C4 Consulting Shop"
+        description="Book LiDAR scanning, Matterport, drone reality capture, photogrammetry, BIM (3D modeling), and AV scanAR services from C4 Consulting."
+        path="/shop"
+        noindex
+      />
       <h1 className="sr-only">LiDAR Scanning, Matterport, Reality Capture & BIM Services Shop</h1>
       {/* Header */}
       <header className="sticky top-0 z-50 bg-background text-foreground border-b border-border">

@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { Helmet } from "react-helmet-async";
 import { ArrowLeft, ArrowRight, Check, Loader2, Plus } from "lucide-react";
 import logoWhite from "@/assets/logo.png";
 import { supabase } from "@/integrations/supabase/client";
@@ -13,6 +12,7 @@ import { schedulingHref, useScheduling } from "@/lib/scheduling";
 import { COMMERCIAL } from "@/config/businessRules";
 import type { Campaign, ConfiguratorStep } from "@/config/campaigns";
 import { toast } from "@/hooks/use-toast";
+import { SeoMeta } from "@/seo/Seo";
 
 const STORAGE = "c4_configurator_state";
 
@@ -678,11 +678,12 @@ const Configurator = ({ campaign = null, embedded = false }: Props) => {
 
   return (
     <>
-      <Helmet>
-        <title>Build My Capture Plan — C4 Consulting</title>
-        <meta name="description" content="Answer a few questions and C4 will suggest the capture plan, deliverables and a preliminary estimate range." />
-        <meta name="robots" content="noindex" />
-      </Helmet>
+      <SeoMeta
+        title="Build My Capture Plan | C4 Consulting"
+        description="Answer a few questions and C4 will suggest the capture plan, deliverables and a preliminary estimate range."
+        path="/scan"
+        noindex
+      />
 
       <div className="flex min-h-[100svh] flex-col bg-panel text-panel-foreground">
         <header className="sticky top-0 z-40 border-b border-panel-border bg-panel/85 backdrop-blur-xl">

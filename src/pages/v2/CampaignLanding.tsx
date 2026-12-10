@@ -1,11 +1,11 @@
 import { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
-import { Helmet } from "react-helmet-async";
 import { ArrowRight } from "lucide-react";
 import logoWhite from "@/assets/logo.png";
 import Configurator from "./Configurator";
 import type { Campaign } from "@/config/campaigns";
 import { captureAttribution, trackEvent } from "@/lib/funnel";
+import { SeoMeta } from "@/seo/Seo";
 
 /**
  * One shared campaign landing template. Every /scan-to-bim, /lidar, /matterport,
@@ -31,10 +31,14 @@ const CampaignLanding = ({ campaign }: { campaign: Campaign }) => {
 
   return (
     <div className="bg-panel text-panel-foreground">
-      <Helmet>
-        <title>{campaign.headline} — C4 Consulting</title>
-        <meta name="description" content={campaign.supporting} />
-      </Helmet>
+      <SeoMeta
+        title={`${campaign.headline} | C4 Consulting`}
+        description={campaign.supporting}
+        path={`/${campaign.slug}`}
+        noindex
+        image={campaign.image}
+        imageAlt={campaign.imageAlt}
+      />
 
       <header className="fixed inset-x-0 top-0 z-50 border-b border-panel-border bg-panel/80 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
@@ -123,7 +127,7 @@ const CampaignLanding = ({ campaign }: { campaign: Campaign }) => {
 
       <footer className="border-t border-panel-border">
         <div className="mx-auto flex max-w-6xl flex-col gap-3 px-6 py-10 mono text-[11px] tracking-[0.12em] text-panel-muted sm:flex-row sm:justify-between">
-          <p>© {new Date().getFullYear()} C4 Consulting</p>
+          <p>© <span suppressHydrationWarning>{new Date().getFullYear()}</span> C4 Consulting</p>
           <div className="flex gap-6">
             <a href="mailto:chris@consultc4.com" className="hover:text-panel-foreground">chris@consultc4.com</a>
             <Link to="/privacy" className="hover:text-panel-foreground">Privacy</Link>

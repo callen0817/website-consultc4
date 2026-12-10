@@ -1,11 +1,26 @@
 import { Link } from "react-router-dom";
 import V2Layout, { V2Cta } from "@/components/v2/V2Layout";
 import { deployments } from "@/data/deployments";
+import { CASE_STUDIES, SITE } from "@/seo/content";
+import { JsonLd, breadcrumb } from "@/seo/Seo";
 
 const logoToken = import.meta.env.VITE_LOVABLE_CONNECTOR_LOGO_DEV_API_KEY;
+const crumbs = [{ name: "Home", path: "/" }, { name: "Selected work", path: "/work" }];
 
 const V2Work = () => (
   <V2Layout>
+    <JsonLd
+      data={[
+        {
+          "@context": "https://schema.org",
+          "@type": "CollectionPage",
+          name: "Selected Work: Reality Capture & BIM Projects",
+          url: `${SITE}/work`,
+          description: "Selected C4 projects: Fisher Island, Woodward Camp, Bel Air Bay Club, Shattuck Hospital and national retail reality capture and BIM programs.",
+        },
+        breadcrumb(crumbs),
+      ]}
+    />
 
     <section className="border-b border-panel-border">
       <div className="mx-auto max-w-6xl px-6 pb-16 pt-32 sm:pt-40">
@@ -21,7 +36,9 @@ const V2Work = () => (
     </section>
 
     <section className="mx-auto max-w-6xl px-6">
-      {deployments.map((d) => (
+      {deployments.map((d) => {
+        const study = CASE_STUDIES.find((c) => c.deploymentId === d.id);
+        return (
         <article key={d.id} className="grid gap-10 border-b border-panel-border py-16 lg:grid-cols-12 lg:gap-14">
           <div className="lg:col-span-5">
             {d.image && (
@@ -90,9 +107,18 @@ const V2Work = () => (
                 ))}
               </dl>
             )}
+            {study && (
+              <Link
+                to={study.path}
+                className="inline-flex mono text-[11px] uppercase tracking-[0.16em] text-accent hover:text-panel-foreground"
+              >
+                Read case study →
+              </Link>
+            )}
           </div>
         </article>
-      ))}
+        );
+      })}
     </section>
 
     <section className="mx-auto max-w-6xl px-6 py-24">

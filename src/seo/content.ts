@@ -12,7 +12,9 @@
 export const SITE = "https://consultc4.com";
 export const BRAND = "C4 Consulting";
 export const LEGAL_NAME = "Creative Coordinated Construction Consulting LLC";
-export const CONTENT_UPDATED = "2026-09-24";
+export const CONTENT_UPDATED = "2026-12-10";
+export const DEFAULT_OG_IMAGE = `${SITE}/og-image.jpg`;
+export const DEFAULT_OG_IMAGE_ALT = "C4 Consulting reality capture, 3D laser scanning and Scan-to-BIM";
 
 export type ImageKey =
   | "interior" | "building" | "facade" | "roof" | "site" | "landscape" | "infrastructure" | "industrial"
@@ -365,7 +367,7 @@ export const REMOTE: ServiceContent[] = [
     inputs: ["E57 or ReCap RCP/RCS", "Scope and LOD", "Templates"],
     deliverables: ["Revit model", "Review notes"],
     projectTypes: ["Multi-site retail and commercial programs", "Architects", "Owners"],
-    related: ["/services/scan-to-bim", "/remote-point-cloud-to-cad", "/resources/point-cloud-to-bim-for-architects"],
+    related: ["/services/scan-to-bim", "/remote-point-cloud-to-cad", "/resources/what-is-scan-to-bim"],
     work: [],
     faqs: [{ q: "Is there a minimum project size?", a: "Scope is reviewed per project. Describe your dataset through Scan My Property or contact C4." }],
     image: "pointcloud",
@@ -559,7 +561,7 @@ export const RESOURCES: ResourceContent[] = [
       { h: "How accurate is it?", p: [ACCURACY] },
       { h: "When is it worth it?", p: ["Scan-to-BIM pays off when existing drawings are missing or unreliable, when new work must fit precisely into existing structure, or when many consultants need one shared baseline. For simple visual documentation, a Matterport tour may be enough."] },
     ],
-    related: ["/services/scan-to-bim", "/services/scan-to-bim", "/resources/lod-200-vs-300-vs-350-existing-conditions"],
+    related: ["/services/scan-to-bim", "/services/3d-laser-scanning", "/resources/lod-200-vs-300-vs-350-existing-conditions"],
   },
   {
     slug: "how-accurate-is-3d-laser-scanning",
@@ -696,7 +698,38 @@ export const SEO_ROUTES: SeoRoute[] = [
 ];
 
 /** Routes that render but must not be indexed. */
-export const NOINDEX_PREFIXES = ["/admin", "/scan", "/shop", "/scanar"];
+export const NOINDEX_PREFIXES = ["/admin", "/research", "/scan", "/shop", "/scanar"];
+
+/** Public non-indexed routes pre-rendered at build time with route-specific meta and body HTML (never in sitemap.xml). */
+export const PUBLIC_NOINDEX_PATHS = [
+  "/scan",
+  "/scan-to-bim",
+  "/lidar",
+  "/matterport",
+  "/drone",
+  "/existing-conditions",
+  "/architects",
+  "/contractors",
+  "/property",
+  "/shop",
+  "/scanar",
+] as const;
+
+/** Legacy URLs retained as redirects without duplicating canonical entries in SEO_ROUTES or sitemap.xml. */
+export const LEGACY_REDIRECTS: Record<string, string> = {
+  "/v2": "/",
+  "/v2/scan": "/scan",
+  "/v2/work": "/work",
+  "/v2/about": "/about",
+  "/v2/contact": "/contact",
+  "/v2/capabilities": "/capabilities",
+  "/projects": "/work",
+  "/insights": "/resources",
+  "/deployments": "/work",
+  "/services/point-cloud-to-bim": "/services/scan-to-bim",
+  "/services/point-cloud-to-cad": "/services/scan-to-cad",
+  "/services/lidar-scanning": "/services/3d-laser-scanning",
+};
 
 export const findRoute = (path: string) => SEO_ROUTES.find((x) => x.path === path);
 export const allContentPaths = () => new Set(SEO_ROUTES.map((x) => x.path));

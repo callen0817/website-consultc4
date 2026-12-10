@@ -164,7 +164,7 @@ const V2Layout = ({ children }: { children: React.ReactNode }) => {
 
         <div className="border-t border-panel-border">
           <div className="mx-auto flex max-w-6xl flex-col gap-2 px-6 py-6 mono text-[11px] tracking-[0.12em] text-panel-muted sm:flex-row sm:justify-between">
-            <p>© {new Date().getFullYear()} C4 Consulting</p>
+            <p>© <span suppressHydrationWarning>{new Date().getFullYear()}</span> C4 Consulting</p>
             <p>DC · New York · Miami · Atlanta · Houston · Los Angeles · Remote BIM worldwide</p>
           </div>
         </div>

@@ -1,5 +1,9 @@
 import V2Layout, { V2Cta } from "@/components/v2/V2Layout";
 import captureIndustrial from "@/assets/capture-industrial.jpg";
+import { SITE } from "@/seo/content";
+import { JsonLd, breadcrumb } from "@/seo/Seo";
+
+const crumbs = [{ name: "Home", path: "/" }, { name: "About", path: "/about" }];
 
 const record = [
   {
@@ -35,6 +39,18 @@ const record = [
 
 const V2About = () => (
   <V2Layout>
+    <JsonLd
+      data={[
+        {
+          "@context": "https://schema.org",
+          "@type": "AboutPage",
+          name: "About C4 Consulting",
+          url: `${SITE}/about`,
+          description: "About C4 Consulting (Creative Coordinated Construction Consulting LLC), a reality capture and BIM consultancy for the built environment.",
+        },
+        breadcrumb(crumbs),
+      ]}
+    />
 
     <section className="border-b border-panel-border">
       <div className="mx-auto grid max-w-6xl items-end gap-10 px-6 pb-16 pt-32 sm:pt-40 lg:grid-cols-12">

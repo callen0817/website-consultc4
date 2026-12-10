@@ -3,6 +3,8 @@ import { ArrowRight, ArrowUpRight } from "lucide-react";
 import SiteLayout from "@/components/SiteLayout";
 import PipelineDiagram from "@/components/PipelineDiagram";
 import { capabilities, getCapability } from "@/data/capabilities";
+import { SITE } from "@/seo/content";
+import { JsonLd, breadcrumb, provider } from "@/seo/Seo";
 
 const CapabilityDetail = () => {
   const { slug } = useParams();
@@ -11,10 +13,29 @@ const CapabilityDetail = () => {
   if (!cap) return <Navigate to="/capabilities" replace />;
 
   const others = capabilities.filter((c) => c.slug !== cap.slug);
-  const url = `https://scanar.lovable.app/capabilities/${cap.slug}`;
+  const path = `/capabilities/${cap.slug}`;
+  const crumbs = [
+    { name: "Home", path: "/" },
+    { name: "Capabilities", path: "/capabilities" },
+    { name: cap.name, path },
+  ];
 
   return (
     <SiteLayout>
+      <JsonLd
+        data={[
+          {
+            "@context": "https://schema.org",
+            "@type": "Service",
+            name: cap.name,
+            serviceType: cap.name,
+            description: cap.short,
+            url: `${SITE}${path}`,
+            provider,
+          },
+          breadcrumb(crumbs),
+        ]}
+      />
 
       {/* Hero */}
       <section className="relative bg-panel text-panel-foreground overflow-hidden">
@@ -133,7 +154,7 @@ const CapabilityDetail = () => {
               </li>
             ))}
           </ul>
-          <Link to="/projects" className="link-underline mt-6">
+          <Link to="/work" className="link-underline mt-6">
             All deployments
             <ArrowUpRight className="w-4 h-4" />
           </Link>

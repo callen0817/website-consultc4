@@ -1,5 +1,9 @@
 import { Link } from "react-router-dom";
 import V2Layout from "@/components/v2/V2Layout";
+import { SITE } from "@/seo/content";
+import { JsonLd, breadcrumb } from "@/seo/Seo";
+
+const crumbs = [{ name: "Home", path: "/" }, { name: "Contact", path: "/contact" }];
 
 const V2Contact = () => {
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
@@ -24,6 +28,18 @@ const V2Contact = () => {
 
   return (
     <V2Layout>
+      <JsonLd
+        data={[
+          {
+            "@context": "https://schema.org",
+            "@type": "ContactPage",
+            name: "Contact C4 Consulting",
+            url: `${SITE}/contact`,
+            description: "Contact C4 Consulting about laser scanning, Scan-to-BIM, point cloud to BIM/CAD or remote BIM production.",
+          },
+          breadcrumb(crumbs),
+        ]}
+      />
 
       <section className="border-b border-panel-border">
         <div className="mx-auto max-w-6xl px-6 pb-16 pt-32 sm:pt-40">

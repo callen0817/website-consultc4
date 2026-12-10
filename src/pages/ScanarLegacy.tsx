@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
-import { Helmet } from "react-helmet-async";
+import { SITE } from "@/seo/content";
+import { JsonLd, SeoMeta } from "@/seo/Seo";
 import { Button } from "@/components/ui/button";
 import { 
   ArrowRight, 
@@ -37,29 +38,30 @@ const ScanarLegacy = () => {
 
   return (
     <div className="min-h-screen bg-gradient-hero text-primary-foreground overflow-x-hidden">
-      <Helmet>
-        <title>AV scanAR — LiDAR, Matterport & Reality Capture Hardware</title>
-        <meta name="description" content="The AV scanAR combines LiDAR, photogrammetry, Matterport-grade capture, and dual RTK in one wearable rig. Built for data centers, industrial, government, and high-end residential reality capture across the DMV, NYC, LA, Dallas–Fort Worth, Miami, Orlando, and the Caribbean." />
-        <link rel="canonical" href="https://scanar.lovable.app/" />
-        <meta property="og:title" content="AV scanAR — LiDAR, Matterport & Reality Capture Hardware" />
-        <meta property="og:description" content="LiDAR, photogrammetry, Matterport-grade capture, and dual RTK in one wearable rig. NMSDC-certified, serving government, data center, industrial, and high-end residential clients." />
-        <meta property="og:url" content="https://scanar.lovable.app/" />
-        <script type="application/ld+json">{`{
+      <SeoMeta
+        title="AV scanAR — LiDAR, Matterport & Reality Capture Hardware | C4 Consulting"
+        description="The AV scanAR combines LiDAR, photogrammetry, Matterport-grade capture, and dual RTK in one wearable rig for reality capture across commercial, government and industrial projects."
+        path="/scanar"
+        noindex
+      />
+      <JsonLd
+        data={{
           "@context": "https://schema.org",
           "@type": "Product",
-          "name": "AV scanAR",
-          "brand": { "@type": "Brand", "name": "C4 Consulting" },
-          "description": "Wearable reality capture rig combining LiDAR, photogrammetry, and dual RTK antennas for construction-grade scanning. An alternative to traditional Matterport workflows for data center, industrial, government, and high-end residential projects.",
-          "category": "Reality Capture Hardware",
-          "offers": {
+          name: "AV scanAR",
+          brand: { "@type": "Brand", name: "C4 Consulting" },
+          description:
+            "Wearable reality capture rig combining LiDAR, photogrammetry, and dual RTK antennas for construction-grade scanning.",
+          category: "Reality Capture Hardware",
+          offers: {
             "@type": "Offer",
-            "price": "25000",
-            "priceCurrency": "USD",
-            "availability": "https://schema.org/PreOrder",
-            "url": "https://scanar.lovable.app/shop"
-          }
-        }`}</script>
-      </Helmet>
+            price: "25000",
+            priceCurrency: "USD",
+            availability: "https://schema.org/PreOrder",
+            url: `${SITE}/shop`,
+          },
+        }}
+      />
       {/* Navigation */}
       <nav className="fixed top-0 left-0 right-0 z-50 bg-primary/80 backdrop-blur-xl border-b border-cyan/10">
         <div className="container mx-auto px-6 py-4 flex items-center justify-between">

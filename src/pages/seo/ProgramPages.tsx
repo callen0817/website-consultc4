@@ -177,7 +177,7 @@ const serviceLd = (name: string, path: string, description: string, serviceType:
 
 const CORE_SERVICES = [
   "/services/3d-laser-scanning", "/services/reality-capture", "/services/scan-to-bim",
-  "/services/point-cloud-to-bim", "/services/point-cloud-to-cad", "/services/existing-conditions",
+  "/services/scan-to-cad", "/services/existing-conditions",
   "/services/as-built-documentation", "/services/matterport", "/services/drone-photogrammetry",
 ];
 

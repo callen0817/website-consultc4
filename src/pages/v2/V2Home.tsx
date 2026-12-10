@@ -15,6 +15,8 @@ import { capabilities } from "@/data/capabilities";
 import { deployments } from "@/data/deployments";
 import V2Layout, { V2Cta } from "@/components/v2/V2Layout";
 import ArtificialVisionPartner from "@/components/v2/ArtificialVisionPartner";
+import { BRAND, CASE_STUDIES, SITE } from "@/seo/content";
+import { JsonLd, provider } from "@/seo/Seo";
 
 const captureables = [
   { label: "Interior", image: captureInterior, alt: "Building interior being laser scanned" },
@@ -47,6 +49,8 @@ const chain = [
 ];
 
 const featured = deployments.filter((d) => d.image).slice(0, 3);
+const caseStudyPath = (deploymentId: string) =>
+  CASE_STUDIES.find((c) => c.deploymentId === deploymentId)?.path ?? "/work";
 
 const V2Home = () => {
   useEffect(() => {
@@ -56,6 +60,15 @@ const V2Home = () => {
 
   return (
     <V2Layout>
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "WebSite",
+          name: BRAND,
+          url: `${SITE}/`,
+          publisher: provider,
+        }}
+      />
 
       {/* HERO */}
       <section className="relative flex min-h-[100svh] items-end overflow-hidden">
@@ -172,7 +185,7 @@ const V2Home = () => {
 
           <div className="mt-14 grid gap-px bg-panel-border sm:grid-cols-3">
             {featured.map((d) => (
-              <Link key={d.id} to="/work" className="group block bg-panel p-5">
+              <Link key={d.id} to={caseStudyPath(d.id)} className="group block bg-panel p-5">
                 <img
                   src={d.image}
                   alt={d.alt ?? `${d.name} documentation`}

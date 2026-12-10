@@ -1,9 +1,25 @@
 import { Link } from "react-router-dom";
 import V2Layout, { V2Cta } from "@/components/v2/V2Layout";
 import { capabilities } from "@/data/capabilities";
+import { SITE } from "@/seo/content";
+import { JsonLd, breadcrumb } from "@/seo/Seo";
+
+const crumbs = [{ name: "Home", path: "/" }, { name: "Capabilities", path: "/capabilities" }];
 
 const V2Capabilities = () => (
   <V2Layout>
+    <JsonLd
+      data={[
+        {
+          "@context": "https://schema.org",
+          "@type": "CollectionPage",
+          name: "Capabilities: Reality Capture, BIM & Digital Twins",
+          url: `${SITE}/capabilities`,
+          description: "C4's five disciplines: reality capture, BIM intelligence, digital twins, construction automation and technology strategy.",
+        },
+        breadcrumb(crumbs),
+      ]}
+    />
 
     <section className="border-b border-panel-border">
       <div className="mx-auto max-w-6xl px-6 pb-16 pt-32 sm:pt-40">
