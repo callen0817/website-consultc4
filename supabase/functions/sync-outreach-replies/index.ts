@@ -16,7 +16,7 @@ const allowedProblems = ["NOT_CONNECTED","WRONG_MAILBOX","GMAIL_ACCESS","GMAIL_B
 const gmail = (token: string) => async <T>(path: string, params: Record<string,string> = {}): Promise<T> => {
   const res = await fetch(BASE + path + "?" + new URLSearchParams(params), {
     headers:{ Authorization:"Bearer " + token },
-    signal: AbortSignal.timeout(10000), redirect:"error",
+    signal: AbortSignal.timeout(10000), redirect:"manual",
   });
   if (!res.ok) throw new Error([401,403].includes(res.status) ? "GMAIL_ACCESS" : res.status===429 ? "GMAIL_BUSY" : "SYNC_FAILED");
   return res.json();

@@ -20,14 +20,18 @@ const db={
   },
 };
 globalThis.mockC4Database=db;
+let redirectStep;
 globalThis.fetch=async(url,init)=>{
+  assert.equal(init.redirect,"manual");
+  if(redirectStep && url.endsWith("/"+redirectStep)) return Response.redirect("https://other.example/",307);
   if (url==="https://oauth2.googleapis.com/token"){
     calls++;
-    assert.equal(init.redirect,"error");
-    if(init.body.get("grant_type")==="authorization_code") {
-      assert.equal(init.body.get("redirect_uri"),origin+"/api/gmail/callback");
-      assert(init.body.get("code_verifier").length>=43);
-    } else assert.equal(init.body.get("refresh_token"),"fixture-refresh");
+    assert.equal(init.headers["Content-Type"],"application/x-www-form-urlencoded");
+    const body=new URLSearchParams(init.body);
+    if(body.get("grant_type")==="authorization_code") {
+      assert.equal(body.get("redirect_uri"),origin+"/api/gmail/callback");
+      assert(body.get("code_verifier").length>=43);
+    } else assert.equal(body.get("refresh_token"),"fixture-refresh");
     return Response.json({access_token:"access",refresh_token:"fixture-refresh",scope:"https://www.googleapis.com/auth/gmail.readonly"});
   }
   assert.equal(url,"https://gmail.googleapis.com/gmail/v1/users/me/profile");
@@ -75,6 +79,12 @@ role="staff";
 assert.equal(await callback(),"expired");
 assert.equal(calls,0);
 role="admin";
+redirectStep="token";
+assert.equal(await callback(),"exchange");
+redirectStep="profile";
+assert.equal(await callback(),"profile");
+assert.equal(box,undefined);
+redirectStep=null;
 mailbox="other@example.com";
 assert.equal(await callback(),"wrong");
 assert.equal(box,undefined);

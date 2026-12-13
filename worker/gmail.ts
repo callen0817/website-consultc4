@@ -9,7 +9,7 @@ const PROFILE = "https://gmail.googleapis.com/gmail/v1/users/me/profile";
 const cookie = "__Host-c4-mail";
 const encoder = new TextEncoder();
 const encode = (b: Uint8Array) => btoa(String.fromCharCode(...b)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
-const decode = (s: string) => Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
+const decode = (s: string) => Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/").padEnd(Math.ceil(s.length/4)*4,"=")),c=>c.charCodeAt(0));
 const random = () => encode(crypto.getRandomValues(new Uint8Array(32)));
 const digest = async (s:string) => new Uint8Array(await crypto.subtle.digest("SHA-256",encoder.encode(s)));
 type Credentials = { GOOGLE_CLIENT_ID:string; GOOGLE_CLIENT_SECRET:string; SUPABASE_URL:string; SUPABASE_SERVICE_ROLE_KEY:string };
@@ -32,8 +32,11 @@ async function unseal(env:Credentials,label:string,sealed:string){
 async function exchange(env:Credentials,fields:Record<string,string>) {
   if (!env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET) throw Error("NOT_CONNECTED");
   const response=await fetch("https://oauth2.googleapis.com/token",{
-    method:"POST", body:new URLSearchParams({client_id:env.GOOGLE_CLIENT_ID,client_secret:env.GOOGLE_CLIENT_SECRET,...fields}),
-    redirect:"error",signal:AbortSignal.timeout(10000)
+    method:"POST", headers:{"Content-Type":"application/x-www-form-urlencoded"},
+    body:new URLSearchParams({client_id:env.GOOGLE_CLIENT_ID,client_secret:env.GOOGLE_CLIENT_SECRET,...fields}).toString(),
+    // This Workers runtime supports manual redirects. Reject every non-2xx
+    // response below so credentials never follow a redirect to another URL.
+    redirect:"manual",signal:AbortSignal.timeout(10000)
   });
   if (!response.ok) throw Error("GMAIL_ACCESS");
   const result=await response.json() as {access_token:string;refresh_token?:string;scope?:string};
@@ -75,6 +78,8 @@ export async function finishGmail(req:Request,env:Credentials) {
     Location:ORIGIN+"/admin/responses?gmail="+status,"Referrer-Policy":"no-referrer","Cache-Control":"no-store",
     "Set-Cookie":cookie+"=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0"
   }});
+  // Report only the failed step, never raw Google responses or credentials.
+  let step="state";
   try {
     const url=new URL(req.url);
     const box=req.headers.get("Cookie")?.split(/;\s*/).find(v=>v.startsWith(cookie+"="))?.slice(cookie.length+1);
@@ -84,14 +89,17 @@ export async function finishGmail(req:Request,env:Credentials) {
     const db=database(env);
     const {data:admin}=await db.from("user_roles").select("role").eq("user_id",proof.uid).eq("role","admin").maybeSingle();
     if(!admin) return redirect("expired");
+    step="exchange";
     const token=await exchange(env,{grant_type:"authorization_code",code:url.searchParams.get("code")!,redirect_uri:REDIRECT,code_verifier:proof.verifier});
-    if(!token.refresh_token) return redirect("error");
-    const profile=await fetch(PROFILE,{headers:{Authorization:"Bearer "+token.access_token},redirect:"error",signal:AbortSignal.timeout(10000)});
-    if(!profile.ok) return redirect("error");
+    if(!token.refresh_token) return redirect("offline");
+    step="profile";
+    const profile=await fetch(PROFILE,{headers:{Authorization:"Bearer "+token.access_token},redirect:"manual",signal:AbortSignal.timeout(10000)});
+    if(!profile.ok) return redirect(step);
     if((await profile.json() as {emailAddress:string}).emailAddress?.toLowerCase()!==MAILBOX) return redirect("wrong");
+    step="storage";
     const {error}=await db.from("outreach_inbox").update({
       token_box:await seal(env,MAILBOX,token.refresh_token),problem:null
-    }).eq("singleton",true);
-    return redirect(error?"error":"connected");
-  } catch { return redirect("error"); }
+    }).eq("singleton",true).select("singleton").single();
+    return redirect(error?step:"connected");
+  } catch { return redirect(step); }
 }

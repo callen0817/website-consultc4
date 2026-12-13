@@ -19,6 +19,7 @@ const env={SUPABASE_URL:'mock',SUPABASE_SERVICE_ROLE_KEY:'mock'};
 const fetch=async (url,options)=>{
  const u=new URL(url);lookups.push(u.pathname);
  assert.equal(options.method??"GET","GET");
+ assert.equal(options.redirect,"manual");
  if(u.pathname.endsWith("/profile"))return Response.json({emailAddress:profile});
  if(u.pathname.endsWith("/messages")){
    assert(u.searchParams.get("q").includes("from:person@example.org"));

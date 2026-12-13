@@ -133,6 +133,11 @@ export default function OutreachResponses() {
     if (!code) return;
     if (code==="connected") toast.success("Gmail connected. Choose Check inbox to sync immediately.");
     else if (code==="wrong") toast.error("Choose chris@consultc4.com. No account change was saved.");
+    else if (code==="exchange") toast.error("Google could not complete authorization. Check the OAuth client and try again.");
+    else if (code==="offline") toast.error("Google did not grant ongoing access. Reconnect Gmail to enable scheduled checks.");
+    else if (code==="profile") toast.error("C4 could not verify the Gmail address. Check the Gmail API settings.");
+    else if (code==="storage") toast.error("C4 could not save the connection. Check the inbox database and retry.");
+    else if (code==="expired" || code==="state") toast.error("The sign-in session ended. Start again from Connect Gmail.");
     else toast.error("Connection incomplete. Try connecting Gmail again.");
     url.searchParams.delete("gmail");
     window.history.replaceState(window.history.state,"",url);
