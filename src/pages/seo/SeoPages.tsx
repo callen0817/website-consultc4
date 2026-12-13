@@ -210,6 +210,23 @@ export const ServicesIndex = () => {
           </div>
         </div>
       </section>
+      <Block title="Capture platforms">
+        <p className="mb-6">
+          For LiDAR scans and virtual tours, C4 deploys <strong className="font-normal text-panel-foreground">NavVis VLX</strong>, <strong className="font-normal text-panel-foreground">Matterport (Pro3)</strong> and <strong className="font-normal text-panel-foreground">AV scanAR M</strong> alongside terrestrial LiDAR and drone photogrammetry — matched to site size, access and deliverables.
+        </p>
+        <List
+          items={[
+            "NavVis VLX — wearable mobile LiDAR and panoramic virtual tours for large commercial floors, campuses and industrial facilities",
+            "Matterport (Pro3) — navigable 3D virtual tours, visual progress records and schematic floor plans",
+            "AV scanAR M — compact external RoboSense Airy LiDAR paired with iPhone/iPad and AV SLAM for agile field capture, also procurable through C4 as an SMSDC/NMSDC certified minority-owned authorized reseller",
+          ]}
+        />
+        <p className="mt-6">
+          <Link to="/contact?service=AV%20scanAR%20M%20Hardware" className="mono text-[11px] uppercase tracking-[0.16em] text-accent hover:text-panel-foreground">
+            Inquire about AV scanAR M hardware →
+          </Link>
+        </p>
+      </Block>
       <Block title="Programs">
         <p className="mb-6">Capture once, capture over time, or standardize capture across many properties.</p>
         <LinkGrid paths={["/services/progress-capture", "/services/portfolio-capture"]} />

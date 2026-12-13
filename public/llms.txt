@@ -6,19 +6,22 @@ automation into intelligent workflows for the built environment.
 
 Founder: Christopher Allen — construction technology executive, 15+ years leading
 BIM/VDC programs, reality capture initiatives, and digital transformation.
-Certification: SMSDC / NMSDC certified minority business enterprise.
-Affiliation: Artificial Vision (artificialviz.com) is the affiliated product company
-(scanAR spatial capture software). C4 is the systems and implementation practice.
+Certification: SMSDC / NMSDC certified minority business enterprise (MBE).
+Affiliation & Authorized Reseller: C4 Consulting is an SMSDC / NMSDC certified minority-owned
+authorized reseller of Artificial Vision (artificialviz.com) hardware and software — including
+AV scanAR M compact external LiDAR hardware, AV Synthesis, and AV Scan. Organizations can inquire
+about AV scanAR M and Artificial Vision procurement through C4 at https://consultc4.com/contact.
 
 Contact: chris@consultc4.com
 
 ## Capability platform
-- Reality Capture — LiDAR scanning, photogrammetry, existing condition documentation,
-  point cloud processing, scan-to-BIM. Platforms: Leica, Matterport, NavVis, ReCap, Agisoft.
+- Reality Capture — LiDAR scanning, mobile mapping, virtual tours, photogrammetry, existing
+  condition documentation, point cloud processing, scan-to-BIM. Capture devices and platforms:
+  NavVis VLX, Matterport Pro3, AV scanAR M, Leica, ReCap, Agisoft.
 - BIM Intelligence — BIM standards, BIM execution plans, model coordination, Revit
   workflows, Autodesk Construction Cloud, automation.
 - Digital Twins — digital twin creation, virtual environments, asset documentation,
-  spatial visualization. Platforms: Matterport, Autodesk Tandem, Unreal Engine.
+  spatial visualization. Platforms: Matterport, NavVis VLX, AV scanAR M, Autodesk Tandem, Unreal Engine.
 - Construction Automation — workflow automation, data pipelines, AI integration,
   process optimization. Python, Dynamo, Autodesk Platform Services, Power BI.
 - Technology Strategy — technology assessments, implementation planning, vendor

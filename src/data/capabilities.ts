@@ -36,12 +36,12 @@ export const capabilities: Capability[] = [
       "Scan-to-BIM",
     ],
     technology: [
-      { label: "Instrumentation", value: "Terrestrial, mobile, and SLAM LiDAR" },
+      { label: "Instrumentation", value: "NavVis VLX, Matterport Pro3, AV scanAR M, and terrestrial LiDAR" },
       { label: "Aerial", value: "UAV photogrammetry and orthomosaic capture" },
       { label: "Registration", value: "Survey-controlled, cloud-to-cloud verified" },
       { label: "Tolerance", value: "Documented per deliverable, 2–6 mm typical" },
     ],
-    platforms: ["Leica", "Matterport", "NavVis", "Cyclone / RegisterZ60", "ReCap Pro", "Agisoft"],
+    platforms: ["NavVis VLX", "Matterport", "AV scanAR M", "Leica", "ReCap Pro", "Agisoft"],
     workflow: [
       { step: "Control", detail: "Survey control network established before capture." },
       { step: "Capture", detail: "Phased scanning sequenced around site access and occupancy." },
@@ -115,7 +115,7 @@ export const capabilities: Capability[] = [
       { label: "Delivery", value: "Web-based spatial environments, no local install" },
       { label: "Maintenance", value: "Scheduled recapture and version control" },
     ],
-    platforms: ["Matterport", "Autodesk Tandem", "Unreal Engine", "Cesium", "ACC"],
+    platforms: ["Matterport", "NavVis VLX", "AV scanAR M", "Autodesk Tandem", "Unreal Engine", "ACC"],
     workflow: [
       { step: "Baseline", detail: "As-built capture registered to a single spatial reference." },
       { step: "Structure", detail: "Assets, spaces, and systems classified and attributed." },

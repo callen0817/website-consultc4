@@ -1,22 +1,36 @@
-import { Link } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import V2Layout from "@/components/v2/V2Layout";
+import scanarMPhoto from "@/assets/scanar-m.jpg";
 import { SITE } from "@/seo/content";
 import { JsonLd, breadcrumb } from "@/seo/Seo";
 
 const crumbs = [{ name: "Home", path: "/" }, { name: "Contact", path: "/contact" }];
+const SCANAR_M_SERVICE = "AV scanAR M Hardware (Authorized MBE Reseller)";
 
 const V2Contact = () => {
+  const [searchParams] = useSearchParams();
+  const [service, setService] = useState("");
+
+  useEffect(() => {
+    const requested = searchParams.get("service");
+    if (requested) setService(requested);
+  }, [searchParams]);
+
+  const isScanarInquiry = /scanar|artificial vision/i.test(service);
+
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = new FormData(e.currentTarget);
-    const subject = encodeURIComponent(`Project inquiry — ${form.get("service") || "General"}`);
+    const chosenService = service || String(form.get("service") || "General");
+    const subject = encodeURIComponent(`Project inquiry — ${chosenService}`);
     const body = encodeURIComponent(
       `Name: ${form.get("name")}\n` +
         `Company: ${form.get("company")}\n` +
         `Email: ${form.get("email")}\n` +
         `Phone: ${form.get("phone")}\n` +
         `Project location: ${form.get("location")}\n` +
-        `Service of interest: ${form.get("service")}\n\n` +
+        `Service of interest: ${chosenService}\n\n` +
         `Project details:\n${form.get("details")}\n`
     );
     window.location.href = `mailto:chris@consultc4.com?subject=${subject}&body=${body}`;
@@ -35,7 +49,7 @@ const V2Contact = () => {
             "@type": "ContactPage",
             name: "Contact C4 Consulting",
             url: `${SITE}/contact`,
-            description: "Contact C4 Consulting about laser scanning, Scan-to-BIM, point cloud to BIM/CAD or remote BIM production.",
+            description: "Contact C4 Consulting about laser scanning, Scan-to-BIM, point cloud to BIM/CAD, remote BIM production or AV scanAR M hardware procurement.",
           },
           breadcrumb(crumbs),
         ]}
@@ -48,7 +62,8 @@ const V2Contact = () => {
             Talk to C4
           </h1>
           <p className="mt-6 max-w-xl text-lg leading-relaxed text-panel-muted">
-            Describe the environment, the schedule, and what the data has to support. Prefer an
+            Describe the environment, the schedule, and what the data has to support — or inquire
+            about procuring Artificial Vision hardware such as AV scanAR M through C4. Prefer an
             instant capture plan and estimate range?{" "}
             <Link to="/scan" className="text-accent hover:text-panel-foreground">
               Scan My Property
@@ -80,9 +95,50 @@ const V2Contact = () => {
               and government procurement requirements.
             </p>
           </div>
+          <div className="space-y-3 border-t border-panel-border pt-8">
+            <h2 className={labelClass}>Authorized MBE Reseller</h2>
+            <p className="text-sm leading-relaxed text-panel-muted">
+              C4 Consulting is an authorized minority-certified reseller of Artificial Vision
+              hardware and software, including <span className="text-panel-foreground">AV scanAR M</span>.
+            </p>
+            <button
+              type="button"
+              onClick={() => setService(SCANAR_M_SERVICE)}
+              className="mono text-[11px] uppercase tracking-[0.16em] text-accent hover:text-panel-foreground transition-colors"
+            >
+              Inquire about AV scanAR M →
+            </button>
+          </div>
         </div>
 
         <div className="lg:col-span-8">
+          {isScanarInquiry && (
+            <div className="mb-8 max-w-2xl border border-panel-border bg-panel-elevated">
+              <div className="grid gap-5 p-5 sm:grid-cols-12 sm:items-center">
+                <div className="bg-white p-2 sm:col-span-5">
+                  <img
+                    src={scanarMPhoto}
+                    alt="AV scanAR M LiDAR mount shown attached to an iPad, front mount view, and side profile"
+                    width={1024}
+                    height={576}
+                    className="h-auto w-full object-contain"
+                  />
+                </div>
+                <div className="space-y-2 sm:col-span-7">
+                  <p className="mono text-[10px] uppercase tracking-[0.16em] text-accent">
+                    Authorized MBE Reseller · Artificial Vision
+                  </p>
+                  <p className="font-display text-lg tracking-tight">AV scanAR M Hardware Inquiry</p>
+                  <p className="text-xs leading-relaxed text-panel-muted">
+                    Procure AV scanAR M through C4 Consulting (SMSDC / NMSDC certified MBE). Share
+                    quantity, mounting needs, compatible iPhone/iPad host and any supplier-diversity
+                    procurement details below.
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
+
           <form onSubmit={handleSubmit} className="max-w-2xl space-y-5">
             <div className="grid gap-5 sm:grid-cols-2">
               <div className="space-y-2">
@@ -106,13 +162,30 @@ const V2Contact = () => {
                 <input id="location" name="location" className={field} />
               </div>
               <div className="space-y-2">
-                <label htmlFor="service" className={labelClass}>Service of interest</label>
-                <input id="service" name="service" className={field} />
+                <label htmlFor="service" className={labelClass}>Service or hardware of interest</label>
+                <input
+                  id="service"
+                  name="service"
+                  value={service}
+                  onChange={(e) => setService(e.target.value)}
+                  placeholder="e.g. Scan-to-BIM, LiDAR, AV scanAR M Hardware"
+                  className={field}
+                />
               </div>
             </div>
             <div className="space-y-2">
-              <label htmlFor="details" className={labelClass}>Project details</label>
-              <textarea id="details" name="details" rows={6} className={field} />
+              <label htmlFor="details" className={labelClass}>Project or hardware inquiry details</label>
+              <textarea
+                id="details"
+                name="details"
+                rows={6}
+                placeholder={
+                  isScanarInquiry
+                    ? "Quantity, preferred mounting (handheld, hardhat, backpack, tripod), iPhone/iPad host and any MBE procurement requirements."
+                    : undefined
+                }
+                className={field}
+              />
             </div>
             <button
               type="submit"

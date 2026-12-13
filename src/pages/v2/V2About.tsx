@@ -23,7 +23,7 @@ const record = [
   {
     label: "Artificial Vision",
     value:
-      "C4 Consulting is the systems and implementation practice. Artificial Vision is the affiliated product company building spatial capture software. Field experience from C4 deployments informs the product; C4 remains platform-agnostic in client work.",
+      "C4 Consulting is the systems and implementation practice and an SMSDC / NMSDC certified minority-owned authorized reseller of Artificial Vision hardware and software — including AV scanAR M, AV Synthesis and AV Scan. Field deployments using NavVis VLX, Matterport and AV scanAR M keep C4 platform-agnostic while supporting supplier diversity procurement.",
   },
   {
     label: "Sectors",

@@ -43,9 +43,39 @@ const creatables = [
 
 const chain = [
   { k: "Reality", v: "The building, space or site as it actually is." },
-  { k: "Capture", v: "LiDAR, Matterport, drone and photogrammetry." },
+  { k: "Capture", v: "LiDAR scans and virtual tours with NavVis VLX, Matterport, AV scanAR M and drone photogrammetry." },
   { k: "Point Cloud", v: "A measured record you can stand inside." },
   { k: "CAD · BIM · Digital", v: "The deliverable your team actually works in." },
+];
+
+const captureDevices = [
+  {
+    code: "01",
+    role: "Mobile LiDAR & Virtual Tours",
+    name: "NavVis VLX",
+    description:
+      "Wearable mobile mapping for large commercial floors, campuses and industrial facilities — producing dense measured point clouds alongside panoramic navigable walkthroughs.",
+    to: "/services/3d-laser-scanning",
+    cta: "Explore 3D Laser Scanning",
+  },
+  {
+    code: "02",
+    role: "Virtual Tours & Visual Records",
+    name: "Matterport",
+    description:
+      "Matterport Pro3 capture for immersive, browser-based 3D virtual tours, remote site familiarization, progress records and schematic floor plans.",
+    to: "/services/matterport",
+    cta: "Explore Matterport & Virtual Tours",
+  },
+  {
+    code: "03",
+    role: "Compact External LiDAR & SLAM",
+    name: "AV scanAR M",
+    description:
+      "Compact RoboSense Airy LiDAR paired with iPhone or iPad and AV SLAM for agile handheld, hardhat, backpack or tripod LiDAR capture — deployed in the field and available through C4 as an authorized MBE reseller.",
+    to: "/contact?service=AV%20scanAR%20M%20Hardware",
+    cta: "Inquire about AV scanAR M",
+  },
 ];
 
 const featured = deployments.filter((d) => d.image).slice(0, 3);
@@ -257,6 +287,40 @@ const V2Home = () => {
                 <p className="mt-3 flex-1 text-sm leading-relaxed text-panel-muted">{m.v}</p>
                 <span className="mt-8 inline-flex items-center gap-2 mono text-[11px] uppercase tracking-[0.16em] text-panel-muted group-hover:text-accent">
                   {m.cta} <ArrowRight className="h-3.5 w-3.5" />
+                </span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* CAPTURE DEVICES */}
+      <section id="devices" className="border-t border-panel-border bg-panel-elevated">
+        <div className="mx-auto max-w-6xl px-6 py-24 sm:py-32">
+          <p className="mono text-[11px] uppercase tracking-[0.2em] text-accent">LiDAR &amp; virtual tour platforms</p>
+          <h2 className="mt-5 max-w-2xl font-display text-3xl leading-tight tracking-tight sm:text-5xl">
+            Devices we deploy in the field.
+          </h2>
+          <p className="mt-5 max-w-2xl text-sm leading-relaxed text-panel-muted">
+            C4 captures LiDAR scans and virtual tours using NavVis VLX, Matterport and AV scanAR M —
+            matching the platform to your building&apos;s size, access, tolerance and deliverables.
+          </p>
+          <div className="mt-14 grid gap-px bg-panel-border md:grid-cols-3">
+            {captureDevices.map((d) => (
+              <Link
+                key={d.name}
+                to={d.to}
+                onClick={() => trackEvent("cta_clicked", { payload: { card: d.name, section: "devices" } })}
+                className="group flex flex-col bg-panel p-7 transition-colors hover:bg-panel-elevated"
+              >
+                <div className="flex items-center justify-between gap-3">
+                  <span className="mono text-[11px] tracking-[0.2em] text-accent">{d.code}</span>
+                  <span className="mono text-[10px] uppercase tracking-[0.14em] text-panel-muted">{d.role}</span>
+                </div>
+                <h3 className="mt-6 font-display text-2xl tracking-tight">{d.name}</h3>
+                <p className="mt-3 flex-1 text-sm leading-relaxed text-panel-muted">{d.description}</p>
+                <span className="mt-8 inline-flex items-center gap-2 mono text-[11px] uppercase tracking-[0.16em] text-panel-muted group-hover:text-accent">
+                  {d.cta} <ArrowRight className="h-3.5 w-3.5" />
                 </span>
               </Link>
             ))}

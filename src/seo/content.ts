@@ -12,7 +12,7 @@
 export const SITE = "https://consultc4.com";
 export const BRAND = "C4 Consulting";
 export const LEGAL_NAME = "Creative Coordinated Construction Consulting LLC";
-export const CONTENT_UPDATED = "2026-12-10";
+export const CONTENT_UPDATED = "2026-12-13";
 export const DEFAULT_OG_IMAGE = `${SITE}/og-image.jpg`;
 export const DEFAULT_OG_IMAGE_ALT = "C4 Consulting reality capture, 3D laser scanning and Scan-to-BIM";
 
@@ -50,7 +50,7 @@ const ACCURACY =
   "Accuracy generally falls in the range of approximately 1/16\" to 1/4\", depending on the capture equipment, site conditions and the scope of the deliverable. C4 confirms the achievable tolerance during scoping — it is not a universal guarantee.";
 
 const METHOD_NOTE =
-  "You don't need to choose the scanner. C4 recommends the capture method — terrestrial LiDAR (such as the Leica RTC360), mobile mapping (such as the NavVis VLX or Hovermap), Matterport Pro3, or drone photogrammetry — based on the property's size, access, conditions and the deliverables you need.";
+  "You don't need to choose the scanner. C4 recommends the capture method — deploying NavVis VLX, AV scanAR M, Matterport Pro3, terrestrial LiDAR (such as the Leica RTC360) or drone photogrammetry — based on the property's size, access, conditions and the deliverables you need.";
 
 export const SERVICES: ServiceContent[] = [
   {
@@ -138,12 +138,12 @@ export const SERVICES: ServiceContent[] = [
     name: "3D Laser Scanning",
     title: "3D Laser Scanning Services | C4 Consulting",
     description:
-      "3D laser scanning of buildings, interiors, facades and sites. C4 recommends the right capture method and delivers registered point clouds, CAD or BIM.",
+      "3D laser scanning with NavVis VLX, AV scanAR M and terrestrial LiDAR for buildings, interiors, facades and sites — delivered as point clouds, CAD or BIM.",
     eyebrow: "3D laser scanning",
     h1: "3D laser scanning services",
     lede: "Measure the building once, accurately, and give every discipline the same record to work from.",
     what:
-      "LiDAR (light detection and ranging) measures distance with laser pulses. Terrestrial LiDAR scanners, such as the Leica RTC360, capture from fixed positions for high-accuracy detail. Mobile mapping systems, such as the NavVis VLX or Hovermap, capture while moving — faster across large floors, campuses and complex spaces.",
+      "LiDAR (light detection and ranging) measures distance with laser pulses. C4 deploys mobile mapping systems — including the NavVis VLX and AV scanAR M — for fast capture across large floors, campuses and tight spaces, alongside terrestrial LiDAR scanners such as the Leica RTC360 for fixed-position detail.",
     when: [
       "Before design on any renovation, addition or fit-out",
       "Documenting complex geometry, millwork, structure or MEP",
@@ -172,16 +172,16 @@ export const SERVICES: ServiceContent[] = [
     name: "Reality Capture",
     title: "Reality Capture Services | LiDAR, Matterport, Drone | C4 Consulting",
     description:
-      "Reality capture for buildings, sites and infrastructure: LiDAR, mobile mapping, Matterport and drone photogrammetry, delivered as data, CAD, BIM or tours.",
+      "Reality capture for buildings, sites and infrastructure using NavVis VLX, Matterport, AV scanAR M and drone photogrammetry — delivered as data, CAD, BIM or tours.",
     eyebrow: "Reality capture",
     h1: "Reality capture",
     lede: "Every way of turning a physical place into accurate digital information — combined into one plan.",
     what:
-      "Reality capture is C4's core discipline: the set of methods used to digitize existing conditions. It includes terrestrial and mobile LiDAR, Matterport, and drone photogrammetry. Most projects benefit from more than one, and C4 plans the combination.",
+      "Reality capture is C4's core discipline: the set of methods used to digitize existing conditions. C4 deploys NavVis VLX, Matterport Pro3, AV scanAR M, terrestrial LiDAR, and drone photogrammetry. Most projects benefit from more than one, and C4 plans the combination.",
     when: ["You need to understand or document a space you can't easily measure", "Multiple teams need one shared record", "Interior, exterior and site all need to be captured together"],
     c4Does: [METHOD_NOTE, "Plans capture so interior, exterior and site data align", "Delivers the result in the format each team uses"],
     inputs: ["What you're capturing", "Why — the deliverable and who uses it", "Location and access"],
-    deliverables: ["Point clouds", "BIM and CAD", "Matterport virtual tours", "Photogrammetry models and orthomosaics", "Floor plans"],
+    deliverables: ["Point clouds", "BIM and CAD", "Matterport and NavVis virtual tours", "Photogrammetry models and orthomosaics", "Floor plans"],
     projectTypes: ["Buildings and interiors", "Facades and roofs", "Sites and landscape", "Infrastructure", "Industrial facilities"],
     related: ["/services/3d-laser-scanning", "/services/matterport", "/services/drone-photogrammetry", "/services/scan-to-bim", "/services/progress-capture", "/services/portfolio-capture"],
     work: ["woodward-camp-campus-reality-capture", "fisher-island-luxury-residential-scan-to-bim"],
@@ -249,21 +249,21 @@ export const SERVICES: ServiceContent[] = [
     name: "Matterport & Virtual Tour",
     title: "Matterport Scanning & Virtual Tours | C4 Consulting",
     description:
-      "Matterport Pro3 capture for navigable virtual tours, visual documentation and progress records of buildings and properties.",
+      "Navigable 3D virtual tours and visual documentation captured with Matterport Pro3, NavVis VLX and AV scanAR M for buildings, interiors and progress records.",
     eyebrow: "Matterport & Virtual Tour",
     h1: "Matterport & Virtual Tour",
     lede: "A navigable digital record of the space that anyone can walk through from a browser.",
     what:
-      "Matterport produces an immersive, navigable 3D tour of a space with measurable imagery. C4 captures with the Matterport Pro3. It is ideal for visual documentation and communication; for measurement-critical design work, C4 recommends laser scanning.",
+      "Matterport produces an immersive, navigable 3D tour of a space with measurable imagery. C4 captures virtual tours with the Matterport Pro3 and also deploys NavVis VLX (for large-scale panoramic walkthroughs paired with mobile LiDAR) and AV scanAR M when LiDAR point clouds and measured deliverables are needed alongside visual records.",
     when: ["Visual record of a property or space", "Construction progress documentation", "Remote site familiarization for teams", "Marketing and leasing tours where appropriate"],
-    c4Does: ["Captures the space with Matterport Pro3", "Hosts or hands over the tour", "Combines with LiDAR when measured deliverables are also needed"],
+    c4Does: ["Captures the space with Matterport Pro3, or scales to NavVis VLX for large facilities", "Hosts or hands over the navigable virtual tour", "Combines with NavVis VLX, AV scanAR M or terrestrial LiDAR when measured CAD/BIM deliverables are also needed"],
     inputs: ["Property and areas to capture", "Purpose of the tour", "Access and staging"],
-    deliverables: ["Matterport virtual tour", "Schematic floor plans where available", "Imagery"],
+    deliverables: ["Matterport or NavVis navigable virtual tour", "Schematic floor plans where available", "Imagery and optional LiDAR point cloud"],
     projectTypes: ["Campus and mixed-use", "Residential", "Construction progress", "Facilities"],
     related: ["/resources/3d-laser-scanning-vs-matterport", "/services/3d-laser-scanning", "/services/as-built-documentation", "/services/reality-capture", "/services/progress-capture"],
     work: ["woodward-camp-campus-reality-capture"],
     faqs: [
-      { q: "Is Matterport accurate enough for design?", a: "Matterport is excellent for visual documentation. For design, coordination or fabrication where tolerance matters, C4 recommends laser scanning, sometimes alongside Matterport." },
+      { q: "Is Matterport accurate enough for design?", a: "Matterport is excellent for visual documentation. For design, coordination or fabrication where tolerance matters, C4 deploys LiDAR scanning (such as NavVis VLX, AV scanAR M or terrestrial LiDAR), sometimes alongside Matterport." },
     ],
     image: "matterport",
     imageAlt: "Navigable Matterport capture of an interior space",
@@ -572,7 +572,7 @@ export const RESOURCES: ResourceContent[] = [
     summary: "Accuracy depends on the whole chain — scanner, registration, site conditions and how the data is modeled.",
     sections: [
       { h: "The practical range", p: [ACCURACY] },
-      { h: "What affects accuracy", p: ["Equipment: terrestrial scanners like the Leica RTC360 capture from fixed positions with high precision; mobile mapping systems like the NavVis VLX trade some precision for speed and coverage.", "Registration: how well individual scans are tied together determines how errors accumulate across a building.", "Conditions: reflective, dark or moving surfaces, clutter and limited line of sight all affect results.", "Modeling: a BIM model is an interpretation of the point cloud. Walls are modeled as planes even when the real wall is not perfectly flat, so modeled geometry is only as precise as the LOD and modeling rules allow."] },
+      { h: "What affects accuracy", p: ["Equipment: terrestrial scanners like the Leica RTC360 capture from fixed positions with high precision; mobile mapping systems like the NavVis VLX and AV scanAR M pair speed and mobility with measured LiDAR coverage.", "Registration: how well individual scans are tied together determines how errors accumulate across a building.", "Conditions: reflective, dark or moving surfaces, clutter and limited line of sight all affect results.", "Modeling: a BIM model is an interpretation of the point cloud. Walls are modeled as planes even when the real wall is not perfectly flat, so modeled geometry is only as precise as the LOD and modeling rules allow."] },
       { h: "Ask the right question", p: ["Instead of asking for the highest possible accuracy, tell your provider what the data is for — fabrication, coordination, design or visual record. That determines the method, the tolerance worth paying for and the deliverable."] },
     ],
     related: ["/services/3d-laser-scanning", "/resources/terrestrial-lidar-vs-mobile-mapping"],
@@ -615,7 +615,7 @@ export const RESOURCES: ResourceContent[] = [
     summary: "3D laser scanning delivers highly accurate point clouds for model and CAD reproduction of the surveyed space, while Matterport provides high-quality visual evidence of the captured site.",
     sections: [
       { h: "Matterport", p: ["Matterport (C4 uses the Pro3) produces a navigable, photographic 3D tour. It's excellent for visual documentation, progress records, remote familiarization and property presentation."] },
-      { h: "3D laser scanning", p: ["Laser scanning produces a dense measured point cloud intended for CAD, BIM, coordination and fabrication — work where tolerance matters."] },
+      { h: "3D laser scanning", p: ["Laser scanning (including NavVis VLX, AV scanAR M and terrestrial LiDAR) produces a dense measured point cloud intended for CAD, BIM, coordination and fabrication — work where tolerance matters."] },
       { h: "Which do you need?", p: ["3D laser scanning delivers highly accurate point clouds for model and CAD reproduction of the surveyed space, while Matterport provides high-quality visual evidence of the captured site. Both can provide images and point clouds, but which you use should be based on the deliverable required.", "If the question is \"what does it look like?\", Matterport is often enough. If the question is \"exactly where is it?\", use laser scanning. Many projects use both: laser scanning for design data and Matterport so everyone can see the space."] },
     ],
     related: ["/services/matterport", "/services/3d-laser-scanning", "/services/reality-capture"],
@@ -629,7 +629,7 @@ export const RESOURCES: ResourceContent[] = [
     summary: "Stationary precision or moving speed — and why many projects use both.",
     sections: [
       { h: "Terrestrial LiDAR", p: ["Terrestrial LiDAR provides a dataset anchored by the numerous tripod positions of the scanning device that make up the final point cloud."] },
-      { h: "SLAM mobile mapping", p: ["SLAM mapping uses real-time, relative point-to-point calculations to generate its point cloud."] },
+      { h: "SLAM mobile mapping", p: ["SLAM mobile mapping platforms — such as the NavVis VLX and AV scanAR M — use real-time, relative point-to-point calculations to generate dense point clouds while moving through the space."] },
       { h: "Choosing", p: ["While there used to be a decision of speed vs accuracy, present-day SLAM hardware has closed the accuracy gap to the point where which device you use is more a matter of preference, speed and availability.", "Even structured datasets, which were once only possible through terrestrial scanning, can be generated from SLAM scans through software. This is necessary for integration with drone photogrammetry and other data."] },
     ],
     related: ["/services/3d-laser-scanning", "/resources/how-accurate-is-3d-laser-scanning"],
@@ -693,7 +693,7 @@ export const SEO_ROUTES: SeoRoute[] = [
   r("/capabilities/construction-automation", "Construction Automation Capability | C4 Consulting", "C4's construction automation discipline: connecting model data, reporting and workflows.", "capability", 0.5),
   r("/capabilities/technology-strategy", "Technology Strategy Capability | C4 Consulting", "C4's technology strategy discipline for owners, builders and design firms.", "capability", 0.5),
   r("/about", "About C4 Consulting | Reality Capture & BIM", "About C4 Consulting (Creative Coordinated Construction Consulting LLC), a reality capture and BIM consultancy for the built environment.", "company", 0.5),
-  r("/contact", "Contact C4 Consulting", "Contact C4 Consulting about laser scanning, Scan-to-BIM, point cloud to BIM/CAD or remote BIM production.", "company", 0.5),
+  r("/contact", "Contact C4 Consulting", "Contact C4 Consulting about laser scanning, Scan-to-BIM, virtual tours, remote BIM production or AV scanAR M hardware procurement.", "company", 0.5),
   r("/privacy", "Privacy Policy | C4 Consulting", "How C4 Consulting collects and uses information submitted through consultc4.com.", "company", 0.2),
 ];
 
