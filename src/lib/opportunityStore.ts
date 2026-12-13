@@ -30,7 +30,7 @@ export async function upsertOpportunity(input: OpportunityInput): Promise<Upsert
 
   const { data: existing } = await supabase
     .from("opportunities")
-    .select("id,priority,priority_score,signal_count,square_feet,email,contact_name,trigger,trigger_date,source_url,potential_value_low,outreach_status")
+    .select("id,priority,priority_score,signal_count,square_feet,email,contact_name,contact_title,company,phone,contact_source,trigger,trigger_date,source_url,potential_value_low,outreach_status")
     .eq("dedupe_key", key)
     .maybeSingle();
 
@@ -103,7 +103,9 @@ export async function upsertOpportunity(input: OpportunityInput): Promise<Upsert
     };
     for (const [k, v] of Object.entries(record)) {
       if (v === null || v === undefined) continue;
-      if (["signal_count", "priority", "dedupe_key", "stage"].includes(k)) continue;
+      if (["signal_count", "priority", "dedupe_key", "stage", "is_demo"].includes(k)) continue;
+      if (["email", "contact_name", "contact_title", "phone", "contact_source"].includes(k)
+        && (existing.email || (!DRAFT_EDITABLE.has(existing.outreach_status) && existing.outreach_status !== "APPROVED"))) continue;
       const current = (existing as Record<string, unknown>)[k];
       // Never overwrite a known value with a weaker one; fill unknowns and always
       // refresh derived fields.
@@ -121,7 +123,7 @@ export async function upsertOpportunity(input: OpportunityInput): Promise<Upsert
     const { error } = await supabase
       .from("opportunities")
       .update(patch as Partial<typeof record>)
-      .eq("id", existing.id);
+      .eq("id", existing.id).eq("outreach_status", existing.outreach_status);
     if (error) throw error;
     id = existing.id;
     action = "enriched";
@@ -180,7 +182,7 @@ export async function processNewSignals(ids?: string[]): Promise<{ processed: nu
   let processed = 0;
   for (const r of data) {
     const input: OpportunityInput = {
-      kind: r.kind === "ACCOUNT" ? "ACCOUNT" : undefined,
+      kind: r.kind === "ACCOUNT" ? "ACCOUNT" : "PROJECT",
       company: r.company ?? "",
       organizationType: (r.organization_type ?? null) as OpportunityInput["organizationType"],
       website: r.website,
@@ -218,10 +220,12 @@ export async function processNewSignals(ids?: string[]): Promise<{ processed: nu
           outreach_landing_page: `/${built.draft.landing}`,
           outreach_url: built.draft.url,
           campaign_slug: built.draft.landing,
-          outreach_status: status === "NOT_RESEARCHED" ? built.outreachStatus : status,
+          // Request the same database rules as ingestion. A draft is never a decision.
+          outreach_status: "NOT_RESEARCHED",
+          status_change_source: "SCAN_RULES",
         }
       : {};
-    const { error } = await supabase
+    const { data: updated, error } = await supabase
       .from("opportunities")
       .update({
         ...copyFields,
@@ -245,8 +249,9 @@ export async function processNewSignals(ids?: string[]): Promise<{ processed: nu
         contact_role_match: built.role,
         last_activity_at: new Date().toISOString(),
       })
-      .eq("id", r.id);
-    if (!error) processed++;
+      .eq("id", r.id).eq("outreach_status", status).select("id").maybeSingle();
+    if (error) throw error;
+    if (updated) processed++;
   }
   return { processed };
 }

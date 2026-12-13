@@ -16,6 +16,8 @@ interface Row {
   email: string | null;
   priority: string | null;
   outreach_status: string;
+  contact_approved_at: string | null;
+  outreach_approved_at: string | null;
   outreach_subject: string | null;
   outreach_body: string | null;
   outreach_landing_page: string | null;
@@ -25,7 +27,7 @@ interface Row {
   promoted_lead_id: string | null;
 }
 
-const QUEUE = ["CONTACT_FOUND", "DRAFT_READY", "APPROVED", "READY_TO_SEND"];
+const canSend = (r: Row) => Boolean(r.contact_approved_at && r.email && r.outreach_subject?.trim() && r.outreach_body?.trim());
 
 const OpportunityOutreach = () => {
   const [rows, setRows] = useState<Row[]>([]);
@@ -38,37 +40,51 @@ const OpportunityOutreach = () => {
   const [versionBusy, setVersionBusy] = useState(false);
   const navigate = useNavigate();
   const PAGE = 50;
-  const [withEmail, setWithEmail] = useState(0);
 
   /** Server-side paging, search and count — never capped at a fetch limit. Opportunities with a contact come first. */
   const load = async () => {
     let query = supabase
       .from("opportunities")
-      .select("id,company,title,contact_name,contact_title,email,priority,outreach_status,outreach_subject,outreach_body,outreach_landing_page,outreach_url,existing_client,is_demo,promoted_lead_id", { count: "exact" })
-      .in("outreach_status", QUEUE);
+      .select("id,company,title,contact_name,contact_title,email,priority,outreach_status,contact_approved_at,outreach_approved_at,outreach_subject,outreach_body,outreach_landing_page,outreach_url,existing_client,is_demo,promoted_lead_id", { count: "exact" })
+      .eq("outreach_status", "READY_TO_SEND").eq("is_demo", false).is("archived_at", null)
+      .is("outreach_sent_at", null).is("promoted_lead_id", null).not("email", "is", null);
     const term = q.trim().replace(/[",()]/g, "");
-    if (term) query = query.or(["company", "title", "outreach_subject", "address"].map((c) => `${c}.ilike."%${term}%"`).join(","));
-    const { data, count } = await query
+    if (term) query = query.or(["company", "title", "outreach_subject", "address", "email", "contact_name"].map((c) => `${c}.ilike."%${term}%"`).join(","));
+    const { data, count, error } = await query
       .order("email", { ascending: false, nullsFirst: false })
       .order("contact_name", { ascending: false, nullsFirst: false })
       .order("priority_score", { ascending: false, nullsFirst: false })
       .order("id")
       .range(page * PAGE, page * PAGE + PAGE - 1);
+    if (error) toast.error(error.message);
+    if (page && count != null && count <= page * PAGE) setPage(Math.max(0, Math.ceil(count / PAGE) - 1));
     const list = (data as Row[]) ?? [];
     setRows(list);
     setTotal(count ?? 0);
-    const { count: ec } = await supabase.from("opportunities").select("id", { count: "exact", head: true }).in("outreach_status", QUEUE).not("email", "is", null);
-    setWithEmail(ec ?? 0);
   };
 
   useEffect(() => { const t = setTimeout(load, 250); return () => clearTimeout(t); }, [page, q]);
   useEffect(() => { setPage(0); }, [q]);
+  useEffect(() => { setSelected(new Set()); }, [page, q]);
+
+  const send = async (targets: Row[]) => {
+    if (!targets.length || targets.some((r) => !canSend(r))) {
+      return toast.error("Confirm each email and complete each draft first.");
+    }
+    if (!window.confirm(`Send outreach now for ${targets.length} selected project(s)?`)) return;
+    setBusy(true);
+    try {
+      await sendApprovedOutreach(targets.map((r) => r.id));
+      setSelected(new Set());
+      await load();
+    } finally { setBusy(false); }
+  };
 
   const patch = async (id: string, fields: Record<string, unknown>, message: string) => {
     const { error } = await supabase
       .from("opportunities")
       .update({ ...fields, ...("outreach_status" in fields ? { status_change_source: "SINGLE_ACTION", status_change_reason: message } : {}), last_activity_at: new Date().toISOString() })
-      .eq("id", id);
+      .eq("id", id).eq("outreach_status", "READY_TO_SEND").is("outreach_sent_at", null);
     if (error) return toast.error(error.message);
     toast.success(message);
     load();
@@ -100,7 +116,7 @@ const OpportunityOutreach = () => {
     const { error } = await supabase
       .from("opportunities")
       .update({ ...fields, ...("outreach_status" in fields ? { status_change_source: "BATCH_ACTION", status_change_reason: message, status_change_batch_id: crypto.randomUUID() } : {}), last_activity_at: new Date().toISOString() })
-      .in("id", ids);
+      .in("id", ids).eq("outreach_status", "READY_TO_SEND").is("outreach_sent_at", null);
     setBusy(false);
     if (error) return toast.error(error.message);
     toast.success(`${ids.length} · ${message}`);
@@ -114,11 +130,12 @@ const OpportunityOutreach = () => {
         <div>
           <h1 className="font-display text-4xl">Outreach</h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            Drafts await individual C4 review. Nothing is sent automatically in this phase.
+            Ready to Send · Scheduled delivery requires staff approval and a confirmed contact.
           </p>
         </div>
         <span className="flex flex-wrap gap-2">
           <button disabled={versionBusy} onClick={generateV3} className="btn-outline">Generate missing drafts</button>
+          <Link to="/admin/opportunities?review=APPROVED" className="btn-outline">Needs contact</Link>
           <Link to="/admin/opportunities" className="btn-outline">All opportunities</Link>
         </span>
       </div>
@@ -126,7 +143,7 @@ const OpportunityOutreach = () => {
       <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search company, address, subject…" aria-label="Search outreach" className="w-full border border-border bg-background px-4 py-2 text-sm sm:w-80" />
         <p className="mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
-          {total.toLocaleString()} drafts · showing {total ? page * PAGE + 1 : 0}–{page * PAGE + rows.length} · {withEmail.toLocaleString()} with an email address
+          {total.toLocaleString()} projects · showing {total ? page * PAGE + 1 : 0}–{page * PAGE + rows.length}
         </p>
         <span className="flex gap-3">
           <button disabled={page === 0} onClick={() => setPage(page - 1)} className="mono text-[10px] uppercase tracking-[0.12em] underline disabled:opacity-40">Prev</button>
@@ -143,14 +160,11 @@ const OpportunityOutreach = () => {
       {selected.size > 0 && (
         <div className="sticky top-14 z-30 mt-3 flex flex-wrap items-center gap-3 border border-foreground bg-background p-3 lg:top-[68px]">
           <span className="mono text-[10px] uppercase tracking-[0.12em]">{selected.size} selected</span>
-          <button disabled={busy} onClick={async () => { const ids = [...selected]; await batch({ outreach_status: "READY_TO_SEND", outreach_approved_at: new Date().toISOString() }, "Approved"); await sendApprovedOutreach(ids); load(); }} className="btn-solid">
-            Approve
+          <button disabled={busy} onClick={() => send(rows.filter((r) => selected.has(r.id)))} className="btn-solid">
+            Send selected now
           </button>
-          <button disabled={busy} onClick={() => batch({ outreach_status: "SENT" }, "Marked sent")} className="btn-outline">
-            Mark sent
-          </button>
-          <button disabled={busy} onClick={() => batch({ outreach_status: "NOT_INTERESTED" }, "Rejected")} className="btn-outline">
-            Reject
+          <button disabled={busy} onClick={() => batch({ outreach_status: "NOT_INTERESTED" }, "Not approved")} className="btn-outline">
+            Not approved
           </button>
           <button onClick={() => setSelected(new Set())} className="mono text-[10px] uppercase tracking-[0.12em] underline">Clear</button>
         </div>
@@ -191,7 +205,8 @@ const OpportunityOutreach = () => {
               </span>
               <span className="col-span-6 sm:col-span-3 text-muted-foreground">{r.outreach_subject ?? "—"}</span>
               <span className="col-span-6 sm:col-span-1 mono text-[10px] uppercase tracking-[0.1em] text-muted-foreground">
-                {r.outreach_status.replace(/_/g, " ")}
+                {!r.contact_approved_at ? "Confirm email in Edit" : !canSend(r) ? "Needs draft" :
+                  r.outreach_approved_at ? "Scheduled queue" : "Manual send"}
               </span>
               <span className="col-span-6 sm:col-span-2 flex flex-wrap gap-2">
                 <button onClick={() => setOpen(open === r.id ? null : r.id)} className="mono text-[10px] uppercase tracking-[0.12em] underline">
@@ -210,14 +225,11 @@ const OpportunityOutreach = () => {
                 <p className="mt-4 mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">Landing page and attribution</p>
                 <p className="mt-1 break-all text-xs text-muted-foreground">{r.outreach_url ?? r.outreach_landing_page ?? "—"}</p>
                 <div className="mt-5 flex flex-wrap gap-3">
-                  <button
-                    onClick={async () => { await patch(r.id, { outreach_status: "READY_TO_SEND", outreach_approved_at: new Date().toISOString() }, "Approved"); await sendApprovedOutreach([r.id]); load(); }}
-                    className="btn-solid"
-                  >
-                    Approve
+                  <button disabled={busy || !canSend(r)} onClick={() => send([r])} className="btn-solid">
+                    Send now
                   </button>
-                  <button onClick={() => patch(r.id, { outreach_status: "NOT_INTERESTED" }, "Rejected")} className="btn-outline">
-                    Reject
+                  <button onClick={() => patch(r.id, { outreach_status: "NOT_INTERESTED" }, "Not approved")} className="btn-outline">
+                    Not approved
                   </button>
                   <button onClick={() => patch(r.id, { outreach_status: "SENT" }, "Marked as sent by C4")} className="btn-outline">
                     Mark sent manually
@@ -242,7 +254,7 @@ const OpportunityOutreach = () => {
             )}
           </div>
         ))}
-        {rows.length === 0 && <p className="py-8 text-sm text-muted-foreground">No drafts awaiting review.</p>}
+        {rows.length === 0 && <p className="py-8 text-sm text-muted-foreground">No projects ready to send.</p>}
       </div>
     </AdminShell>
   );

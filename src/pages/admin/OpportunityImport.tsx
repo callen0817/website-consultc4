@@ -83,6 +83,8 @@ const toInput = (row: string[], mapping: (Field | "")[], defaultSource: string, 
   const address = get("address");
   if (!company && !address) return null;
   return {
+    // Work descriptions, even unrecognized permit codes, belong to project review.
+    kind: address || get("project") || get("trigger") ? "PROJECT" : undefined,
     company: company || address,
     organizationType: (get("organization_type") || null) as OrganizationType | null,
     website: get("website") || null,

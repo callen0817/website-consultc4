@@ -438,14 +438,18 @@ Deno.serve(async (req) => {
     };
 
     const { data: existing } = await admin.from("opportunities")
-      .select("id,signal_count").eq("dedupe_key", dedupe).maybeSingle();
+      .select("id,signal_count,email,contact_name,phone,contact_title,outreach_status").eq("dedupe_key", dedupe).maybeSingle();
 
     let opportunityId: string;
     if (existing) {
-      const { signal_count: _sc, ...patch } = record as Record<string, unknown>;
+      const patch = { ...record } as Record<string, unknown>;
+      for (const key of ["stage", "outreach_status", "is_demo", "signal_count"]) delete patch[key];
+      for (const key of ["email", "phone", "contact_name", "contact_title", "contact_source", "contact_confidence"]) {
+        if (existing.email || existing[key] || !patch[key] || !["NOT_RESEARCHED", "APPROVED"].includes(existing.outreach_status)) delete patch[key];
+      }
       const { error } = await admin.from("opportunities")
         .update({ ...patch, signal_count: (existing.signal_count ?? 1) + 1 })
-        .eq("id", existing.id);
+        .eq("id", existing.id).eq("outreach_status", existing.outreach_status);
       if (error) { errors.push(`update ${dedupe}: ${error.message}`); continue; }
       opportunityId = existing.id;
       counts.opportunitiesUpdated++;

@@ -45,6 +45,9 @@ expectExcluded("new roof trusses", { description: "Supply and install new wood r
 expectExcluded("foundation repair only", { description: "Foundation repair and underpinning.", permitType: "A2" });
 expectExcluded("door + window combo", { description: "Replace doors and windows, no other work.", permitType: "A2" });
 
+expectKept("explicit LiDAR for MEP", { description: "LiDAR survey of mechanical rooms", permitType: "MH" }, "HIGH");
+expectKept("glass facade scan", { description: "Laser scanning of glass facade", permitType: "A2" }, "HIGH");
+
 // Larger-scope wording retains the record.
 expectKept("renovation mentioning roof", { description: "Full interior renovation including roof replacement and new windows.", permitType: "A2", squareFeet: 8000 }, "HIGH");
 expectKept("renovation mentioning doors", { description: "Alteration of retail unit: new partitions, finishes, doors.", permitType: "A1" }, "MEDIUM");

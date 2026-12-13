@@ -231,7 +231,7 @@ const WorkQueue = () => {
         <Count label="Actionable" value={c("actionable")} />
         <Count label="Deadlines this week" value={c("deadlinesThisWeek")} />
         <Count label="Drafts to review" value={c("draftsToReview")} />
-        <Count label="Ready to send" value={c("readyToSend")} hint="C4 sends manually" />
+        <Count label="Ready to send" value={c("readyToSend")} hint="Approved with email" />
         <Count label="Needs contact" value={c("needsContact")} />
         <Count label="Needs pricing information" value={c("needsPricingInfo")} />
         <Count label="Replies to handle" value={c("replies")} />

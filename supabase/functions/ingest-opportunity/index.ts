@@ -145,7 +145,7 @@ Deno.serve(async (req) => {
 
     const { data: existing } = await supabase
       .from("opportunities")
-      .select("id,signal_count")
+      .select("id,signal_count,email,phone,contact_name,contact_title,outreach_status")
       .eq("dedupe_key", key)
       .maybeSingle();
 
@@ -160,13 +160,14 @@ Deno.serve(async (req) => {
         trigger_date: record.trigger_date,
         source: record.source,
         source_url: record.source_url,
-        outreach_status: "NOT_RESEARCHED",
       };
       for (const field of ["contact_name", "contact_title", "email", "phone", "square_feet", "acres", "website", "property_name", "organization_type", "notes"]) {
+        if (["contact_name", "contact_title", "email", "phone"].includes(field)
+          && (existing[field] || !["NOT_RESEARCHED", "APPROVED"].includes(existing.outreach_status))) continue;
         const value = (record as Record<string, unknown>)[field];
         if (value !== null && value !== undefined && value !== "") patch[field] = value;
       }
-      const { error } = await supabase.from("opportunities").update(patch).eq("id", existing.id);
+      const { error } = await supabase.from("opportunities").update(patch).eq("id", existing.id).eq("outreach_status", existing.outreach_status);
       if (error) {
         results.push({ status: "error", reason: error.message, dedupe_key: key });
         continue;

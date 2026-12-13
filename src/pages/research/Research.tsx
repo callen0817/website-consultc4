@@ -7,7 +7,7 @@ import { useAdminSession } from "@/pages/admin/AdminShell";
 import logoBlack from "@/assets/logo-black.png";
 import { toast } from "@/hooks/use-toast";
 
-/** Restricted workspace for outsourced contact researchers: Ready-to-Send list only. */
+/** Restricted workspace for outsourced contact researchers: approved projects only. */
 const ResearchShell = ({ children }: { children: React.ReactNode }) => {
   const { loading, email, isStaff, isResearcher } = useAdminSession();
   const navigate = useNavigate();
@@ -60,12 +60,12 @@ export const ResearchList = () => {
     (!q || `${r.title} ${r.company} ${r.address} ${r.city}`.toLowerCase().includes(q.toLowerCase())));
   return (
     <ResearchShell>
-      <h1 className="font-display text-3xl">Ready to Send — find contacts</h1>
-      <p className="mt-2 text-sm text-muted-foreground">Find a real decision-maker email for each project. Saving an email queues it for outreach.</p>
+      <h1 className="font-display text-3xl">Find contacts for approved projects</h1>
+      <p className="mt-2 text-sm text-muted-foreground">Find a real decision-maker email for each project. A usable email moves an approved project to Ready to Send. Saving does not send an email.</p>
       <div className="mt-6 flex flex-wrap items-center gap-3">
         <select value={filter} onChange={(e) => setFilter(e.target.value as "missing" | "all")} className="border border-border bg-background px-2 py-1 text-sm">
           <option value="missing">Missing email</option>
-          <option value="all">All Ready to Send</option>
+          <option value="all">All approved projects</option>
         </select>
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search" className="border border-border bg-background px-2 py-1 text-sm" />
         <span className="mono text-[11px] text-muted-foreground">{rows ? `${shown.length} shown` : "Loading…"}</span>
