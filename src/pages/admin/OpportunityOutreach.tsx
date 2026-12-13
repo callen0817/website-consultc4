@@ -18,6 +18,7 @@ interface Row {
   outreach_status: string;
   contact_approved_at: string | null;
   outreach_approved_at: string | null;
+  outreach_send_error: string | null;
   outreach_subject: string | null;
   outreach_body: string | null;
   outreach_landing_page: string | null;
@@ -28,6 +29,21 @@ interface Row {
 }
 
 const canSend = (r: Row) => Boolean(r.contact_approved_at && r.email && r.outreach_subject?.trim() && r.outreach_body?.trim());
+
+// The scheduler skips every non-null error. Show the last hold without exposing
+// raw provider responses or implying that today's draft is still empty.
+function holdReason(error: string) {
+  switch (error) {
+    case "Auto-send skipped: recipient already emailed by C4 outreach":
+      return "C4 already emailed this recipient.";
+    case "Auto-send skipped: recipient already included in this send":
+      return "Another project used this recipient in the same batch.";
+    case "Auto-send skipped: empty draft":
+      return "The subject or message was empty at the last attempt. Review the current draft.";
+    default:
+      return "A previous delivery attempt failed or was skipped. Review the contact and draft.";
+  }
+}
 
 const OpportunityOutreach = () => {
   const [rows, setRows] = useState<Row[]>([]);
@@ -45,7 +61,7 @@ const OpportunityOutreach = () => {
   const load = async () => {
     let query = supabase
       .from("opportunities")
-      .select("id,company,title,contact_name,contact_title,email,priority,outreach_status,contact_approved_at,outreach_approved_at,outreach_subject,outreach_body,outreach_landing_page,outreach_url,existing_client,is_demo,promoted_lead_id", { count: "exact" })
+      .select("id,company,title,contact_name,contact_title,email,priority,outreach_status,contact_approved_at,outreach_approved_at,outreach_send_error,outreach_subject,outreach_body,outreach_landing_page,outreach_url,existing_client,is_demo,promoted_lead_id", { count: "exact" })
       .eq("outreach_status", "READY_TO_SEND").eq("is_demo", false).is("archived_at", null)
       .is("outreach_sent_at", null).is("promoted_lead_id", null).not("email", "is", null);
     const term = q.trim().replace(/[",()]/g, "");
@@ -205,8 +221,9 @@ const OpportunityOutreach = () => {
               </span>
               <span className="col-span-6 sm:col-span-3 text-muted-foreground">{r.outreach_subject ?? "—"}</span>
               <span className="col-span-6 sm:col-span-1 mono text-[10px] uppercase tracking-[0.1em] text-muted-foreground">
-                {!r.contact_approved_at ? "Confirm email in Edit" : !canSend(r) ? "Needs draft" :
-                  r.outreach_approved_at ? "Scheduled queue" : "Manual send"}
+                {r.outreach_send_error !== null ? "Auto-send on hold" :
+                  !r.contact_approved_at ? "Confirm email in Edit" : !canSend(r) ? "Needs draft" :
+                  r.outreach_approved_at ? "Auto-send eligible" : "Manual send"}
               </span>
               <span className="col-span-6 sm:col-span-2 flex flex-wrap gap-2">
                 <button onClick={() => setOpen(open === r.id ? null : r.id)} className="mono text-[10px] uppercase tracking-[0.12em] underline">
@@ -218,6 +235,9 @@ const OpportunityOutreach = () => {
 
             {open === r.id && (
               <div className="mt-4 border border-border p-5">
+                {r.outreach_send_error !== null && (
+                  <p className="mb-4 text-sm"><strong>Auto-send on hold.</strong> {holdReason(r.outreach_send_error)}</p>
+                )}
                 <p className="mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">Subject</p>
                 <p className="mt-1 text-sm">{r.outreach_subject ?? "—"}</p>
                 <p className="mt-4 mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">Message</p>
