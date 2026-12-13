@@ -101,7 +101,7 @@ const ContactReview = () => {
     let saved = 0;
     for (const c of targets) {
       if (status === "APPROVED" && attachable(c)) {
-        const { data, error } = await (supabase.rpc as any)("attach_opportunity_contact", { _candidate_id: c.id });
+        const { data, error } = await supabase.rpc("attach_opportunity_contact", { _candidate_id: c.id });
         if (error) toast.error(error.message);
         if (data) saved++;
       } else {

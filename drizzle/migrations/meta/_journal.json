@@ -239,6 +239,13 @@
       "when": 1797120000000,
       "tag": "0033_opportunity_review",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1797130965349,
+      "tag": "0034_apply_pending_marker",
+      "breakpoints": true
     }
   ]
 }

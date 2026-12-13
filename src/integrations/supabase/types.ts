@@ -3928,6 +3928,11 @@ export type Database = {
         }
         Returns: undefined
       }
+      attach_opportunity_contact: {
+        Args: { _candidate_id: string }
+        Returns: boolean
+      }
+      c4_scan_decision: { Args: { scope: string }; Returns: string }
       expire_stale_leads: { Args: Record<PropertyKey, never>; Returns: number }
       has_role: {
         Args: {
@@ -3942,6 +3947,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
+      opportunity_has_email: { Args: { address: string }; Returns: boolean }
       performance_report: {
         Args: { _include_test?: boolean }
         Returns: {
