@@ -7,6 +7,7 @@ import { JsonLd, breadcrumb } from "@/seo/Seo";
 
 const crumbs = [{ name: "Home", path: "/" }, { name: "Contact", path: "/contact" }];
 const SCANAR_M_SERVICE = "AV scanAR M Hardware (Authorized MBE Reseller)";
+const CUSTOM_LIDAR_SERVICE = "Custom LiDAR Solutions";
 
 const V2Contact = () => {
   const [searchParams] = useSearchParams();
@@ -18,6 +19,7 @@ const V2Contact = () => {
   }, [searchParams]);
 
   const isScanarInquiry = /scanar|artificial vision/i.test(service);
+  const isCustomLidarInquiry = /custom\s+lidar/i.test(service);
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -49,7 +51,7 @@ const V2Contact = () => {
             "@type": "ContactPage",
             name: "Contact C4 Consulting",
             url: `${SITE}/contact`,
-            description: "Contact C4 Consulting about laser scanning, Scan-to-BIM, point cloud to BIM/CAD, remote BIM production or AV scanAR M hardware procurement.",
+            description: "Contact C4 Consulting about laser scanning, Scan-to-BIM, point cloud to BIM/CAD, remote BIM production, AV scanAR M hardware or custom LiDAR solutions.",
           },
           breadcrumb(crumbs),
         ]}
@@ -63,7 +65,7 @@ const V2Contact = () => {
           </h1>
           <p className="mt-6 max-w-xl text-lg leading-relaxed text-panel-muted">
             Describe the environment, the schedule, and what the data has to support — or inquire
-            about procuring Artificial Vision hardware such as AV scanAR M through C4. Prefer an
+            about AV scanAR M hardware and custom LiDAR solutions through C4. Prefer an
             instant capture plan and estimate range?{" "}
             <Link to="/scan" className="text-accent hover:text-panel-foreground">
               Scan My Property
@@ -96,18 +98,28 @@ const V2Contact = () => {
             </p>
           </div>
           <div className="space-y-3 border-t border-panel-border pt-8">
-            <h2 className={labelClass}>Authorized MBE Reseller</h2>
+            <h2 className={labelClass}>Authorized MBE Reseller &amp; Custom LiDAR</h2>
             <p className="text-sm leading-relaxed text-panel-muted">
               C4 Consulting is an authorized minority-certified reseller of Artificial Vision
               hardware and software, including <span className="text-panel-foreground">AV scanAR M</span>.
+              Custom LiDAR solutions are also possible for specialized deployments — inquire for more.
             </p>
-            <button
-              type="button"
-              onClick={() => setService(SCANAR_M_SERVICE)}
-              className="mono text-[11px] uppercase tracking-[0.16em] text-accent hover:text-panel-foreground transition-colors"
-            >
-              Inquire about AV scanAR M →
-            </button>
+            <div className="flex flex-col items-start gap-2.5 pt-1">
+              <button
+                type="button"
+                onClick={() => setService(SCANAR_M_SERVICE)}
+                className="mono text-[11px] uppercase tracking-[0.16em] text-accent hover:text-panel-foreground transition-colors"
+              >
+                Inquire about AV scanAR M →
+              </button>
+              <button
+                type="button"
+                onClick={() => setService(CUSTOM_LIDAR_SERVICE)}
+                className="mono text-[11px] uppercase tracking-[0.16em] text-panel-foreground hover:text-accent transition-colors"
+              >
+                Inquire about custom LiDAR solutions →
+              </button>
+            </div>
           </div>
         </div>
 
@@ -136,6 +148,20 @@ const V2Contact = () => {
                   </p>
                 </div>
               </div>
+            </div>
+          )}
+
+          {isCustomLidarInquiry && !isScanarInquiry && (
+            <div className="mb-8 max-w-2xl border border-panel-border bg-panel-elevated p-5">
+              <p className="mono text-[10px] uppercase tracking-[0.16em] text-accent">
+                Custom LiDAR Solutions · C4 Consulting
+              </p>
+              <p className="mt-2 font-display text-lg tracking-tight">Tailored LiDAR Hardware &amp; Capture Configurations</p>
+              <p className="mt-2 text-xs leading-relaxed text-panel-muted">
+                Custom LiDAR solutions are possible for specialized environments, mounting
+                requirements, sensor pairings and enterprise or government MBE procurement. Share
+                your use case and constraints below.
+              </p>
             </div>
           )}
 
@@ -168,7 +194,7 @@ const V2Contact = () => {
                   name="service"
                   value={service}
                   onChange={(e) => setService(e.target.value)}
-                  placeholder="e.g. Scan-to-BIM, LiDAR, AV scanAR M Hardware"
+                  placeholder="e.g. Scan-to-BIM, Custom LiDAR Solutions, AV scanAR M Hardware"
                   className={field}
                 />
               </div>
@@ -182,7 +208,9 @@ const V2Contact = () => {
                 placeholder={
                   isScanarInquiry
                     ? "Quantity, preferred mounting (handheld, hardhat, backpack, tripod), iPhone/iPad host and any MBE procurement requirements."
-                    : undefined
+                    : isCustomLidarInquiry
+                      ? "Environment, sensor or mounting requirements, target deliverables, host/compute needs and any MBE procurement details."
+                      : undefined
                 }
                 className={field}
               />

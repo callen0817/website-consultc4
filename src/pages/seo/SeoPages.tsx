@@ -219,13 +219,17 @@ export const ServicesIndex = () => {
             "NavVis VLX — wearable mobile LiDAR and panoramic virtual tours for large commercial floors, campuses and industrial facilities",
             "Matterport (Pro3) — navigable 3D virtual tours, visual progress records and schematic floor plans",
             "AV scanAR M — compact external RoboSense Airy LiDAR paired with iPhone/iPad and AV SLAM for agile field capture, also procurable through C4 as an SMSDC/NMSDC certified minority-owned authorized reseller",
+            "Custom LiDAR solutions — tailored sensor configurations, mounting setups and capture workflows are possible for specialized requirements; inquire for more",
           ]}
         />
-        <p className="mt-6">
+        <div className="mt-6 flex flex-wrap gap-6">
           <Link to="/contact?service=AV%20scanAR%20M%20Hardware" className="mono text-[11px] uppercase tracking-[0.16em] text-accent hover:text-panel-foreground">
             Inquire about AV scanAR M hardware →
           </Link>
-        </p>
+          <Link to="/contact?service=Custom%20LiDAR%20Solutions" className="mono text-[11px] uppercase tracking-[0.16em] text-panel-foreground hover:text-accent">
+            Inquire about custom LiDAR solutions →
+          </Link>
+        </div>
       </Block>
       <Block title="Programs">
         <p className="mb-6">Capture once, capture over time, or standardize capture across many properties.</p>

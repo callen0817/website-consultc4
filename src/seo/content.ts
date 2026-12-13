@@ -143,7 +143,7 @@ export const SERVICES: ServiceContent[] = [
     h1: "3D laser scanning services",
     lede: "Measure the building once, accurately, and give every discipline the same record to work from.",
     what:
-      "LiDAR (light detection and ranging) measures distance with laser pulses. C4 deploys mobile mapping systems — including the NavVis VLX and AV scanAR M — for fast capture across large floors, campuses and tight spaces, alongside terrestrial LiDAR scanners such as the Leica RTC360 for fixed-position detail.",
+      "LiDAR (light detection and ranging) measures distance with laser pulses. C4 deploys mobile mapping systems — including the NavVis VLX and AV scanAR M — for fast capture across large floors, campuses and tight spaces, alongside terrestrial LiDAR scanners such as the Leica RTC360 for fixed-position detail. Custom LiDAR solutions are also possible for specialized environments and hardware requirements — inquire for more.",
     when: [
       "Before design on any renovation, addition or fit-out",
       "Documenting complex geometry, millwork, structure or MEP",
@@ -160,6 +160,7 @@ export const SERVICES: ServiceContent[] = [
     faqs: [
       { q: "How accurate is 3D laser scanning?", a: ACCURACY },
       { q: "Which scanner will you use?", a: METHOD_NOTE },
+      { q: "Are custom LiDAR solutions possible?", a: "Yes. Custom LiDAR solutions — including tailored sensor pairings, mounting configurations and specialized capture workflows — are possible. Contact C4 Consulting to inquire for more." },
       { q: "How do I prepare for a scan?", a: "Provide access to every area in scope, clear obstructions where practical and tell C4 about occupied or restricted areas. See our preparation guide for detail." },
     ],
     image: "lidar",

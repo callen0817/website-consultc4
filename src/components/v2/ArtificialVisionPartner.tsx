@@ -42,7 +42,7 @@ const ArtificialVisionPartner = () => (
             Procure <strong className="font-normal text-panel-foreground">AV scanAR M</strong> capture hardware alongside AV Synthesis, AV Scan and the Artificial Vision software suite through C4 Consulting — supporting enterprise, institutional and government supplier diversity requirements with field-tested onboarding.
           </p>
           <p className="mt-4 text-sm leading-relaxed text-panel-muted">
-            <strong className="font-normal text-panel-foreground">AV scanAR M</strong> connects an external RoboSense Airy LiDAR directly to a compatible iPhone or iPad powered by AV SLAM, using the host&apos;s native cameras and sensors with universal 1/4-20 mounting.
+            <strong className="font-normal text-panel-foreground">AV scanAR M</strong> connects an external RoboSense Airy LiDAR directly to a compatible iPhone or iPad powered by AV SLAM, using the host&apos;s native cameras and sensors with universal 1/4-20 mounting. Custom LiDAR solutions and tailored sensor configurations are also possible — inquire for more.
           </p>
 
           <div className="mt-7 grid gap-px border border-panel-border bg-panel-border sm:grid-cols-2">
@@ -61,6 +61,13 @@ const ArtificialVisionPartner = () => (
             >
               Inquire about AV scanAR M
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+            <Link
+              to="/contact?service=Custom%20LiDAR%20Solutions"
+              className="inline-flex items-center gap-1.5 mono text-[11px] uppercase tracking-[0.16em] text-panel-foreground hover:text-accent transition-colors"
+            >
+              Custom LiDAR Solutions
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
             <a
               href="https://artificialviz.com/scanar#scanar-m"

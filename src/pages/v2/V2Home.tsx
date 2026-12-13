@@ -325,6 +325,18 @@ const V2Home = () => {
               </Link>
             ))}
           </div>
+          <div className="mt-6 flex flex-col justify-between gap-4 border border-panel-border bg-panel px-7 py-5 sm:flex-row sm:items-center">
+            <p className="text-sm leading-relaxed text-panel-muted">
+              <span className="text-panel-foreground">Need something specialized?</span> Custom LiDAR solutions are possible for unique site constraints, sensor integrations and hardware workflows.
+            </p>
+            <Link
+              to="/contact?service=Custom%20LiDAR%20Solutions"
+              onClick={() => trackEvent("cta_clicked", { payload: { card: "Custom LiDAR Solutions", section: "devices" } })}
+              className="inline-flex shrink-0 items-center gap-2 mono text-[11px] uppercase tracking-[0.16em] text-accent hover:text-panel-foreground transition-colors"
+            >
+              Inquire for more <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
         </div>
       </section>
 
