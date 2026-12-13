@@ -3845,6 +3845,9 @@ export type Database = {
       }
     }
     Functions: {
+      attach_opportunity_contact: { Args: { _candidate_id: string }; Returns: boolean }
+      c4_scan_decision: { Args: { scope: string }; Returns: string | null }
+      opportunity_has_email: { Args: { address: string }; Returns: boolean }
       acquire_contact_queue_lease: {
         Args: { _holder: string; _ttl_seconds?: number }
         Returns: boolean

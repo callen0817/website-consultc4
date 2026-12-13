@@ -1,7 +1,7 @@
 /**
  * C4 Contact Intelligence — Phase 1 free-only pilot.
- * Deterministic: no AI, no paid APIs, no sending, no status changes.
- * Modes: select (pick 50 Ready-to-Send), run (process next batch), report (metrics).
+ * Deterministic: no AI, no paid APIs, no sending or project decisions.
+ * Modes: select (pick 50 approved projects), run (process next batch), report (metrics).
  * Auth: staff JWT or x-c4-cron-token.
  */
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -437,7 +437,7 @@ function hash(s: string) { let h = 2166136261; for (const c of s) h = Math.imul(
 async function selectPilot(db: any) {
   const all: any[] = [];
   for (let from = 0; ; from += 1000) {
-    const { data } = await db.from("opportunities").select("id,source_market,permit_category,recommended_service,title").eq("outreach_status", "READY_TO_SEND").eq("is_demo", false).range(from, from + 999);
+    const { data } = await db.from("opportunities").select("id,source_market,permit_category,recommended_service,title").eq("outreach_status", "APPROVED").eq("is_demo", false).is("archived_at", null).is("promoted_lead_id", null).is("outreach_sent_at", null).order("id").range(from, from + 999);
     all.push(...(data ?? [])); if ((data ?? []).length < 1000) break;
   }
   const ids = all.map((o) => o.id);
@@ -557,8 +557,9 @@ async function runQueue(db: any, body: any) {
   if (body.simulateNoCredits) { usage.hunter.find_remaining = 0; usage.hunter.remaining = 0; usage.zerobounce.remaining = 0; }
   const startCredits = { hunter_find: usage.hunter.find_remaining, hunter_verify: usage.hunter.remaining, zerobounce: usage.zerobounce.remaining };
 
-  const opps = await pageAll((a, b) => db.from("opportunities").select("id,title,city,state,email,permit_category,recommended_service,source_market,contact_approved_at,intel_project_id")
-    .eq("outreach_status", "READY_TO_SEND").eq("is_demo", false).order("id").range(a, b));
+  const opps = await pageAll((a, b) => db.from("opportunities").select("id,title,city,state,email,permit_category,recommended_service,source_market,outreach_status,contact_approved_at,intel_project_id")
+    .in("outreach_status", ["APPROVED", "READY_TO_SEND"]).eq("is_demo", false)
+    .is("archived_at", null).is("promoted_lead_id", null).is("outreach_sent_at", null).order("id").range(a, b));
   const ids = opps.map((o) => o.id);
   const partRows: any[] = []; const candRows: any[] = []; const qRows: any[] = [];
   for (let i = 0; i < ids.length; i += 200) {
@@ -584,7 +585,7 @@ async function runQueue(db: any, body: any) {
   const qBy = new Map<string, any>(qRows.map((r) => [r.opportunity_id, r]));
   const hasChannel = (c: any) => c && ((c.email && ["VERIFIED", "PUBLIC_VERIFIED", "INFERRED_VERIFIED", "PUBLIC_UNVERIFIED", "CATCH_ALL_OR_RISKY"].includes(c.result_state)) || !(c.contactability ?? []).includes("NO_CONTACT_CHANNEL_FOUND"));
 
-  // Reconcile every Ready-to-Send record into exactly one queue state.
+  // Reconcile every approved project into exactly one queue state.
   const now = new Date().toISOString();
   const rows: any[] = []; const eligible: any[] = [];
   for (const o of opps) {
@@ -597,7 +598,12 @@ async function runQueue(db: any, body: any) {
       attempts: prev?.attempts ?? 0, last_attempt_at: prev?.last_attempt_at ?? null, next_retry_at: prev?.next_retry_at ?? null,
       last_candidate_id: prev?.last_candidate_id ?? cand?.id ?? null, last_result: prev?.last_result ?? null, updated_at: now,
       contactability_state: prev?.contactability_state ?? null, email_evidence_class: prev?.email_evidence_class ?? null, sweep_version: "MAX_COVERAGE_2026_09" };
-    if (o.contact_approved_at) { r.state = "APPROVED"; rows.push(r); continue; }
+    if (o.outreach_status === "READY_TO_SEND") {
+      r.state = o.contact_approved_at ? "APPROVED" : "AWAITING_REVIEW";
+      rows.push(r);
+      continue;
+    }
+    if (r.state === "APPROVED" || (r.state === "AWAITING_REVIEW" && !cand)) r.state = "QUEUED";
     if (cand && cand.review_status === "PENDING" && hasChannel(cand)) { r.state = "AWAITING_REVIEW"; r.last_candidate_id = cand.id; rows.push(r); continue; }
     if (prev?.state === "AWAITING_REVIEW" && cand && cand.review_status !== "PENDING") { r.state = "REVIEWED"; r.next_retry_at = addDays(RETRY_DAYS); }
     if (t.tier === 5) {
@@ -633,6 +639,11 @@ async function runQueue(db: any, body: any) {
         if (found) { r.state = "AWAITING_REVIEW"; r.contactability_state = res.email ? (res.emailKind === "GENERAL" ? "COMPANY_CONTACT_ONLY" : "CONTACT_REVIEW") : res.contactability?.includes("PUBLIC_BUSINESS_PHONE_AVAILABLE") ? "PHONE_ONLY" : "CONTACT_FORM_ONLY"; r.email_evidence_class = res.emailKind === "GENERAL" ? "GENERAL_COMPANY_EMAIL" : res.state; stats.contacts_found++; if (["VERIFIED", "PUBLIC_VERIFIED", "INFERRED_VERIFIED"].includes(res.state) && res.emailKind !== "GENERAL") stats.verified++; }
         else { r.state = "NO_CONTACT_FOUND"; r.contactability_state = "NO_CONTACT_FOUND"; r.next_retry_at = addDays(RETRY_DAYS); stats.no_contact++;
           if (res.candidateId) await db.from("contact_candidates").update({ review_status: "NO_CHANNEL" }).eq("id", res.candidateId); }
+        if (found && res.email && res.candidateId) {
+          const { data: attached, error } = await db.rpc("attach_opportunity_contact", { _candidate_id: res.candidateId });
+          if (error) throw error;
+          if (attached) { r.state = "APPROVED"; o.outreach_status = "READY_TO_SEND"; }
+        }
         r.last_candidate_id = res.candidateId; r.last_result = `${res.state}${res.email ? ` · ${res.email}` : ""}`;
         r.attempts += 1; r.last_attempt_at = new Date().toISOString();
       }
@@ -648,7 +659,7 @@ async function runQueue(db: any, body: any) {
     hunter: { find_remaining: usage.hunter.find_remaining ?? 0, verify_remaining: usage.hunter.remaining ?? 0, shared_pool: !!usage.hunter.shared, plan: usage.hunter.plan ?? null, reset_date: usage.hunter.reset_date ?? null, paused: (usage.hunter.find_remaining ?? 0) <= 0, finder_calls: usage.hunter.find ?? 0, verify_calls: usage.hunter.verify ?? 0 },
     zerobounce: { remaining: usage.zerobounce.remaining ?? 0, paused: (usage.zerobounce.remaining ?? 0) <= 0, verify_calls: usage.zerobounce.verify ?? 0, reset_date: null },
   };
-  const detail = { ...stats, eligible: eligible.length, ready_to_send: opps.length, by_state: byState, providers, start_credits: startCredits, cache: usage.sources, paid_spend: 0, emails_sent: 0 };
+  const detail = { ...stats, eligible: eligible.length, approved_projects: opps.length, ready_to_send: opps.filter((o) => o.outreach_status === "READY_TO_SEND").length, by_state: byState, providers, start_credits: startCredits, cache: usage.sources, paid_spend: 0, emails_sent: 0 };
   await db.from("contact_pilot_runs").update({ usage: { providers, last_run: detail, last_run_at: new Date().toISOString() } }).eq("id", ops.id);
   if (runRow) await db.from("acquisition_runs").update({ status: stats.errors && !stats.researched ? "DEGRADED" : "SUCCESS", finished_at: new Date().toISOString(),
     records_examined: opps.length, records_created: stats.contacts_found, records_updated: stats.researched, records_skipped: opps.length - stats.researched, detail }).eq("id", runRow.id);

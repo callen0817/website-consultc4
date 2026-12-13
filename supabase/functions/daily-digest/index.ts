@@ -47,7 +47,7 @@ Deno.serve(async (req) => {
     const [newOpps, toReview, dueSoon, sent, leads, proposals, runs] = await Promise.all([
       admin.from("opportunities").select("id,company,title,priority,city", { count: "exact" })
         .gte("created_at", since).eq("is_demo", false).order("priority_score", { ascending: false, nullsFirst: false }).limit(10),
-      admin.from("opportunities").select("id", { count: "exact", head: true }).in("outreach_status", ["DRAFT_READY", "CONTACT_FOUND"]),
+      admin.from("opportunities").select("id", { count: "exact", head: true }).eq("outreach_status", "READY_TO_SEND").eq("is_demo", false).is("archived_at", null).is("outreach_sent_at", null).is("promoted_lead_id", null),
       admin.from("opportunities").select("id,company,title,response_deadline")
         .not("response_deadline", "is", null).lte("response_deadline", soon)
         .gte("response_deadline", new Date().toISOString().slice(0, 10)).order("response_deadline").limit(10),
@@ -82,7 +82,7 @@ Deno.serve(async (req) => {
 <p>Daily check: <b>${checked ? "Yes — ran in the last 24 hours" : "No sweep recorded in the last 24 hours"}</b>${failures.length ? ` · ${failures.length} source issue(s)` : ""}</p>
 ${section(`New opportunities (${newOpps.count ?? 0})`, li((newOpps.data ?? []).map((o: any) =>
   `<li><a href="${SITE}/admin/opportunities/${o.id}">${esc(o.company ?? o.title)}</a> — ${esc(o.priority ?? "")} ${o.city ? "· " + esc(o.city) : ""}</li>`)))}
-${section("Needs your response", `<p>${toReview.count ?? 0} draft(s) waiting for review — <a href="${SITE}/admin/outreach">open outreach</a></p>` +
+${section("Needs your response", `<p>${toReview.count ?? 0} project(s) ready to send — <a href="${SITE}/admin/outreach">open outreach</a></p>` +
   li((dueSoon.data ?? []).map((o: any) => `<li>${esc(o.company ?? o.title)} — due ${esc(o.response_deadline)}</li>`)))}
 ${section(`New inbound leads (${realLeads.length})`, li(realLeads.map((l: any) =>
   `<li><a href="${SITE}/admin/leads/${l.id}">${esc(l.name ?? l.company ?? l.email ?? "Lead")}</a></li>`)))}

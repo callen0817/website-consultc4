@@ -27,7 +27,7 @@ Deno.serve(async (req) => {
 
   const rows: any[] = [];
   for (let from = 0; ; from += 1000) {
-    let q = db.from("opportunities").select(COLS).eq("outreach_status", "READY_TO_SEND").eq("is_demo", false).is("outreach_sent_at", null).order("id").range(from, from + 999);
+    let q = db.from("opportunities").select(COLS).eq("outreach_status", "READY_TO_SEND").eq("is_demo", false).is("outreach_sent_at", null).is("archived_at", null).is("promoted_lead_id", null).order("id").range(from, from + 999);
     if (ids?.length) q = q.in("id", ids);
     const { data, error } = await q; if (error) return json({ error: error.message }, 500);
     rows.push(...(data ?? [])); if ((data ?? []).length < 1000 || ids?.length) break;
@@ -69,7 +69,9 @@ Deno.serve(async (req) => {
         maxVersions.set(r.id, nextVersion);
         const supersede = await db.from("outreach_drafts").update({ status: "SUPERSEDED", is_current: false }).eq("opportunity_id", r.id).eq("status", "OPTIONAL_V3").neq("id", draft.id);
         if (supersede.error) throw supersede.error;
-        // The sales version is the default draft: preserve prior copy, then adopt immediately. Never sends.
+        // A project entering the queue must not overwrite a staff draft.
+        // Existing copy keeps the new version optional until explicit replacement.
+        if (r.outreach_subject?.trim() || r.outreach_body?.trim()) continue;
         const h = await db.from("outreach_drafts").insert({ opportunity_id: r.id, version: nextVersion + 1, is_current: false, generator: "PRESERVED_PRE_V3", template_family: "PRESERVED", template_version: "PRE_V3", subject: r.outreach_subject ?? "", body: r.outreach_body ?? "", evidence_snapshot: { preserved_before_v3: true }, status: "SUPERSEDED", contains_pricing: false });
         if (h.error) throw h.error;
         const up = await db.from("opportunities").update({ outreach_subject: draft.subject, outreach_body: draft.body }).eq("id", r.id).eq("outreach_status", "READY_TO_SEND").is("outreach_sent_at", null);

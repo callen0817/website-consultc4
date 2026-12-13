@@ -48,19 +48,32 @@ const ContactReview = () => {
 
   const loadQueue = async () => {
     const counts: Record<string, number> = {};
+    const queueRows = () => supabase.from("contact_queue")
+      .select("opportunity_id, opportunities!inner(outreach_status)", { count: "exact", head: true })
+      .in("opportunities.outreach_status", ["APPROVED", "READY_TO_SEND"])
+      .eq("opportunities.is_demo", false).is("opportunities.archived_at", null)
+      .is("opportunities.outreach_sent_at", null).is("opportunities.promoted_lead_id", null);
     await Promise.all(QUEUE_LABELS.map(async ([s]) => {
-      const { count } = await supabase.from("contact_queue").select("opportunity_id", { count: "exact", head: true }).eq("state", s);
+      const { count } = await queueRows().eq("state", s);
       counts[s] = count ?? 0;
     }));
-    const { count: attempted } = await supabase.from("contact_queue").select("opportunity_id", { count: "exact", head: true }).gt("attempts", 0);
-    const { count: rts } = await supabase.from("opportunities").select("id", { count: "exact", head: true }).eq("outreach_status", "READY_TO_SEND").eq("is_demo", false);
-    counts.READY_TO_SEND = rts ?? 0;
+    const { count: attempted } = await queueRows().gt("attempts", 0);
+    for (const status of ["READY_TO_SEND", "APPROVED"]) {
+      const { count } = await supabase.from("opportunities").select("id", { count: "exact", head: true })
+        .eq("outreach_status", status).eq("is_demo", false).is("archived_at", null)
+        .is("outreach_sent_at", null).is("promoted_lead_id", null);
+      counts["PROJECT_" + status] = count ?? 0;
+    }
     const { data: ops } = await supabase.from("contact_pilot_runs").select("usage").eq("label", "OPERATIONAL_QUEUE").maybeSingle();
     setQueue({ counts, attempted: attempted ?? 0, ops: ops?.usage ?? null });
   };
 
   const load = async () => {
-    let q = supabase.from("contact_candidates").select("*, opportunities(id,title,company,city,source_market,outreach_status,outreach_sent_at,email,contact_approved_at)").order("result_state").limit(200);
+    let q = supabase.from("contact_candidates").select("*, opportunities!inner(id,title,company,city,source_market,outreach_status,outreach_sent_at,email,contact_approved_at)")
+      .in("opportunities.outreach_status", ["APPROVED", "READY_TO_SEND"])
+      .eq("opportunities.is_demo", false).is("opportunities.archived_at", null)
+      .is("opportunities.outreach_sent_at", null).is("opportunities.promoted_lead_id", null)
+      .order("result_state").limit(200);
     if (state !== "ALL") q = q.eq("result_state", state);
     if (pendingOnly) q = q.eq("review_status", "PENDING");
     const { data, error } = await q;
@@ -80,52 +93,37 @@ const ContactReview = () => {
   };
   useEffect(() => { load(); /* eslint-disable-next-line */ }, [state, pendingOnly]);
 
-  const act = async (c: any, status: string) => {
+  const attachable = (c: any) => c.email &&
+    ["VERIFIED", "PUBLIC_VERIFIED", "INFERRED_VERIFIED", "PUBLIC_UNVERIFIED"].includes(c.result_state);
+
+  const review = async (targets: any[], status: string) => {
     const { data: u } = await supabase.auth.getUser();
-    const { error } = await supabase.from("contact_candidates").update({ review_status: status, reviewed_at: new Date().toISOString(), reviewed_by: u.user?.id }).eq("id", c.id);
-    if (error) return toast.error(error.message);
-    // Approval only associates the contact. It never sends.
-    if (status === "APPROVED" && c.email && ["VERIFIED", "PUBLIC_VERIFIED", "INFERRED_VERIFIED", "PUBLIC_UNVERIFIED"].includes(c.result_state)) {
-      const { error: e2 } = await supabase.from("opportunities").update({
-        email: c.email, contact_name: c.email_kind === "GENERAL" ? null : c.person_name, contact_title: c.email_kind === "GENERAL" ? "Company contact" : c.person_title, contact_source: c.source_url,
-        contact_confidence: c.result_state, contact_approved_at: new Date().toISOString(), contact_candidate_id: c.id,
-      }).eq("id", c.opportunity_id);
-      if (e2) return toast.error(e2.message);
-      toast.success(`${c.email_kind === "GENERAL" ? "Company mailbox" : "Contact"} approved and attached. Nothing was sent.`);
-    } else toast.success(status === "APPROVED" ? "Approved as intelligence only — this contact cannot unlock email sending." : "Saved");
+    let saved = 0;
+    for (const c of targets) {
+      if (status === "APPROVED" && attachable(c)) {
+        const { data, error } = await supabase.rpc("attach_opportunity_contact", { _candidate_id: c.id });
+        if (error) toast.error(error.message);
+        if (data) saved++;
+      } else {
+        if (status === "APPROVED" && targets.length > 1) continue;
+        const { data, error } = await supabase.from("contact_candidates")
+          .update({ review_status: status, reviewed_at: new Date().toISOString(), reviewed_by: u.user?.id })
+          .eq("id", c.id).eq("review_status", c.review_status).select("id");
+        if (error) toast.error(error.message);
+        saved += data?.length ?? 0;
+      }
+    }
+    if (saved) toast.success(`${saved} saved. No email sent.`);
+    if (saved < targets.length) toast.message(`${targets.length - saved} skipped. Check the current contact and project decision.`);
+    setSelected(new Set());
     load();
   };
 
-  const batchAct = async (status: string) => {
-    let targets = rows.filter((c) => selected.has(c.id));
-    if (!targets.length) return;
-    if (status === "APPROVED") {
-      // Batch approval is email-only: phone/form-only candidates are never batch-approved.
-      const attachable = targets.filter((c) => c.email && ["VERIFIED", "PUBLIC_VERIFIED", "INFERRED_VERIFIED", "PUBLIC_UNVERIFIED"].includes(c.result_state));
-      const held = targets.length - attachable.length;
-      if (!attachable.length) return toast.error("None of the selected contacts has a sendable email. Nothing was approved.");
-      if (held) toast.message(`${held} selected contact(s) without a sendable email were left unapproved.`);
-      targets = attachable;
-    }
-    const { data: u } = await supabase.auth.getUser();
-    const now = new Date().toISOString();
-    let attached = 0;
-    for (const c of targets) {
-      const { error } = await supabase.from("contact_candidates").update({ review_status: status, reviewed_at: now, reviewed_by: u.user?.id }).eq("id", c.id);
-      if (error) { toast.error(error.message); continue; }
-      // Approval only associates the contact. It never sends.
-      if (status === "APPROVED" && c.email && ["VERIFIED", "PUBLIC_VERIFIED", "INFERRED_VERIFIED", "PUBLIC_UNVERIFIED"].includes(c.result_state)) {
-        const { error: e2 } = await supabase.from("opportunities").update({
-          email: c.email, contact_name: c.email_kind === "GENERAL" ? null : c.person_name, contact_title: c.email_kind === "GENERAL" ? "Company contact" : c.person_title, contact_source: c.source_url,
-          contact_confidence: c.result_state, contact_approved_at: now, contact_candidate_id: c.id,
-        }).eq("id", c.opportunity_id);
-        if (e2) { toast.error(e2.message); continue; }
-        attached++;
-      }
-    }
-    toast.success(`${targets.length} contact(s) ${status === "APPROVED" ? `approved, ${attached} attached to their opportunity` : "updated"}. Nothing was sent.`);
-    setSelected(new Set());
-    load();
+  const act = (c: any, status: string) => review([c], status);
+  const batchAct = (status: string) => {
+    const targets = rows.filter((c) => selected.has(c.id) && (status !== "APPROVED" || attachable(c)));
+    if (!targets.length) return toast.error("Select contacts with usable emails to approve.");
+    return review(targets, status);
   };
 
   const toggle = (id: string) => setSelected((s) => { const n = new Set(s); n.has(id) ? n.delete(id) : n.add(id); return n; });
@@ -153,7 +151,7 @@ const ContactReview = () => {
         <div className="mt-6 border border-border p-4">
           <p className="mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">Daily contact research · free credits only · never sends</p>
           <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {[["Ready to send", queue.counts.READY_TO_SEND], ...QUEUE_LABELS.map(([s, l]) => [l, queue.counts[s] ?? 0]), ["Research attempted", queue.attempted]].map(([k, v]) => (
+            {[["Approved · needs email", queue.counts.PROJECT_APPROVED], ["Ready to Send", queue.counts.PROJECT_READY_TO_SEND], ...QUEUE_LABELS.map(([s, l]) => [l, queue.counts[s] ?? 0]), ["Research attempted", queue.attempted]].map(([k, v]) => (
               <div key={k as string}><p className="mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">{k}</p><p className="font-display text-2xl">{v}</p></div>
             ))}
           </div>
@@ -202,7 +200,7 @@ const ContactReview = () => {
       <div className="mt-4 space-y-4">
         {visible.map((c) => {
           const o = c.opportunities; const h = history[c.company_id];
-          const sendable = o?.outreach_status === "READY_TO_SEND" && !o?.outreach_sent_at && o?.contact_approved_at && o?.email;
+          const sendable = c.email && c.email.toLowerCase() === o?.email?.toLowerCase() && o?.outreach_status === "READY_TO_SEND" && !o?.outreach_sent_at && o?.contact_approved_at && o?.email;
           return (
             <div key={c.id} className="border border-border p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">

@@ -1,3 +1,4 @@
+import { reviewLabel } from "@/lib/opportunityReview";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -33,7 +34,7 @@ export default function StatusHistory({ id, refreshKey = 0 }: { id: string; refr
         <li key={r.id} className="grid gap-1 py-2 sm:grid-cols-[11rem_1fr_auto] sm:gap-4">
           <span className="mono text-[11px] text-muted-foreground">{new Date(r.changed_at).toLocaleString()}</span>
           <span>
-            {r.previous_status ?? "—"} → <strong>{r.new_status ?? "—"}</strong>
+            {reviewLabel(r.previous_status)} → <strong>{reviewLabel(r.new_status)}</strong>
             {r.reason && <span className="text-muted-foreground"> · {r.reason}</span>}
           </span>
           <span className="mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">

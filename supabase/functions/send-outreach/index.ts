@@ -1,6 +1,6 @@
 /**
  * Sends outreach that C4 has already approved (status READY_TO_SEND) via Resend.
- * Staff JWT only. Never sends unapproved, demo, already-sent, or priced drafts.
+ * Staff JWT or verified cron. Automatic decisions alone never authorize scheduled delivery.
  * Body: { ids: string[] }  (max 50 per call)
  */
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
@@ -46,7 +46,7 @@ Deno.serve(async (req) => {
 
     const { data: rows, error } = await admin
       .from("opportunities")
-      .select("id,email,outreach_status,outreach_subject,outreach_body,outreach_sent_at,is_demo,contact_approved_at")
+      .select("id,email,outreach_status,outreach_subject,outreach_body,outreach_sent_at,is_demo,contact_approved_at,outreach_approved_at,archived_at,promoted_lead_id")
       .in("id", ids);
     if (error) return json({ error: error.message }, 500);
 
@@ -55,17 +55,20 @@ Deno.serve(async (req) => {
     for (const r of rows ?? []) {
       const skip = (reason: string) => results.push({ id: r.id, status: "skipped", reason });
       if (r.outreach_status !== "READY_TO_SEND") { skip("not approved"); continue; }
+      if (r.archived_at || r.promoted_lead_id) { skip("inactive opportunity"); continue; }
+      if (cronTok && !r.outreach_approved_at) { skip("scheduled outreach requires staff approval"); continue; }
       if (r.outreach_sent_at) { skip("already sent"); continue; }
       if (r.is_demo) { skip("demo record"); continue; }
       if (!r.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(r.email)) { skip("no valid email"); continue; }
       if (!r.contact_approved_at) { skip("contact not approved by C4"); continue; }
-      if (!r.outreach_subject || !r.outreach_body) { skip("empty draft"); continue; }
+      if (!r.outreach_subject?.trim() || !r.outreach_body?.trim()) { skip("empty draft"); continue; }
       if (PRICE.test(r.outreach_subject) || PRICE.test(r.outreach_body)) { skip("draft contains pricing"); continue; }
       if (/localhost|lovable\.app|127\.0\.0\.1/i.test(r.outreach_body)) { skip("draft links to a non-production address"); continue; }
       const recipient = r.email.trim().toLowerCase();
       if (recipientClaims.has(recipient)) { skip("recipient already included in this send"); continue; }
-      const { count: priorRecipientSends } = await admin.from("opportunities").select("id", { count: "exact", head: true })
+      const { count: priorRecipientSends, error: priorError } = await admin.from("opportunities").select("id", { count: "exact", head: true })
         .ilike("email", recipient).not("outreach_sent_at", "is", null).neq("id", r.id);
+      if (priorError) { skip("recipient history unavailable"); continue; }
       if ((priorRecipientSends ?? 0) > 0) { skip("recipient already emailed by C4 outreach"); continue; }
       recipientClaims.add(recipient);
 

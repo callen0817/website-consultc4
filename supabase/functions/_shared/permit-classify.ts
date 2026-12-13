@@ -153,6 +153,16 @@ export function classifyPermit(input: ClassifyInput): Classification {
   const hay = [input.description, input.permitType, input.propertyType].map(norm).join(" ");
   const reasons: string[] = [];
 
+  // Explicit survey deliverables take precedence over trade words in the site name.
+  // Do not discard a request for scanning a mechanical room or a glass facade.
+  if (/\b(matterport|li ?dar|laser scan(s|ning)?|3d scan(s|ning)?|reality capture|scan[- ]to[- ](bim|cad|revit)|point clouds?|as[- ]built (surveys?|plans?|drawings?|models?|documentation)|existing conditions (surveys?|documentation|models?|drawings?))\b/i.test(input.description ?? "")) {
+    const category: PermitCategory = {
+      slug: "existing-conditions-survey", label: "Existing conditions survey",
+      keywords: [], services: ["LiDAR Scanning", "Scan-to-BIM", "Matterport"],
+    };
+    return { relevance: "HIGH", category, services: category.services, equipmentHint: null,
+      reasons: ["The description explicitly requests existing conditions or capture work."] };
+  }
   const code = norm(input.permitType).trim();
   if (MINOR_NYC_FILING_TYPES.has(code)) {
     return { relevance: "NOT_RELEVANT", category: null, services: [], equipmentHint: null, exclusion: "EXCLUDED_NYC_FILING_TYPE",

@@ -1,15 +1,14 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import StatusHistory from "@/components/admin/StatusHistory";
 import AdminShell from "./AdminShell";
 import { supabase } from "@/integrations/supabase/client";
 import { money } from "@/lib/estimate";
-import { OUTREACH_STATUSES } from "@/config/opportunityRules";
+import { canReview, reviewLabel } from "@/lib/opportunityReview";
 import { NOT_ENOUGH_INFORMATION } from "@/lib/opportunity";
 import { promoteToLead } from "@/lib/opportunityStore";
 import ActionPackagePanel from "@/components/admin/ActionPackagePanel";
 import { toast } from "sonner";
-import { sendApprovedOutreach } from "@/lib/sendOutreach";
 
 interface Participant {
   id: string;
@@ -47,6 +46,7 @@ const Section = ({ title, children }: { title: string; children: React.ReactNode
 
 const OpportunityDetail = () => {
   const { id } = useParams();
+  const backTo = useLocation().state?.backTo;
   const navigate = useNavigate();
   const [o, setO] = useState<any>(null);
   const [signals, setSignals] = useState<Signal[]>([]);
@@ -79,19 +79,21 @@ const OpportunityDetail = () => {
   const [histKey, setHistKey] = useState(0);
   const patch = async (fields: Record<string, unknown>, message: string) => {
     setSaving(true);
-    const { error } = await supabase
+    const { data, error } = await supabase
       .from("opportunities")
       .update({
         ...fields,
         ...("outreach_status" in fields ? { status_change_source: "SINGLE_ACTION", status_change_reason: message } : {}),
         last_activity_at: new Date().toISOString(),
       })
-      .eq("id", id);
+      .eq("id", id).eq("outreach_status", o.outreach_status).eq("updated_at", o.updated_at)
+      .select("*").maybeSingle();
     setSaving(false);
     setHistKey((k) => k + 1);
     if (error) return toast.error(error.message);
-    setO({ ...o, ...fields });
-    toast.success(message);
+    if (!data) return toast.error("This opportunity changed. Refresh before editing.");
+    setO(data);
+    toast.success(data.outreach_status === o.outreach_status ? message : `${message} · ${reviewLabel(data.outreach_status)}`);
   };
 
   if (!o) {
@@ -104,7 +106,7 @@ const OpportunityDetail = () => {
 
   return (
     <AdminShell>
-      <Link to="/admin/opportunities" className="mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground hover:text-foreground">
+      <Link to={backTo ? `/admin/opportunities?${backTo}` : "/admin/opportunities"} className="mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground hover:text-foreground">
         ← Opportunities
       </Link>
 
@@ -122,6 +124,28 @@ const OpportunityDetail = () => {
           {o.is_demo && <span className="mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">Demo record</span>}
         </div>
       </div>
+
+      <div className="mt-6 flex flex-wrap items-center gap-3 border-y border-border py-4">
+        <span className="mr-auto text-sm">Decision · {reviewLabel(o.outreach_status)}</span>
+        {canReview(o) && <>
+          <button className="btn-solid" disabled={saving || Boolean(o.outreach_approved_at)}
+            onClick={() => patch({ outreach_status: "APPROVED", outreach_approved_at: new Date().toISOString() }, "Approved by staff")}>
+            {["APPROVED", "READY_TO_SEND"].includes(o.outreach_status) && !o.outreach_approved_at ? "Allow scheduled outreach" : "Approve"}
+          </button>
+          <button className="btn-outline" disabled={saving || o.outreach_status === "NOT_INTERESTED"}
+            onClick={() => patch({ outreach_status: "NOT_INTERESTED", outreach_approved_at: null }, "Not approved")}>
+            Not approved
+          </button>
+          <button className="text-xs underline" disabled={saving || o.outreach_status === "NOT_RESEARCHED"}
+            onClick={() => patch({ outreach_status: "NOT_RESEARCHED", outreach_approved_at: null }, "Decision cleared")}>
+            Clear decision
+          </button>
+        </>}
+      </div>
+      {canReview(o) && <p className="mt-2 text-sm text-muted-foreground">
+        Staff approval allows scheduled outreach once an email is confirmed and the draft passes checks.
+        Automatic project decisions alone never authorize delivery.
+      </p>}
 
       <Section title="Status history">
         <StatusHistory id={id!} refreshKey={histKey} />
@@ -306,7 +330,14 @@ const OpportunityDetail = () => {
             e.preventDefault();
             const f = new FormData(e.currentTarget);
             const v = (k: string) => String(f.get(k) ?? "").trim() || null;
-            patch({ contact_name: v("contact_name"), contact_title: v("contact_title"), company: v("company"), email: v("email"), phone: v("phone") }, "Contact saved");
+            const email = v("email")?.toLowerCase() || null;
+            const changed = email !== o.email;
+            patch({
+              contact_name: v("contact_name"), contact_title: v("contact_title"), company: v("company"),
+              email, phone: v("phone"),
+              contact_approved_at: email ? (changed ? null : o.contact_approved_at) ?? new Date().toISOString() : null,
+              ...(changed ? { contact_source: "Staff research", contact_confidence: "MANUAL", contact_candidate_id: null } : {}),
+            }, "Contact saved");
           }}
         >
           {([["contact_name", "Name", o.contact_name], ["contact_title", "Role / title", o.contact_title], ["company", "Company", o.company], ["email", "Email", o.email], ["phone", "Phone", o.phone]] as const).map(([k, l, val]) => (
@@ -316,17 +347,17 @@ const OpportunityDetail = () => {
             </label>
           ))}
           <div className="flex flex-wrap items-center gap-3">
-            <button type="submit" disabled={saving} className="justify-self-start border border-foreground px-4 py-2 mono text-[10px] uppercase tracking-[0.12em] hover:bg-foreground hover:text-background">Save contact</button>
+            <button type="submit" disabled={saving || !canReview(o)} className="justify-self-start border border-foreground px-4 py-2 mono text-[10px] uppercase tracking-[0.12em] hover:bg-foreground hover:text-background">Save contact</button>
             <span className="mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
-              An email saved here is used by the automatic send queue.
+              Saving confirms this business email for outreach. Removing it returns an approved project to contact research.
             </span>
           </div>
         </form>
-        <Row label="Source / confidence" value={[o.contact_source, o.confidence].filter(Boolean).join(" · ") || "—"} />
+        <Row label="Source / confidence" value={[o.contact_source, o.contact_confidence].filter(Boolean).join(" · ") || "—"} />
       </Section>
 
       <Section title="Outreach">
-        <Row label="Status" value={o.outreach_status.replace(/_/g, " ")} />
+        <Row label="Status" value={reviewLabel(o.outreach_status)} />
         <Row label="Landing page" value={o.outreach_landing_page} />
         <Row
           label="Attributed link"
@@ -348,33 +379,15 @@ const OpportunityDetail = () => {
           />
           <div className="flex flex-wrap gap-3">
             <button
-              disabled={saving}
-              onClick={() => patch({ outreach_subject: subject, outreach_body: body, outreach_status: "DRAFT_READY" }, "Draft saved")}
+              disabled={saving || !canReview(o)}
+              onClick={() => patch({ outreach_subject: subject, outreach_body: body }, "Draft saved")}
               className="btn-outline"
             >
               Save edit
             </button>
-            <button
-              disabled={saving}
-              onClick={async () => {
-                await patch(
-                  {
-                    outreach_subject: subject,
-                    outreach_body: body,
-                    outreach_status: "READY_TO_SEND",
-                    outreach_approved_at: new Date().toISOString(),
-                  },
-                  "Approved",
-                );
-                await sendApprovedOutreach([o.id]);
-              }}
-              className="btn-solid"
-            >
-              Approve
-            </button>
-            <button disabled={saving} onClick={() => patch({ outreach_status: "NOT_INTERESTED" }, "Rejected")} className="btn-outline">
-              Reject
-            </button>
+            {o.outreach_status === "READY_TO_SEND" && (
+              <Link to="/admin/outreach" className="btn-outline">Review outreach</Link>
+            )}
             <button
               disabled={saving || Boolean(o.promoted_lead_id)}
               onClick={async () => {
@@ -391,21 +404,6 @@ const OpportunityDetail = () => {
               {o.promoted_lead_id ? "Already a lead" : "Promote to lead"}
             </button>
           </div>
-          <label className="block">
-            <span className="mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">Set status</span>
-            <select
-              value={o.outreach_status}
-              onChange={(e) => patch({ outreach_status: e.target.value }, "Status updated")}
-              className="mt-2 block border border-border bg-background px-3 py-2 text-xs"
-            >
-              {OUTREACH_STATUSES.map((s) => (
-                <option key={s} value={s}>{s.replace(/_/g, " ")}</option>
-              ))}
-            </select>
-          </label>
-          <p className="mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
-            Sending is not automated — approved messages are sent by C4.
-          </p>
         </div>
       </Section>
 

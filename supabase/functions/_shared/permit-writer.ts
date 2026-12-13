@@ -424,7 +424,15 @@ export async function writePermitChunk(
       delete patch.dedupe_key;
       const newEvidence = group.filter((g) => !signalIds.has(evidenceKey(g.record.recordId, g.record.dataset))).length;
       patch.signal_count = (Number(existing.signal_count) || 1) + newEvidence;
-      patch.outreach_status = existing.outreach_status ?? "NOT_RESEARCHED";
+      // A later permit is evidence, never a project decision or a stage reset.
+      delete patch.outreach_status;
+      delete patch.stage;
+      delete patch.is_demo;
+      if (existing.email || existing.contact_name) {
+        delete patch.company;
+        delete patch.organization_type;
+        delete patch.intel_company_id;
+      }
       updates.push({ id: String(existing.id), key, patch });
       oppIds.set(key, String(existing.id));
       stats.enriched++;
