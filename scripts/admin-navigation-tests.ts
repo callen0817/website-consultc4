@@ -1,6 +1,7 @@
 import { getAdminSection } from "../src/config/adminNavigation";
 
 const cases = [
+  ["/admin/responses", "Outreach"],
   ["/admin/projects", "Projects"], ["/admin/leads/example", "Projects"],
   ["/admin/quotes", "Projects"], ["/admin/active", "Projects"],
   ["/admin/templates", "Templates"], ["/admin/proposal", "Templates"], ["/admin/invoice", "Templates"],

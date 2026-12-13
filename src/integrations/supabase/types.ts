@@ -3845,6 +3845,8 @@ export type Database = {
       }
     }
     Functions: {
+      outreach_responses: { Args: { _filter: string; _search: string; _page: number }; Returns: Json }
+      review_outreach_reply: { Args: { _id: string; _decision: string; _expected: string | null }; Returns: boolean }
       attach_opportunity_contact: { Args: { _candidate_id: string }; Returns: boolean }
       c4_scan_decision: { Args: { scope: string }; Returns: string | null }
       opportunity_has_email: { Args: { address: string }; Returns: boolean }

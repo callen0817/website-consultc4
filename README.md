@@ -1,76 +1,17 @@
-# Welcome to your Lovable project
+# C4 Consulting
 
-## Project info
+The production branch is `main`. Cloudflare builds with `bun run build` and publishes the site and API together with `npx --yes wrangler deploy --config wrangler.jsonc`. The build creates Worker handlers in `worker/generated` from the sources in `supabase/functions`. Do not edit generated handlers. Requests to `/functions/v1/` stay on the site. The browser uses the dedicated C4 Supabase project for Auth and row-level-secured data. Only the public project URL and publishable key belong in the browser.
 
-**URL**: https://lovable.dev/projects/9ed464e6-fe7e-4968-bb95-902b4f49ede8
+## Configuration
 
-## How can I edit this code?
+- Put `SUPABASE_SERVICE_ROLE_KEY` and a consultc4.com sending-only `RESEND_API_KEY` in encrypted production Worker secrets. Use a separate sending-only key for Supabase Auth SMTP. Require confirmed emails. Set the site URL to https://consultc4.com and allow https://consultc4.com/admin for sign-in.
+- Enable the Gmail API in the C4 Google Workspace project. Configure an internal Google Auth Platform audience and a Web application OAuth client with the exact redirect URI `https://consultc4.com/api/gmail/callback`. Store `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in the production Worker. Reconnect Gmail after rotating the client secret. Only the read-only Gmail scope is requested. Outgoing messages use Resend.
+- Use `OPPORTUNITY_INGEST_TOKEN` for external imports, with the same value in the importer. Internal jobs can run without it. Optional source and enrichment secrets are `SAM_GOV_API_KEY`, `SOCRATA_APP_TOKEN`, `HUNTER_API_KEY` and `ZEROBOUNCE_API_KEY`.
+- For local development use an isolated Supabase project with `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`. Use `bun run build` followed by Wrangler for the complete site and Worker. Production builds pin the C4 project. Never test live delivery during migration.
 
-There are several ways of editing your application.
+## Standalone database
 
-**Use Lovable**
-
-Simply visit the [Lovable Project](https://lovable.dev/projects/9ed464e6-fe7e-4968-bb95-902b4f49ede8) and start prompting.
-
-Changes made via Lovable will be committed automatically to this repo.
-
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
-
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
-```
-
-**Edit a file directly in GitHub**
-
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
-
-**Use GitHub Codespaces**
-
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
-
-## What technologies are used for this project?
-
-This project is built with:
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/9ed464e6-fe7e-4968-bb95-902b4f49ede8) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+On a **new, empty** project only, run `python3 scripts/prepare-database.py` and apply the generated SQL in order. This replays historical migrations without their old scheduler endpoints, jobs or first-signup role grant. Apply `supabase/standalone/restore-events.sql`, restore verified business data if applicable, then apply migration 0035 and `supabase/standalone/owner.sql`. Do not import historical access tokens, passwords or grants. The verified C4 owner registers once on the admin login page. Check the new project before pausing previous schedules. Apply `supabase/standalone/schedule.sql` only when the new API is deployed and the old scheduler is inactive. Keep only one scheduler active during rollback.
 
 ## C4 opportunity review
 
@@ -89,8 +30,12 @@ The restricted researcher workspace includes both approved states, with missing 
 
 Readiness indicates a usable email format. The sending service also checks contact approval, message content, previous recipients and other restrictions. Staff can confirm an existing address by saving it on the detail page. A staff project approval authorizes scheduled delivery. Automatic selection leaves `outreach_approved_at` empty, so a staff member must allow scheduled outreach or explicitly send the message. No project review or contact save calls the email provider.
 
-### Rollout
+### Outreach responses
 
-1. Deploy the `send-outreach` and `auto-outreach` guards before migrating. Run the rollout between scheduled jobs so the old sender cannot pick up newly classified projects.
-2. Apply the Drizzle journal through `0033_opportunity_review`. Deploy `contact-intel`, `ingest-opportunity`, `permit-sync`, `sam-sync`, `outreach-v3-rollout` and `daily-digest` with the updated shared modules. Publish the admin UI.
-3. In a disposable migrated database, run `scripts/opportunity-review-tests.sql` as the migration owner. Its test transaction rolls back. Check the researcher workspace, then check that Ready to Send shows the same projects as Outreach. Do not run a live send as a test.
+Open **Outreach → Responses** to review emails already sent. Project qualification stays separate. A recipient's decline applies to that conversation. An explicit unsubscribe blocks the address across projects, including manual sends through C4. Use **Record response** for replies received by phone or outside the matched thread.
+
+- Sent records enter follow-up after 14 days without a recorded reply. The portal does not send reminders or expire outbound leads as lost. Advanced or manually closed leads keep their status.
+- An administrator connects **chris@consultc4.com** directly with Google at [Responses](https://consultc4.com/admin/responses). Use **Check inbox** and check the last successful sync. A disconnected or incorrect mailbox leaves decisions unchanged.
+- `sync-outreach-replies` checks up to 240 conversations every 15 minutes, prioritizing unchecked and oldest records. First checks go back to the original send date. The worker matches the original recipient, time and normalized subject or previously matched Gmail thread. Changed senders and unrelated subjects need manual review in Gmail. The sync ignores spam, trash, automatic replies and mail sent from the account.
+- A local text classifier and explicit intent rules process only new reply content. The database stores decisions, timestamps, message keys and thread IDs. The portal links to the thread in Gmail. Use **Needs review** for ambiguous replies. Staff decisions take precedence, except for explicit opt-outs. No reply triggers outbound mail.
+- Apply the journal through 0035 before deploying the updated sender and inbox worker. Run `scripts/outreach-responses-tests.sql` only against a disposable migrated database. Run `bun scripts/outreach-replies-tests.ts` for offline classification and matching tests.

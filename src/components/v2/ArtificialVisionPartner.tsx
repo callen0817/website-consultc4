@@ -14,7 +14,7 @@ const ArtificialVisionPartner = () => (
         <p className="mt-5 max-w-2xl text-lg leading-relaxed">C4 Consulting is an authorized partner and reseller of Artificial Vision hardware and software.</p>
         <p className="mt-4 max-w-2xl text-sm leading-relaxed text-panel-muted">Artificial Vision develops technology for the built environment, including AV Pre-VDC for construction document intelligence, AV Scan for spatial capture, and scanAR capture hardware. Explore the products and current availability directly with Artificial Vision.</p>
         <Button asChild variant="link" className="mt-6 h-auto whitespace-normal px-0 py-2 text-accent">
-          <a href="https://artificialviz.lovable.app" target="_blank" rel="noopener noreferrer">Explore Artificial Vision <ArrowUpRight aria-hidden="true" /></a>
+          <a href="https://artificialviz.com" target="_blank" rel="noopener noreferrer">Explore Artificial Vision <ArrowUpRight aria-hidden="true" /></a>
         </Button>
       </div>
     </div>

@@ -1,4 +1,4 @@
-project_id = "tuacybvbnqxojbgpqdns"
+project_id = "cnqumztezfufftznrlfm"
 
 # n8n ingestion: authenticated with the OPPORTUNITY_INGEST_TOKEN header instead of
 # a user JWT, since the caller is a machine, not a signed-in staff member.
@@ -40,4 +40,8 @@ verify_jwt = false
 
 # Contact Intelligence pilot: staff JWT or internal cron token, validated in code.
 [functions.contact-intel]
+verify_jwt = false
+
+# Read-only Gmail sync. Requires verified staff JWT or the internal scheduler token.
+[functions.sync-outreach-replies]
 verify_jwt = false

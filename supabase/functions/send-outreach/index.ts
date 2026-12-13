@@ -13,7 +13,7 @@ const cors = {
 const json = (b: unknown, s = 200) =>
   new Response(JSON.stringify(b), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
 
-const GATEWAY_URL = "https://connector-gateway.lovable.dev/resend";
+const RESEND_URL = "https://api.resend.com";
 const FROM = "Chris Cocca — C4 Consulting <chris@consultc4.com>";
 const REPLY_TO = "chris@consultc4.com";
 const PRICE = /\$\s?\d|\bUSD\b|per\s+(square\s+foot|sf)\b/i;
@@ -21,9 +21,8 @@ const PRICE = /\$\s?\d|\bUSD\b|per\s+(square\s+foot|sf)\b/i;
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: cors });
   try {
-    const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
-    if (!LOVABLE_API_KEY || !RESEND_API_KEY) return json({ error: "Email sending is not configured" }, 500);
+    if (!RESEND_API_KEY) return json({ error: "Email sending is not configured" }, 500);
 
     const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
       auth: { persistSession: false },
@@ -70,14 +69,18 @@ Deno.serve(async (req) => {
         .ilike("email", recipient).not("outreach_sent_at", "is", null).neq("id", r.id);
       if (priorError) { skip("recipient history unavailable"); continue; }
       if ((priorRecipientSends ?? 0) > 0) { skip("recipient already emailed by C4 outreach"); continue; }
+      // Opt-outs and the original recipient survive edits to project contacts.
+      // Both manual and scheduled delivery fail closed on a lookup failure.
+      const { data: allowed, error: suppressionError } = await admin.rpc("outreach_address_allowed", { _recipient: recipient });
+      if (suppressionError || typeof allowed !== "boolean") { skip("recipient history unavailable"); continue; }
+      if (!allowed) { skip("recipient opted out or previously contacted"); continue; }
       recipientClaims.add(recipient);
 
-      const res = await fetch(`${GATEWAY_URL}/emails`, {
+      const res = await fetch(`${RESEND_URL}/emails`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${LOVABLE_API_KEY}`,
-          "X-Connection-Api-Key": RESEND_API_KEY,
+          Authorization: `Bearer ${RESEND_API_KEY}`,
           "Idempotency-Key": `c4-outreach-${r.id}`,
         },
         body: JSON.stringify({ from: FROM, to: [r.email], reply_to: REPLY_TO, subject: r.outreach_subject, text: r.outreach_body }),

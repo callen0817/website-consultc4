@@ -17,8 +17,8 @@ for(const [index,name] of endpoints.entries()){
     .replace("Deno.serve(", "export default (");
   if (!code.includes("export default (") || code.includes("Deno.serve")) throw Error("Unknown handler in "+name);
   const internal = ["daily-acquisition","auto-outreach"].includes(name);
-  const prelude='import { env } from "cloudflare:workers";\n'+
-    'const Deno = { env: { get: (name:string) => env[name] } };\n'+
+  const prelude='import { readSetting } from "../runtime";\n'+
+    'const Deno = { env: { get: readSetting } };\n'+
     (internal ? 'import { dispatchInternal as fetch } from "../index";\n' : "");
   writeFileSync("worker/generated/"+name+".ts",prelude+code);
   imports.push("import handler"+index+' from "./'+name+'";');

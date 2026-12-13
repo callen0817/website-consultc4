@@ -13,6 +13,7 @@ export const ADMIN_SECTIONS = [
   ] },
   { label: "Outreach", to: "/admin/outreach", tabs: [
     { label: "Emails", to: "/admin/outreach" },
+    { label: "Responses", to: "/admin/responses" },
     { label: "Contacts", to: "/admin/contacts" },
     { label: "Daily runs", to: "/admin/sources" },
     { label: "Performance", to: "/admin/performance" },

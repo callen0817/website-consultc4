@@ -49,7 +49,7 @@ const AdminLogin = () => {
         <img src={logoBlack} alt="C4 Consulting" className="h-7 w-auto" />
         <h1 className="mt-8 font-display text-3xl">C4 Admin</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          {mode === "signin" ? "Sign in to the internal hub." : "Create the first administrator account."}
+          {mode === "signin" ? "Sign in to the internal hub. First visit since the move? Register with your C4 email and confirm it." : "Register your C4 email and confirm it before signing in."}
         </p>
 
         <label htmlFor="email" className="label mt-8 block">Email</label>
@@ -65,7 +65,7 @@ const AdminLogin = () => {
         </button>
         <button type="button" onClick={() => setMode(mode === "signin" ? "signup" : "signin")}
           className="mt-4 w-full mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground hover:text-foreground">
-          {mode === "signin" ? "Create the first account" : "I already have an account"}
+          {mode === "signin" ? "Register a C4 account" : "I already have an account"}
         </button>
       </form>
     </div>

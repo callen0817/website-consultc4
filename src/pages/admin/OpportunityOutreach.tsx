@@ -34,6 +34,9 @@ const canSend = (r: Row) => Boolean(r.contact_approved_at && r.email && r.outrea
 // raw provider responses or implying that today's draft is still empty.
 function holdReason(error: string) {
   switch (error) {
+    case "Recipient opted out":
+    case "Auto-send skipped: recipient opted out or previously contacted":
+      return "This address is excluded from future outreach.";
     case "Auto-send skipped: recipient already emailed by C4 outreach":
       return "C4 already emailed this recipient.";
     case "Auto-send skipped: recipient already included in this send":
@@ -251,7 +254,10 @@ const OpportunityOutreach = () => {
                   <button onClick={() => patch(r.id, { outreach_status: "NOT_INTERESTED" }, "Not approved")} className="btn-outline">
                     Not approved
                   </button>
-                  <button onClick={() => patch(r.id, { outreach_status: "SENT" }, "Marked as sent by C4")} className="btn-outline">
+                  <button onClick={() => {
+                    if (window.confirm("Record an email already sent outside C4? This creates a lead and tracks replies."))
+                      patch(r.id, { outreach_status: "SENT", outreach_sent_at: new Date().toISOString() }, "Marked as sent by C4");
+                  }} className="btn-outline">
                     Mark sent manually
                   </button>
                   <button

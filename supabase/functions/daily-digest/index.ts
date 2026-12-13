@@ -12,18 +12,17 @@ const cors = {
 const json = (b: unknown, s = 200) =>
   new Response(JSON.stringify(b), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
 
-const GATEWAY_URL = "https://connector-gateway.lovable.dev/resend";
+const RESEND_URL = "https://api.resend.com";
 const TO = "chris@consultc4.com";
 const FROM = "C4 Daily <notifications@consultc4.com>";
-const SITE = "https://consultc4.lovable.app";
+const SITE = "https://consultc4.com";
 const esc = (s: unknown) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]!));
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: cors });
   try {
-    const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
-    if (!LOVABLE_API_KEY || !RESEND_API_KEY) return json({ error: "Email sending is not configured" }, 500);
+    if (!RESEND_API_KEY) return json({ error: "Email sending is not configured" }, 500);
     const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
       auth: { persistSession: false },
     });
@@ -93,9 +92,9 @@ ${section("Contact research", `<ul><li>${contact.researched} researched</li><li>
 ${section("Source issues", li(failures.slice(0, 10).map((f: any) => `<li>${esc(f.source_slug)} — ${esc(f.status)}${f.error_text ? ": " + esc(String(f.error_text).slice(0, 120)) : ""}</li>`)))}
 <p style="margin-top:28px"><a href="${SITE}/admin/queue">Open the work queue →</a></p></div>`;
 
-    const res = await fetch(`${GATEWAY_URL}/emails`, {
+    const res = await fetch(`${RESEND_URL}/emails`, {
       method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${LOVABLE_API_KEY}`, "X-Connection-Api-Key": RESEND_API_KEY },
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${RESEND_API_KEY}` },
       body: JSON.stringify({
         from: FROM,
         to: [TO],

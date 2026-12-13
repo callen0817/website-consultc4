@@ -6,7 +6,7 @@ import { money } from "@/lib/estimate";
 import { toast } from "@/hooks/use-toast";
 
 /** Lead tabs. New leads (e.g. auto-created when outreach is emailed) appear only under All. */
-export const PIPELINE = ["IN_CONVERSATION", "PROPOSAL_SENT", "WON", "LOST", "ACTIVE", "COMPLETE"] as const;
+export const PIPELINE = ["NO_RESPONSE", "IN_CONVERSATION", "PROPOSAL_SENT", "WON", "LOST", "ACTIVE", "COMPLETE"] as const;
 
 interface Row {
   id: string;

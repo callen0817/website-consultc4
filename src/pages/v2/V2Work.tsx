@@ -4,7 +4,7 @@ import { deployments } from "@/data/deployments";
 import { CASE_STUDIES, SITE } from "@/seo/content";
 import { JsonLd, breadcrumb } from "@/seo/Seo";
 
-const logoToken = import.meta.env.VITE_LOVABLE_CONNECTOR_LOGO_DEV_API_KEY;
+const logoToken = import.meta.env.VITE_LOGO_DEV_API_KEY;
 const crumbs = [{ name: "Home", path: "/" }, { name: "Selected work", path: "/work" }];
 
 const V2Work = () => (

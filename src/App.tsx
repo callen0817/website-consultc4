@@ -19,6 +19,7 @@ import Opportunities from "./pages/admin/Opportunities";
 import OpportunityDetail from "./pages/admin/OpportunityDetail";
 import OpportunityImport from "./pages/admin/OpportunityImport";
 import OpportunityOutreach from "./pages/admin/OpportunityOutreach";
+import OutreachResponses from "./pages/admin/OutreachResponses";
 import ContactReview from "./pages/admin/ContactReview";
 import CompoundEvidence from "./pages/admin/CompoundEvidence";
 import Territories from "./pages/admin/Territories";
@@ -57,6 +58,7 @@ const App = () => (
         <Route path="/admin/opportunities/import" element={<OpportunityImport />} />
         <Route path="/admin/opportunities/:id" element={<OpportunityDetail />} />
         <Route path="/admin/outreach" element={<OpportunityOutreach />} />
+        <Route path="/admin/responses" element={<OutreachResponses />} />
         <Route path="/admin/contacts" element={<ContactReview />} />
         <Route path="/admin/permits" element={<Navigate to="/admin/opportunities?category=permits" replace />} />
         <Route path="/admin/federal" element={<Navigate to="/admin/opportunities?category=federal" replace />} />
