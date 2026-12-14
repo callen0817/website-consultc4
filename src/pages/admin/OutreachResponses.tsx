@@ -79,7 +79,50 @@ function ResponseRow({row, refresh}: {row: Row; refresh: () => void}) {
   );
 }
 
+type Suspect = {key:string;thread:string;received:string;recipient:string;subject:string;title:string;decision:State|null;expected:string|null};
+function SpamRow({row,refresh}:{row:Suspect;refresh:()=>void}){
+  const [choice,setChoice]=useState("");
+  const [busy,setBusy]=useState(false);
+  const save=async()=>{
+    if (!choice || busy) return;
+    if (choice==="UNSUBSCRIBED" && !window.confirm("Confirm an explicit opt-out. Block future outreach to "+row.recipient+" for all projects?"))return;
+    if (choice!=="DISMISS" && choice!=="UNSUBSCRIBED" && !window.confirm("Have you verified the reply from "+row.recipient+" in Gmail? Record it as "+states[choice as State]+"?"))return;
+    setBusy(true);
+    try{
+      const {error}=await supabase.rpc("c4_decide_spam",{_event:row.key,_decision:choice,_expected:row.expected});
+      if(error)toast.error(error.message);
+      else toast.success(choice==="DISMISS"?"Dismissed without changing the lead":"Response recorded");
+      refresh();
+    }finally{setBusy(false)}
+  };
+  return <article className="mt-3 grid items-center gap-3 border-t border-border py-3 text-sm md:grid-cols-2">
+    <div className="min-w-0 break-words">
+      <p className="font-medium">{row.subject||row.title}</p>
+      <p className="my-1 text-xs">{row.recipient} · {date(row.received)}{row.decision?" · "+states[row.decision]:""}</p>
+      <a className="inline-flex items-center gap-2 underline" target="_blank" rel="noreferrer"
+        href={"https://mail.google.com/mail/?authuser=chris%40consultc4.com#spam/"+encodeURIComponent(row.thread)}>View in Gmail <ExternalLink size={12}/></a>
+    </div>
+    <div className="flex items-center gap-3">
+      <select className="min-w-0 flex-1 border border-border bg-background p-2" aria-label={"Review possible reply from "+row.recipient}
+        value={choice} disabled={busy} onChange={e=>setChoice(e.target.value)}>
+        <option value="">Review possible reply</option>
+        <option value="DISMISS">Dismiss without changes</option>
+        {row.decision!=="UNSUBSCRIBED"&&decisions.map(d=><option value={d} key={d}>{states[d]}</option>)}
+      </select>
+      <button disabled={!choice||busy} className="text-xs underline disabled:opacity-40" onClick={save}>Save</button>
+    </div>
+  </article>;
+}
+
 export default function OutreachResponses() {
+  const held=useQuery({
+    queryKey:["spam-review"],gcTime:0,refetchInterval:60000,retry:1,
+    queryFn:async()=>{
+      const {data,error}=await supabase.rpc("c4_spam_list");
+      if(error)throw error;
+      return data as unknown as Suspect[];
+    }
+  });
   const [filter,setFilter] = useState<Filter>("ALL");
   const [page,setPage] = useState(0);
   const [input,setInput] = useState("");
@@ -110,8 +153,8 @@ export default function OutreachResponses() {
       if (result.error) toast.error("Inbox check failed. Try again later.");
       else if (result.data.problem) toast.error(errors[result.data.problem] || errors.SYNC_FAILED);
       else if (result.data.busy) toast.info("Inbox check in progress");
-      else toast.success(result.data.checked + " sends checked · " + result.data.matched + " new replies");
-      await refetch();
+      else toast.success(result.data.checked + " sends checked · " + result.data.matched + " new replies · " + (result.data.spam??0) + " new in Spam");
+      await Promise.all([refetch(),held.refetch()]);
     } finally { setBusy(false); }
   };
   const connect = async()=>{
@@ -162,6 +205,12 @@ export default function OutreachResponses() {
         {data.pending>0 && <span>{data.pending} sends awaiting an inbox check.</span>}
         {inbox.last_success && <span className="text-xs text-muted-foreground">Last check {new Date(inbox.last_success).toLocaleString()}</span>}
       </div>}
+      <section className="mt-5 border border-border px-4 py-3">
+        <h2 className="text-sm font-medium">Possible replies in Spam {held.data?"("+held.data.length+")":""}</h2>
+        <p className="mt-1 text-xs text-muted-foreground">Check the sender and message in Gmail before recording a response. Spam never changes lead status automatically. Trash is excluded.</p>
+        {held.error&&<button className="mt-3 text-sm underline" onClick={()=>held.refetch()}>Could not load Spam. Retry</button>}
+        {held.data?.map(row=><SpamRow key={row.key+row.expected} row={row} refresh={()=>{void refetch();void held.refetch()}}/>)}
+      </section>
       <div className="mt-7 flex flex-wrap items-center gap-3">
         <input aria-label="Search sent emails" placeholder="Search company, email or project…" value={input} onChange={e=>setInput(e.target.value)}
           className="w-full border border-border bg-background px-4 py-2 text-sm sm:w-80" />

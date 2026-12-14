@@ -6,6 +6,7 @@ export type Thread = {
   opportunity_id: string;
   sent_at: string;
   checked_at: string | null;
+  spam_checked_at?: string | null;
   recipient: string;
   subject: string;
   gmail_thread: string | null;
@@ -25,15 +26,16 @@ const subject = (s: string) => s.normalize("NFKC").toLowerCase().trim()
   .replace(/^(?:(?:re|aw|sv|res|ré)(?:\[\d+\])?\s*:\s*|\[external\]\s*)+/iu, "")
   .replace(/\s+/g, " ").trim();
 
-export function matchReply(m: Message, sends: Thread[]): Thread | null {
-  if (m.labelIds?.some(l => ["SENT","DRAFT","SPAM","TRASH"].includes(l))) return null;
+export function matchReply(m: Message, sends: Thread[], forReview=false): Thread | null {
+  if (m.labelIds?.some(l => ["SENT","DRAFT","TRASH"].includes(l))) return null;
+  if (m.labelIds?.includes("SPAM") && !forReview) return null;
   const from = header(m,"from");
   const address = (from.match(/<([^<>]+)>\s*$/)?.[1] ?? from).toLowerCase().trim();
   const auto = header(m,"auto-submitted").toLowerCase();
   if (!address || /^(mailer-daemon|postmaster|no[-_.]?reply)@/i.test(address) ||
       (auto && auto !== "no") || header(m,"x-autoreply") || header(m,"x-autorespond") ||
       /^(bulk|list|junk)$/i.test(header(m,"precedence")) || header(m,"list-id") ||
-      /\b(?:dmarc|spf)=fail\b/i.test(header(m,"authentication-results")) ||
+      (!forReview && /\b(?:dmarc|spf)=fail\b/i.test(header(m,"authentication-results"))) ||
       /^(automatic reply|auto[- ]?reply|out of (the )?office|undeliverable|delivery status notification|vacation reply|mail delivery failed|returned mail)\b/i.test(header(m,"subject"))) return null;
   const incoming = subject(header(m,"subject"));
   const candidates = sends.filter(t => t.recipient === address && Number(m.internalDate) >= Date.parse(t.sent_at));

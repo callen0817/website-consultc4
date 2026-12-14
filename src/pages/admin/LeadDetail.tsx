@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import { ProjectTeam } from "./ProjectTeam";
 import AdminShell from "./AdminShell";
 import { PIPELINE } from "./Leads";
 import { supabase } from "@/integrations/supabase/client";
@@ -131,6 +132,7 @@ const LeadDetail = () => {
         </div>
       </div>
 
+      {["WON","ACTIVE","COMPLETE"].includes(lead.status) && <ProjectTeam key={lead.id+lead.status} lead={lead.id} closed={lead.status==="COMPLETE"} />}
       <div className="mt-12 grid gap-16 lg:grid-cols-2">
         <section>
           <h2 className="label">Contact</h2>

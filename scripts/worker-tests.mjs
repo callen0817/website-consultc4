@@ -47,6 +47,7 @@ const {default:worker,dispatchInternal,gmailToken}=await import("data:text/javas
 const api=(name,headers={},method="POST")=>worker.fetch(new Request(origin+"/functions/v1/"+name,{method,headers}));
 assert.equal(await(await worker.fetch(new Request(origin+"/admin"))).text(),"static");
 assert.equal((await api("unknown")).status,404);
+assert.equal((await api("access-notices")).status,401);
 assert.equal((await api("send-outreach",{},"GET")).status,405);
 assert.equal((await api("sync-outreach-replies")).status,401);
 assert.equal((await api("gmail-connect",{Origin:origin})).status,401);

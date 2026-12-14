@@ -6,50 +6,44 @@ import { Loader2, Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ADMIN_SECTIONS, getAdminSection, matchesAdminPath } from "@/config/adminNavigation";
 
-const nav = ADMIN_SECTIONS;
+const signedOut = {
+  loading: false, email: null as string | null, isStaff: false, isResearcher: false,
+  isAdmin: false, isOwner: false, isMember: false, access: "",
+};
 
 export const useAdminSession = () => {
-  const [state, setState] = useState<{ loading: boolean; email: string | null; isStaff: boolean; isResearcher: boolean }>({
-    loading: true,
-    email: null,
-    isStaff: false,
-    isResearcher: false,
-  });
-
+  const [state,setState] = useState({ ...signedOut, loading:true });
   useEffect(() => {
-    let active = true;
-    const load = async (email: string | null) => {
-      if (!email) {
-        if (active) setState({ loading: false, email: null, isStaff: false, isResearcher: false });
-        return;
-      }
-      const { data: { user } } = await supabase.auth.getUser();
-      const { data } = await supabase.from("user_roles").select("role").eq("user_id", user?.id ?? "");
-      const roles = (data ?? []).map((r) => String(r.role));
-      if (active) setState({
-        loading: false,
-        email,
-        isStaff: roles.includes("admin") || roles.includes("staff"),
+    let serial = 0;
+    const load = async (user?: { id:string; email?:string }) => {
+      const current = ++serial;
+      if (!user?.email) { setState(signedOut); return; }
+      const { data,error } = await supabase.from("user_roles").select("role").eq("user_id",user.id);
+      const roles = (data ?? []).map(r => String(r.role));
+      const admin = roles.includes("admin");
+      const review = roles.length || error ? null : await supabase.rpc("c4_access_state");
+      if (current !== serial) return;
+      setState({
+        loading:false, email:user.email, isStaff: admin || roles.includes("staff"),
+        isAdmin: admin, isOwner: admin && user.email.toLowerCase() === "chris@consultc4.com",
         isResearcher: roles.includes("researcher"),
+        isMember: roles.includes("scan_tech") || roles.includes("bim_consultant"),
+        access: review?.data ?? "",
       });
     };
-    supabase.auth.getSession().then(({ data }) => load(data.session?.user.email ?? null));
-    const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => {
-      load(session?.user.email ?? null);
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+      void load(session?.user);
     });
-    return () => {
-      active = false;
-      sub.subscription.unsubscribe();
-    };
+    return () => { ++serial; sub.subscription.unsubscribe(); };
   }, []);
-
   return state;
 };
 
 const AdminShell = ({ children }: { children: React.ReactNode }) => {
-  const { loading, email, isStaff, isResearcher } = useAdminSession();
+  const { loading, email, isStaff, isResearcher, isMember, isOwner, access } = useAdminSession();
+  const nav = ADMIN_SECTIONS.filter(n=>isOwner || n.to!=="/admin/users");
   const navigate = useNavigate();
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const section = getAdminSection(pathname);
   const [menu, setMenu] = useState(false);
 
@@ -62,21 +56,25 @@ const AdminShell = ({ children }: { children: React.ReactNode }) => {
   }
 
   if (!email) {
-    return <Navigate to="/admin/login" replace />;
+    const request = pathname==="/admin/users" ? new URLSearchParams(search).get("request") : null;
+    return <Navigate to={request ? "/admin/login?request="+encodeURIComponent(request) : "/admin/login"} replace />;
   }
 
   if (!isStaff && isResearcher) {
     return <Navigate to="/research" replace />;
   }
 
+  if (!isStaff && isMember) return <Navigate to="/assignments" replace />;
+  if (isStaff && pathname === "/admin/users" && !isOwner) return <Navigate to="/admin" replace />;
   if (!isStaff) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background px-6">
         <div className="max-w-md text-center">
-          <h1 className="font-display text-2xl">No admin access</h1>
+          <h1 className="font-display text-2xl">{access==="pending"?"Awaiting approval":access==="revoked"?"Access removed":access==="denied"?"Request declined":"Access unavailable"}</h1>
           <p className="mt-3 text-sm text-muted-foreground">
-            {email} is signed in but has no C4 admin role yet.
+            {email} · {access==="pending"?"Your email is verified. The C4 owner will review your access request. Refresh here after approval.":"Contact the C4 owner if you need access."}
           </p>
+          <Button className="mt-6 mr-3" onClick={()=>window.location.reload()}>Refresh</Button>
           <Button variant="outline"
             onClick={async () => {
               await supabase.auth.signOut();

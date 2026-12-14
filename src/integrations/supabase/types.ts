@@ -3845,6 +3845,17 @@ export type Database = {
       }
     }
     Functions: {
+      c4_access_list: { Args: never; Returns: Json }
+      c4_access_state: { Args: never; Returns: string }
+      c4_is_owner: { Args: never; Returns: boolean }
+      c4_review_access: { Args: { _request: string; _action: string; _prior: string }; Returns: undefined }
+      c4_project_team: { Args: { _lead: string }; Returns: Json }
+      c4_assign_work: { Args: { _lead: string; _member: string; _duty: "scan_tech" | "bim_consultant"; _brief: string; _due: string | null; _existing: string | null }; Returns: string }
+      c4_unassign: { Args: { _id: string }; Returns: undefined }
+      c4_my_work: { Args: never; Returns: Json }
+      c4_update_work: { Args: { _id: string; _progress: string; _note: string; _expected: string }; Returns: undefined }
+      c4_spam_list: { Args: never; Returns: Json }
+      c4_decide_spam: { Args: { _event: string; _decision: string; _expected: string | null }; Returns: undefined }
       outreach_responses: { Args: { _filter: string; _search: string; _page: number }; Returns: Json }
       review_outreach_reply: { Args: { _id: string; _decision: string; _expected: string | null }; Returns: boolean }
       attach_opportunity_contact: { Args: { _candidate_id: string }; Returns: boolean }
@@ -3954,7 +3965,7 @@ export type Database = {
       work_queue_counts: { Args: never; Returns: Json }
     }
     Enums: {
-      app_role: "admin" | "staff" | "researcher"
+      app_role: "admin" | "staff" | "researcher" | "scan_tech" | "bim_consultant"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -4082,7 +4093,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["admin", "staff", "researcher"],
+      app_role: ["admin", "staff", "researcher", "scan_tech", "bim_consultant"],
     },
   },
 } as const

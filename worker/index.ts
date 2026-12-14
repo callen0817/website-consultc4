@@ -1,4 +1,5 @@
 import { env } from "cloudflare:workers";
+import { accessNotices } from "./access";
 import handlers from "./generated/routes";
 import { connectGmail, finishGmail, gmailToken } from "./gmail";
 import { syncReplies } from "../supabase/functions/sync-outreach-replies/index";
@@ -30,6 +31,7 @@ export default {
       if(url.pathname==="/api/gmail/callback") return finishGmail(req,env);
       if(!["POST","OPTIONS"].includes(req.method)) return new Response(null,{status:405});
       const name=url.pathname.slice("/functions/v1/".length);
+      if(name==="access-notices") return await accessNotices(req,env);
       if(name==="gmail-connect") return await connectGmail(req,env);
       if(name==="sync-outreach-replies") return await syncReplies(req,env,db=>gmailToken(env,db));
       const handler=routes.get(name);

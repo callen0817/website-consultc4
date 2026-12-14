@@ -7,16 +7,19 @@ import { toast } from "@/hooks/use-toast";
 
 const AdminLogin = () => {
   const navigate = useNavigate();
-  const [mode, setMode] = useState<"signin" | "signup">("signin");
+  const params = new URLSearchParams(window.location.search);
+  const request = params.get("request");
+  const destination = request && /^[a-f0-9-]{36}$/i.test(request) ? "/admin/users?request=" + request : "/admin";
+  const [mode, setMode] = useState<"signin" | "signup">(params.get("register")==="1" ? "signup" : "signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
-      if (data.session) navigate("/admin", { replace: true });
+      if (data.session) navigate(destination, { replace: true });
     });
-  }, [navigate]);
+  }, [navigate, destination]);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -25,7 +28,7 @@ const AdminLogin = () => {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       setBusy(false);
       if (error) return toast({ title: "Sign in failed", description: error.message, variant: "destructive" });
-      navigate("/admin", { replace: true });
+      navigate(destination, { replace: true });
     } else {
       const { error } = await supabase.auth.signUp({
         email,
@@ -34,7 +37,7 @@ const AdminLogin = () => {
       });
       setBusy(false);
       if (error) return toast({ title: "Sign up failed", description: error.message, variant: "destructive" });
-      toast({ title: "Check your email", description: "Confirm your address, then sign in." });
+      toast({ title: "Check your email", description: "Confirm your address to request access. C4 will notify the owner automatically." });
       setMode("signin");
     }
   };
@@ -42,14 +45,14 @@ const AdminLogin = () => {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-6">
       <Helmet>
-        <title>C4 Admin</title>
+        <title>C4 Team Portal</title>
         <meta name="robots" content="noindex" />
       </Helmet>
       <form onSubmit={submit} className="w-full max-w-sm">
         <img src={logoBlack} alt="C4 Consulting" className="h-7 w-auto" />
-        <h1 className="mt-8 font-display text-3xl">C4 Admin</h1>
+        <h1 className="mt-8 font-display text-3xl">C4 Team Portal</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          {mode === "signin" ? "Sign in to the internal hub. First visit since the move? Register with your C4 email and confirm it." : "Register your C4 email and confirm it before signing in."}
+          {mode === "signin" ? "Sign in with your registered email. New here? Register below with your personal or work email." : "Use your personal or work email. Confirm your address from your inbox, then wait for the C4 owner to approve your access."}
         </p>
 
         <label htmlFor="email" className="label mt-8 block">Email</label>

@@ -89,6 +89,7 @@ export const LeadTable = ({ statuses, title }: { statuses?: string[]; title: str
         )}
       </div>
 
+      {title==="Active" && <p className="mt-3 text-sm text-muted-foreground">Open a won or active project to assign a scan technician or BIM consultant under Project team.</p>}
       <div className="sticky top-0 z-10 mt-8 flex flex-wrap items-center gap-3 border-y border-border bg-background py-3 text-sm">
         <label className="flex items-center gap-2">
           <input type="checkbox" checked={allSel} onChange={() => setSel(allSel ? new Set() : new Set(visible.map((r) => r.id)))} />

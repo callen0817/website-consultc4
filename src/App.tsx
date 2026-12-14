@@ -6,6 +6,7 @@ import { GlobalSeo } from "./seo/Seo";
 import { renderPublicRoutes } from "./seo/publicRoutes";
 import { BrandedNotFound } from "./pages/seo/SeoPages";
 import SeoAdmin from "./pages/admin/SeoAdmin";
+import { Assignments } from "./pages/admin/ProjectTeam";
 import Users from "./pages/admin/Users";
 import AdminLogin from "./pages/admin/AdminLogin";
 import { ResearchList, ResearchDetail } from "./pages/research/Research";
@@ -40,6 +41,7 @@ const App = () => (
 
         {/* Internal admin hub */}
         <Route path="/admin/login" element={<AdminLogin />} />
+        <Route path="/assignments" element={<Assignments />} />
         <Route path="/research" element={<ResearchList />} />
         <Route path="/research/:id" element={<ResearchDetail />} />
         <Route path="/admin" element={<Dashboard />} />

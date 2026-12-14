@@ -27,5 +27,6 @@ SELECT cron.schedule('c4-expire-stale-leads','30 8 * * *','SELECT public.expire_
 SELECT cron.schedule('c4-outreach-inbox','*/15 * * * *','SELECT public.run_outreach_inbox() WHERE EXISTS (SELECT FROM public.outreach_inbox WHERE token_box IS NOT NULL)');
 SELECT cron.schedule('c4-daily-digest','0 11 * * *','SELECT public.run_daily_digest()');
 SELECT cron.schedule('c4-auto-outreach','0 14 * * 1-5','SELECT public.run_auto_outreach()');
+SELECT cron.schedule('c4-access-notices','* * * * *','SELECT public.run_access_notices()');
 COMMIT;
 SELECT jobname,active FROM cron.job ORDER BY jobname;
