@@ -14,7 +14,7 @@ const json = (b: unknown, s = 200) =>
   new Response(JSON.stringify(b), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
 
 const RESEND_URL = "https://api.resend.com";
-const FROM = "Chris Cocca — C4 Consulting <chris@consultc4.com>";
+const FROM = "Christopher Allen <chris@consultc4.com>";
 const REPLY_TO = "chris@consultc4.com";
 const PRICE = /\$\s?\d|\bUSD\b|per\s+(square\s+foot|sf)\b/i;
 
