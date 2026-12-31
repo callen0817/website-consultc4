@@ -1,3 +1,4 @@
+import { ServiceSample } from "@/pages/v2/ProjectExplorer";
 import lodDiagram from "@/assets/bim-lod-progression.png.asset.json";
 import { useEffect } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
@@ -33,7 +34,7 @@ export const Crumbs = ({ items }: { items: { name: string; path: string }[] }) =
   </nav>
 );
 
-const Hero = ({ eyebrow, h1, lede, crumbs, image, alt }: { eyebrow: string; h1: string; lede: string; crumbs: { name: string; path: string }[]; image?: string; alt?: string }) => (
+const Hero = ({ eyebrow, h1, lede, crumbs, image, alt, quotePath }: { quotePath?: string; eyebrow: string; h1: string; lede: string; crumbs: { name: string; path: string }[]; image?: string; alt?: string }) => (
   <section className="border-b border-panel-border">
     <div className="mx-auto grid max-w-6xl gap-10 px-6 pb-16 pt-28 sm:pt-36 lg:grid-cols-12">
       <div className="lg:col-span-7">
@@ -41,7 +42,7 @@ const Hero = ({ eyebrow, h1, lede, crumbs, image, alt }: { eyebrow: string; h1: 
         <p className="mt-8 mono text-[11px] uppercase tracking-[0.2em] text-accent">{eyebrow}</p>
         <h1 className="mt-5 font-display text-4xl leading-[1.02] tracking-tight sm:text-6xl">{h1}</h1>
         <p className="mt-6 max-w-xl text-lg leading-relaxed text-panel-muted">{lede}</p>
-        <div className="mt-10"><V2Cta /></div>
+        <div className="mt-10"><V2Cta to={quotePath} /></div>
       </div>
       {image && (
         <div className="lg:col-span-5">
@@ -151,7 +152,10 @@ const ServiceView = ({ s }: { s: ServiceContent }) => {
           ...(s.faqs.length ? [faqLd(s.faqs)] : []),
         ]}
       />
-      <Hero eyebrow={s.eyebrow} h1={s.h1} lede={s.lede} crumbs={crumbs} image={IMAGES[s.image]} alt={s.imageAlt} />
+      <Hero quotePath={s.slug.includes("cad") ? "/contact?service=CAD" : "/scan?service="+(s.kind==="remote"?"model":s.slug)} eyebrow={s.eyebrow} h1={s.h1} lede={s.lede} crumbs={crumbs} image={IMAGES[s.image]} alt={s.imageAlt} />
+      {!s.slug.includes("drone") && <ServiceSample />}
+      <details className="border-y border-panel-border">
+        <summary className="mx-auto max-w-6xl cursor-pointer px-6 py-8 text-xl">Scope, accuracy and deliverables</summary>
       <Block title="What it is"><p>{s.what}</p></Block>
       <Block title="When it's used"><List items={s.when} /></Block>
       <Block title="What C4 does"><List items={s.c4Does} /></Block>
@@ -159,6 +163,7 @@ const ServiceView = ({ s }: { s: ServiceContent }) => {
       <Block title="Typical deliverables"><List items={s.deliverables} /></Block>
       {s.accuracy && <Block title={s.accuracy.includes("LOD") ? "Accuracy and LOD" : "Accuracy"}><p>{s.accuracy}</p></Block>}
       <Block title="Project types"><List items={s.projectTypes} /></Block>
+      </details>
       <WorkCards slugs={s.work} />
       <Block title="Related services"><LinkGrid paths={s.related} /></Block>
       <Faqs faqs={s.faqs} />
@@ -194,6 +199,7 @@ export const ServicesIndex = () => {
         ]}
       />
       <Hero eyebrow="Services" h1="Reality capture and BIM services" lede="On-site capture where C4 operates. Remote BIM and CAD production anywhere." crumbs={crumbs} />
+      <ServiceSample />
       <section className="border-b border-panel-border">
         <div className="mx-auto max-w-6xl px-6 py-14">
           <h2 className="font-display text-2xl tracking-tight sm:text-3xl">Capture and modeling</h2>

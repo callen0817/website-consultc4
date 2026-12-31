@@ -3849,6 +3849,8 @@ export type Database = {
       c4_access_state: { Args: never; Returns: string }
       c4_is_owner: { Args: never; Returns: boolean }
       c4_review_access: { Args: { _request: string; _action: string; _prior: string }; Returns: undefined }
+      c4_client_access: { Args: { _lead: string; _action?: string; _email?: string; _viewer?: string }; Returns: Json }
+      c4_my_projects: { Args: Record<PropertyKey, never>; Returns: Json }
       c4_project_team: { Args: { _lead: string }; Returns: Json }
       c4_assign_work: { Args: { _lead: string; _member: string; _duty: "scan_tech" | "bim_consultant"; _brief: string; _due: string | null; _existing: string | null }; Returns: string }
       c4_unassign: { Args: { _id: string }; Returns: undefined }

@@ -1,3 +1,4 @@
+import { projectLocation } from "./locations";
 import { env } from "cloudflare:workers";
 import { accessNotices } from "./access";
 import handlers from "./generated/routes";
@@ -26,6 +27,7 @@ export default {
     if (url.pathname==="/api/health") return Response.json({service:"website-consultc4",runtime:"cloudflare",version:"responses-1"});
     if (!url.pathname.startsWith("/functions/v1/") && url.pathname!=="/api/gmail/callback")
       return env.ASSETS.fetch(req);
+    if (url.pathname==="/functions/v1/project-location") return projectLocation(req,env["C4_ROUTING_URL"]);
     if (!env.SUPABASE_SERVICE_ROLE_KEY) return Response.json({error:"Backend configuration pending."},{status:503});
     try {
       if(url.pathname==="/api/gmail/callback") return finishGmail(req,env);

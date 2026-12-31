@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import logoWhite from "@/assets/logo.png";
-import Configurator from "./Configurator";
+import { ExplorerFrame } from "./ProjectExplorer";
 import type { Campaign } from "@/config/campaigns";
 import { captureAttribution, trackEvent } from "@/lib/funnel";
 import { SeoMeta } from "@/seo/Seo";
@@ -108,7 +108,7 @@ const CampaignLanding = ({ campaign }: { campaign: Campaign }) => {
       {/* ABBREVIATED CONFIGURATOR */}
       <section ref={flow} className="scroll-mt-16 border-t border-panel-border">
         <div className="mx-auto max-w-6xl px-6 py-20 sm:py-28">
-          <Configurator campaign={campaign} embedded />
+          <ExplorerFrame estimate campaign={campaign} />
         </div>
       </section>
 

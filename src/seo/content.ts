@@ -680,6 +680,8 @@ export const SEO_ROUTES: SeoRoute[] = [
   r("/locations", "Service Areas: Where C4 Captures On Site | C4 Consulting",
     "Markets where C4 provides on-site reality capture — Washington DC, New York, Miami, Atlanta, Houston and Los Angeles — plus remote BIM worldwide.", "location", 0.7),
   ...LOCATIONS.map((l) => r(l.path, l.title, l.description, "location", 0.7)),
+  r("/projects", "Interactive Projects & Site Viewer | C4 Consulting",
+    "Explore a sample 3D scan, BIM model, ceiling and floor plans. Walk through the space and estimate field capture and modeling costs.", "project", 0.8),
   r("/work", "Selected Work: Reality Capture & BIM Projects | C4 Consulting",
     "Selected C4 projects: Fisher Island, Woodward Camp, Bel Air Bay Club, Shattuck Hospital and national retail reality capture and BIM programs.", "project", 0.7),
   ...CASE_STUDIES.map((c) => r(c.path, c.title, c.description, "project", 0.6)),
@@ -724,7 +726,6 @@ export const LEGACY_REDIRECTS: Record<string, string> = {
   "/v2/about": "/about",
   "/v2/contact": "/contact",
   "/v2/capabilities": "/capabilities",
-  "/projects": "/work",
   "/insights": "/resources",
   "/deployments": "/work",
   "/services/point-cloud-to-bim": "/services/scan-to-bim",
@@ -735,7 +736,7 @@ export const LEGACY_REDIRECTS: Record<string, string> = {
 export const findRoute = (path: string) => SEO_ROUTES.find((x) => x.path === path);
 export const allContentPaths = () => new Set(SEO_ROUTES.map((x) => x.path));
 const STATIC_LABELS: Record<string, string> = {
-  "/": "Home", "/services": "All services", "/services/progress-capture": "Progress Capture", "/services/portfolio-capture": "Portfolio Capture", "/locations": "Locations", "/work": "Selected work",
+  "/": "Home", "/services": "All services", "/services/progress-capture": "Progress Capture", "/services/portfolio-capture": "Portfolio Capture", "/locations": "Locations", "/work": "Selected work", "/projects": "Projects",
   "/resources": "Resources", "/contact": "Contact C4", "/about": "About C4", "/capabilities": "Capabilities",
 };
 export const labelFor = (path: string): string =>

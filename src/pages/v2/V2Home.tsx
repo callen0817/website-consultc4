@@ -1,3 +1,4 @@
+import { ServiceSample } from "./ProjectExplorer";
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
@@ -41,12 +42,7 @@ const creatables = [
   "Other",
 ];
 
-const chain = [
-  { k: "Reality", v: "The building, space or site as it actually is." },
-  { k: "Capture", v: "LiDAR scans and virtual tours with NavVis VLX, Matterport, AV scanAR M and drone photogrammetry." },
-  { k: "Point Cloud", v: "A measured record you can stand inside." },
-  { k: "CAD · BIM · Digital", v: "The deliverable your team actually works in." },
-];
+
 
 const captureDevices = [
   {
@@ -120,38 +116,17 @@ const V2Home = () => {
           </p>
           <div className="mt-10 flex flex-col items-start gap-5 sm:flex-row sm:items-center">
             <V2Cta />
-            <a href="#reality" className="mono text-[11px] uppercase tracking-[0.18em] text-panel-muted hover:text-panel-foreground">
-              Explore C4
+            <a href="#reality" aria-label="Open interactive service examples" className="mono text-[11px] uppercase tracking-[0.18em] text-panel-muted hover:text-panel-foreground">
+              Explore a 3D sample
             </a>
           </div>
           <p className="mt-5 text-sm text-panel-muted">
-            A few questions. A capture plan and estimate range in about a minute.
+            Map your site, choose deliverables and see a price breakdown.
           </p>
         </div>
       </section>
 
-      {/* REALITY → DATA → MODEL */}
-      <section id="reality" className="border-t border-panel-border">
-        <div className="mx-auto max-w-6xl px-6 py-24 sm:py-32">
-          <h2 className="max-w-xl font-display text-3xl leading-tight tracking-tight sm:text-5xl">
-            From physical space to usable data.
-          </h2>
-          <ol className="mt-16 space-y-px">
-            {chain.map((s, i) => (
-              <li
-                key={s.k}
-                className="group grid gap-2 border-t border-panel-border py-8 transition-colors hover:bg-panel-elevated sm:grid-cols-12 sm:gap-8"
-              >
-                <span className="mono text-[11px] tracking-[0.2em] text-accent sm:col-span-2">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <span className="font-display text-2xl tracking-tight sm:col-span-4 sm:text-3xl">{s.k}</span>
-                <span className="text-sm leading-relaxed text-panel-muted sm:col-span-6">{s.v}</span>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
+      <ServiceSample />
 
       {/* WHAT CAN C4 CAPTURE */}
       <section id="capture" className="border-t border-panel-border bg-panel-elevated">

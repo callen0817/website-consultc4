@@ -24,7 +24,7 @@ import V2Work from "@/pages/v2/V2Work";
 import V2Capabilities from "@/pages/v2/V2Capabilities";
 import V2About from "@/pages/v2/V2About";
 import V2Contact from "@/pages/v2/V2Contact";
-import Configurator from "@/pages/v2/Configurator";
+import ProjectExplorer from "@/pages/v2/ProjectExplorer";
 import CampaignLanding from "@/pages/v2/CampaignLanding";
 import { CAMPAIGNS } from "@/config/campaigns";
 import { LEGACY_REDIRECTS } from "./content";
@@ -33,7 +33,8 @@ export const renderPublicRoutes = () => (
   <>
     {/* Canonical public site */}
     <Route path="/" element={<V2Home />} />
-    <Route path="/scan" element={<Configurator />} />
+    <Route path="/scan" element={<ProjectExplorer estimate />} />
+    <Route path="/projects" element={<ProjectExplorer />} />
     <Route path="/work" element={<V2Work />} />
     <Route path="/capabilities" element={<V2Capabilities />} />
     <Route path="/capabilities/:slug" element={<CapabilityDetail />} />

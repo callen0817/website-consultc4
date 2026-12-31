@@ -6,7 +6,7 @@ import { trackEvent } from "@/lib/funnel";
 
 const nav = [
   { to: "/services", label: "Services" },
-  { to: "/work", label: "Work" },
+  { to: "/projects", label: "Projects" },
   { to: "/locations", label: "Locations" },
   { to: "/resources", label: "Resources" },
   { to: "/about", label: "About" },
@@ -14,7 +14,7 @@ const nav = [
 ];
 
 export const V2Cta = ({
-  label = "Scan My Property",
+  label = "Price my project",
   to = "/scan",
 }: {
   label?: string;
@@ -66,7 +66,7 @@ const V2Layout = ({ children }: { children: React.ReactNode }) => {
               onClick={() => trackEvent("cta_clicked", { payload: { label: "nav" } })}
               className="whitespace-nowrap rounded-full border border-panel-border px-5 py-2 mono text-[11px] uppercase tracking-[0.16em] transition-colors hover:border-panel-foreground"
             >
-              Scan My Property
+              Price my project
             </Link>
           </nav>
 
@@ -92,7 +92,7 @@ const V2Layout = ({ children }: { children: React.ReactNode }) => {
                 </NavLink>
               ))}
               <Link to="/scan" className="py-3 mono text-[11px] uppercase tracking-[0.16em] text-accent">
-                Scan My Property
+                Price my project
               </Link>
             </div>
           </nav>
@@ -126,7 +126,8 @@ const V2Layout = ({ children }: { children: React.ReactNode }) => {
                 </li>
               ))}
               <li>
-                <Link to="/scan" className="hover:text-panel-foreground">Scan My Property</Link>
+                <Link to="/work" className="hover:text-panel-foreground">Selected work</Link>
+                <Link to="/scan" className="hover:text-panel-foreground">Price my project</Link>
               </li>
               <li>
                 <Link to="/remote-bim" className="hover:text-panel-foreground">Remote BIM</Link>

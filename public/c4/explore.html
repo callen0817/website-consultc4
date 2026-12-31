@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="brand.js" defer></script><meta name="robots" content="noindex"><title>C4 • Projects</title>
+<link rel="stylesheet" href="explore.css">
+</head><body>
+<main>
+  <div id="sphere">
+    <canvas id="globe"></canvas>
+    <div id="dusk"></div><div id="sunrise" hidden></div>
+    <svg id="arcs" aria-hidden="true"><path id="future"/><path id="flown"/></svg>
+    <div id="pins"></div>
+    <div id="vehicle" hidden></div><b id="count" hidden></b>
+    <div id="legend"></div>
+    <div id="tip" hidden></div>
+    <div id="tools">
+      <button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button>
+      <button id="reset" aria-label="Reset view">◎</button>
+    </div>
+    <div id="itinerary" hidden><div><small id="stage"></small><b id="leg"></b><div id="track"><i id="progress"></i></div></div>
+      <button id="pause">Pause</button><button id="again">Replay</button></div>
+    <small id="credit">Natural Earth  ·  Drag to rotate  /  Scroll to zoom</small>
+  </div>
+  <aside>
+    <nav><img class="mark" width="34" height="34" src="logo-white.png" alt="C4 Consulting"><button id="sitesTab">Projects</button><button id="priceTab">Estimate</button><button id="login">Client login</button></nav>
+    <div id="panel">
+      <section id="sites">
+        <small>Interactive sample</small>
+        <h1>Biscayne House</h1>
+        <p>Slide between scan and model, check the drawings or walk through both floors.</p>
+        <button id="demo" class="primary">Explore in 3D <span>↗</span></button>
+        <div id="quick"><button data-view="plan">Plans</button><button data-view="rcp">RCP</button><button data-view="render">Rendered walk</button></div>
+        <div id="personal" hidden><h2>My projects</h2><div id="private"></div></div>
+        <h2>Public work</h2>
+        <div id="cases"></div>
+        <a class="subtle" target="_top" href="/work">All case studies ↗</a>
+      </section>
+      <section id="estimate" hidden>
+        <small>Site &amp; scope</small><h1>Plan a project</h1>
+        <form id="search">
+          <label for="address">US address or latitude, longitude</label>
+          <div class="flex"><input required id="address" maxlength="230" placeholder="Street, city, state, ZIP" autocomplete="off"><button id="find">Locate</button></div>
+          <div class="examples"><span>Try</span><button type="button">Miami</button><button type="button">San Francisco</button><button type="button">Chicago</button><button type="button">Philadelphia</button></div>
+          <p id="match" role="status">US street lookup uses the Census Geocoder. Pins stay private.</p>
+        </form>
+        <form id="scope">
+          <div id="services"></div>
+          <div class="flex">
+            <label id="daysLabel">Capture days<input type="number" id="days" min=".5" max="90" step=".5" value="1" required></label>
+            <label id="sfLabel">Model area · sf<input id="sf" type="number" min="1" max="10000000" value="2000" required></label>
+          </div>
+          <p id="timing"></p>
+          <details><summary>Rates and inclusions</summary>
+            <p>One field crew costs $2,000 per day with a half-day minimum. Selected capture methods share the booked time. An overnight adds one day. Modeling costs $0.75/sf at 2,000 sf per week.</p>
+            <p>One-way office radius applies once per visit. Up to 50 mi is included, over 50 through 100 mi adds $500 and over 100 mi adds $1,000. Administration adds 15%. The 15% deposit counts toward the total.</p>
+            <p>Laser scans and Matterport include one year of tour hosting. <button type="button" data-view="render">Try the offline walk beta ↗</button></p>
+          </details>
+        </form>
+        <div id="summary" aria-live="polite"></div>
+        <button id="proposal" disabled class="primary">Review proposal <span>→</span></button>
+        <p id="hint">Locate your site for travel and pricing.</p>
+      </section>
+    </div>
+  </aside>
+</main>
+<dialog id="review"><div class="reviewNav"><button id="dismiss">← Edit scope</button><button id="print">Print / Save PDF</button></div>
+  <form id="contact">
+    <div class="flex"><label>Prepared for<input id="client" maxlength="120" required autocomplete="name" placeholder="Name or company"></label><label>Email<input type="email" id="email" maxlength="180" autocomplete="email" required placeholder="name@example.com"></label></div>
+    <label>Access and schedule notes<input id="notes" maxlength="1000" placeholder="Preferred dates, site access or deliverable needs"></label>
+    <input tabindex="-1" id="website" aria-hidden="true" autocomplete="off">
+    <button class="primary" id="send">Submit to C4 for review</button>
+    <p id="result" role="status">Print a draft anytime. Submit to save the request for C4 review.</p>
+  </form>
+  <article id="paper"></article>
+</dialog>
+<dialog id="player"><iframe title="Biscayne House interactive sample" allow="fullscreen; xr-spatial-tracking"></iframe></dialog>
+<script src="earth.js"></script><script src="globe.js"></script>
+<script type="module" src="explore.mjs"></script>
+</body></html>

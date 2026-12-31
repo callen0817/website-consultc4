@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import ClientAccess from "./ClientAccess";
 import { ProjectTeam } from "./ProjectTeam";
 import AdminShell from "./AdminShell";
 import { PIPELINE } from "./Leads";
@@ -132,6 +133,7 @@ const LeadDetail = () => {
         </div>
       </div>
 
+      <ClientAccess key={lead.id} lead={lead.id} />
       {["WON","ACTIVE","COMPLETE"].includes(lead.status) && <ProjectTeam key={lead.id+lead.status} lead={lead.id} closed={lead.status==="COMPLETE"} />}
       <div className="mt-12 grid gap-16 lg:grid-cols-2">
         <section>
@@ -222,10 +224,10 @@ const LeadDetail = () => {
           <div className="mt-12 border border-border bg-muted/40 p-6">
             <h2 className="label">Pricing basis — admin only</h2>
             <dl className="mt-4 border-t border-border">
-              <Row label="Mode">{lead.pricing_mode ? MODE_LABELS[lead.pricing_mode as PricingMode] ?? lead.pricing_mode : "—"}</Row>
-              <Row label="Geographic minimum">{money(lead.pricing_geo_minimum)}</Row>
+              <Row label="Mode">{lead.pricing_mode === "PROJECT_STUDIO" ? "Interactive estimate" : lead.pricing_mode ? MODE_LABELS[lead.pricing_mode as PricingMode] ?? lead.pricing_mode : "—"}</Row>
+              <Row label={lead.pricing_mode === "PROJECT_STUDIO" ? "Travel" : "Geographic minimum"}>{money(lead.pricing_geo_minimum)}</Row>
               <Row label="Production">{money(lead.pricing_production)}</Row>
-              <Row label="Processing">{Number(lead.pricing_processing ?? 0) > 0 ? money(lead.pricing_processing) : "Included / $0"}</Row>
+              <Row label={lead.pricing_mode === "PROJECT_STUDIO" ? "Administration" : "Processing"}>{Number(lead.pricing_processing ?? 0) > 0 ? money(lead.pricing_processing) : "Included / $0"}</Row>
               <Row label="Formula">{lead.pricing_formula ?? "—"}</Row>
               <Row label="Calculated price">{money(lead.pricing_calculated)}</Row>
               <Row label="Customer estimate">

@@ -8,6 +8,7 @@
 // It never returns internal cost, margin or contractor data to the caller.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.58.0";
+import { prepareQuote } from "../_shared/project-site.mjs";
 import { computeInternalEconomics } from "../_shared/internal-economics.ts";
 
 const cors = {
@@ -112,7 +113,7 @@ Deno.serve(async (req) => {
   }
 
   const lead = (body.lead ?? {}) as Record<string, unknown>;
-  const ctx = (body.pricingContext ?? {}) as Record<string, unknown>;
+  let ctx = (body.pricingContext ?? {}) as Record<string, unknown>;
 
   // 2. whitelist + length limits + basic validation
   const clean: Record<string, unknown> = {};
@@ -154,6 +155,28 @@ Deno.serve(async (req) => {
     return json({ ok: false, error: "Too many submissions. Please try again in a few minutes." });
   }
 
+  if (body.projectRequest) {
+    const request = body.projectRequest as Record<string, unknown>;
+    if (!request || request.name !== name || request.email !== email ||
+        typeof request.address !== "string" || (request.notes != null && (typeof request.notes !== "string" || request.notes.length > 2000)))
+      return json({error:"Check your project and contact details."},400);
+    try {
+      const { calculated, context } = await prepareQuote(request,Deno.env.get("C4_ROUTING_URL"));
+      // Never trust submitted totals, city coordinates or a client-selected office.
+      const attribution = new Set(["utm_source","utm_medium","utm_campaign","utm_content","utm_term",
+        "landing_page","landing_variant","campaign","campaign_id","campaign_slug","session_id","referrer"]);
+      for (const key of Object.keys(clean)) {
+        if (!attribution.has(key) || typeof clean[key] !== "string") delete clean[key];
+      }
+      Object.assign(clean, calculated);
+      ctx = context;
+    } catch (e) {
+      return json({error: e instanceof Error ? e.message : "Review your project details."},422);
+    }
+  } else if (clean.pricing_mode === "PROJECT_STUDIO") {
+    return json({error:"Missing project details."},400);
+  }
+
   // 4. internal economics — derived here, never in the browser.
   const internal = computeInternalEconomics({
     mode: String(ctx.mode ?? clean.pricing_mode ?? "CUSTOM_REVIEW"),
@@ -184,8 +207,9 @@ Deno.serve(async (req) => {
     .slice(0, 5)
     .toUpperCase()}`;
 
+  const projectId = body.projectRequest ? crypto.randomUUID() : null;
   const { error } = await supabase.from("leads").insert({
-    ...clean,
+    ...clean, ...(projectId ? {id:projectId} : {}),
     reference,
     status: "NEW",
     internal_travel_cost: internal.travelCost,
@@ -199,5 +223,27 @@ Deno.serve(async (req) => {
     return json({ ok: false, error: "We couldn't save your project. Please try again." });
   }
 
+  if (projectId) {
+    let assigned = false, terms: string | undefined;
+    // The intake already succeeded. Optional access/terms failures must never cause duplicate submissions.
+    try {
+      const token = req.headers.get("authorization")?.match(/^Bearer (.+)$/i)?.[1];
+      if (token) {
+        const {data:{user}}=await supabase.auth.getUser(token);
+        if (user?.email_confirmed_at && user.email?.toLowerCase() === email.toLowerCase()) {
+          const grant=await supabase.from("client_project_access").insert({
+            lead_id:projectId,member_id:user.id,granted_email:email.toLowerCase(),granted_by:user.id
+          });
+          assigned=!grant.error;
+        }
+      }
+    } catch { /* Staff can assign the verified account from Lead Detail. */ }
+    try {
+      const legal=await supabase.from("legal_templates").select("body").eq("locked",true)
+        .eq("is_active",true).order("created_at",{ascending:false}).limit(1).maybeSingle();
+      if (legal.data?.body) terms=legal.data.body;
+    } catch { /* Use the draft footer if no approved copy is available. */ }
+    return json({ok:true,reference,assigned,terms});
+  }
   return json({ ok: true, reference });
 });
